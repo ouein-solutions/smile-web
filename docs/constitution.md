@@ -28,7 +28,7 @@ Binding for every contributor: human or AI.
 - feat/*    = short-lived. Delete after merge.
 
 ## Flow
-    feat/* → PR → staging → test → PR → main → live
+    feat/* â†’ PR â†’ staging â†’ test â†’ PR â†’ main â†’ live
 
 ## Git rules (honor system until we upgrade to the paid plan)
 - Never push directly to main or staging.
