@@ -1,0 +1,5 @@
+# Last matching pattern wins. 
+*  @ouein-solutions/leads 
+/src/  @ouein-solutions/frontend 
+/.github/  @ouein-solutions/devops 
+/docs/constitution.md  @ouein-solutions/leads
