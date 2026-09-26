@@ -1,62 +1,87 @@
-\# smile-web
+# smile-web
 
+Marketing website for OUEIN Smile Visualisation.
 
+Audience:
+- Dental clinics
+- Clinic owners
+- Decision makers
 
-Marketing website for OUEIN smile visualization. Audience: dental clinics.
+Purpose:
+Explain the product, demonstrate value, and generate demo requests.
 
+This repository contains ONLY the marketing website.
 
+The actual product/application will live in a separate repository.
 
-\## Purpose
+## Stack
 
-Explain the product to clinic owners and get them to book a demo.
+Current:
+- Next.js
+- TypeScript
+- Tailwind CSS
 
-This is NOT the product itself — that lives in a separate repo.
+Hosting:
+- Vercel
 
+## Run locally
 
+npm install
+npm run dev
 
-\## Stack
+## Verify before push
 
-<to be decided — likely Next.js + Tailwind, deployed on Vercel>
+npm run lint
+npm run build
 
+## Repository Structure
 
+src/
+- application code
 
-\## Run it locally
+tests/
+- tests
 
-&#x20;   npm install
+docs/spec/
+- requirements
+- user stories
 
-&#x20;   npm run dev        # http://localhost:3000
+docs/design/
+- architecture
+- UI decisions
 
+docs/plan/
+- implementation plans
 
+docs/decisions/
+- ADRs (Architecture Decision Records)
 
-\## Check before pushing
+## AI Development Workflow
 
-&#x20;   npm run lint
+This repository follows specification-first development.
 
-&#x20;   npm run build      # must succeed
+Implementation order:
 
+1. Specification
+2. Design
+3. Planning
+4. Development
+5. Testing
+6. Deployment
 
+Code must never be written before requirements are documented.
 
-\## Where things live
+## Rules
 
-&#x20;   src/            site code
+Read docs/constitution.md before making any change.
 
-&#x20;   docs/           specs, design notes, decisions
+It is binding for:
+- Human contributors
+- AI agents
+- Contractors
+- Future team members
 
-&#x20;   public/         images, logo, favicon
+## Contacts
 
-&#x20;   tests/          tests
-
-
-
-\## Rules
-
-Read docs/constitution.md before changing anything. It is binding
-
-for humans and for AI agents.
-
-
-
-\## Contacts
-
-Owner: Fadi Micheal
-
+Owner:
+Fadi Micheal

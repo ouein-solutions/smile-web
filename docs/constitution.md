@@ -1,60 +1,167 @@
-# Engineering Constitution — OUEIN
+# Engineering Constitution - OUEIN
 
 Binding for every contributor: human or AI.
 
 ## Stack
+
 - No new dependency without a note in docs/decisions/
-- Keep the site static where possible. No backend unless justified.
+- Keep the site static where possible
+- No backend unless justified
+
+## Repository Structure
+
+docs/spec
+- requirements
+- user stories
+
+docs/design
+- architecture
+- UX/UI design
+
+docs/plan
+- implementation plans
+
+docs/decisions
+- architecture decisions
+
+Documentation is the source of truth.
+
+Code must follow documentation.
+
+Documentation must not follow code.
 
 ## Code
-- Functions under 50 lines. Files under 400.
-- No hardcoded text that changes often — keep copy in one place.
-- No `any` in TypeScript. No disabled lint rules without a reason comment.
-- Images optimized before commit. No files over 500 KB.
 
-## Content rules (marketing specific)
-- No medical claims we cannot support.
-- No patient photos without written consent on file.
-- Arabic and English copy must stay in sync.
+- Functions under 50 lines
+- Files under 400 lines
+- No hardcoded text that changes frequently
+- No `any` in TypeScript
+- No disabled lint rules without explanation
+- Images optimized before commit
+- No image larger than 500 KB
 
-## Security — never violate, not even to fix an error
-- Never commit secrets, API keys, or .env files.
-- Never disable validation, auth, or security checks to make something work.
-- Contact form submissions must be validated server-side.
+## Content Rules
+
+- No medical claims without supporting evidence
+- No patient photos without written consent
+- Arabic and English content must remain synchronized
+- Marketing claims must be factual
+
+## Security
+
+Never violate security rules, even to fix an error.
+
+- Never commit secrets
+- Never commit API keys
+- Never commit .env files
+- Never weaken authentication
+- Never weaken validation
+- Never disable security checks
+- All forms must validate server-side
+
+## AI Integration Rule
+
+All AI providers must be accessed through a single abstraction layer.
+
+Never directly call:
+
+- OpenAI
+- Anthropic
+- Gemini
+- Grok
+- Future providers
+
+Application code should depend on one wrapper service only.
+
+This allows providers to be swapped without major refactoring.
+
+## Architecture Decisions
+
+Every significant technical decision requires an ADR.
+
+Examples:
+
+- Next.js
+- Tailwind
+- Vercel
+- PostgreSQL
+- Authentication providers
+
+Store ADRs in:
+
+docs/decisions/
 
 ## Branches
-- main      = production. Live for clinics. Never commit directly.
-- staging   = testing. Merge target for all features.
-- feat/*    = short-lived. Delete after merge.
 
-## Flow
-    feat/* â†’ PR â†’ staging â†’ test â†’ PR â†’ main â†’ live
+main
+- Production
+- Live for clinics
+- Never commit directly
 
-## Git rules (honor system until we upgrade to the paid plan)
-- Never push directly to main or staging.
-- Every change goes through a Pull Request.
-- Test on the staging preview URL before promoting to main.
-- If checks are red, do not merge.
-- Delete feature branches after merge.
+staging
+- Testing
+- Integration branch
 
-## Branch naming
-    feat/12-hero-section
-    fix/15-mobile-nav
-    chore/18-bump-next
-    docs/20-readme
+feat/*
+- Development branches
+- Short lived
+- Deleted after merge
 
-## Commit format
-    <type>(<scope>): <summary> (#<issue>)
+## Development Flow
 
-    feat(hero): add clinic testimonial section (#12)
-    fix(nav): mobile menu not closing (#15)
-    chore(deps): bump next to 15.1 (#18)
+feat/* -> PR -> staging -> test -> PR -> main -> production
 
-Types: feat, fix, chore, docs, style, refactor, test
+## Git Rules
+
+Honor system until upgrade to GitHub Team.
+
+- Never push directly to main
+- Never push directly to staging
+- Every change uses a Pull Request
+- Test in staging before promoting to production
+- If checks are red, do not merge
+- Delete feature branches after merge
+
+## Branch Naming
+
+feat/12-hero-section
+
+fix/15-mobile-nav
+
+chore/18-upgrade-next
+
+docs/20-readme
+
+## Commit Format
+
+<type>(<scope>): <summary> (#<issue>)
+
+Examples:
+
+feat(hero): add clinic testimonial section (#12)
+
+fix(nav): mobile menu not closing (#15)
+
+chore(deps): upgrade next.js (#18)
+
+Types:
+
+- feat
+- fix
+- chore
+- docs
+- style
+- refactor
+- test
 
 ## Definition of Done
-- [ ] Builds without errors
-- [ ] Lint clean
-- [ ] Looks correct on mobile and desktop
-- [ ] Copy proofread (EN + AR)
-- [ ] PR reviewed by a human
+
+- Builds successfully
+- Lint passes
+- Mobile layout verified
+- Desktop layout verified
+- Content reviewed
+- Arabic content reviewed
+- English content reviewed
+- Pull Request reviewed by a human
+`
