@@ -73,7 +73,7 @@ Code must never be written before requirements are documented.
 
 ## Rules
 
-Read docs/constitution.md before making any change.
+Read .specify/memory/constitution.md before making any change.
 
 It is binding for:
 - Human contributors

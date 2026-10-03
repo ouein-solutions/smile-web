@@ -5,3 +5,5 @@
 /src/ @ouein-solutions/frontend
 
 # GitHub
+
+/.specify/ @ouein-solutions/leads
