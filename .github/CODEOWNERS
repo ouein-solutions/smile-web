@@ -7,3 +7,5 @@
 # GitHub
 
 /.specify/ @ouein-solutions/leads
+
+/specs/**/APPROVED @ouein-solutions/leads

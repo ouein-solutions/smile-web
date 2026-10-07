@@ -1,0 +1,49 @@
+name: Spec Gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check spec approval for code changes
+        env:
+          BASE: ${{ github.base_ref }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          CHANGED=$(git diff --name-only "origin/$BASE...HEAD")
+          if ! echo "$CHANGED" | grep -q '^src/'; then
+            echo "No changes under src/ - spec gate not needed."
+            exit 0
+          fi
+
+          NUM=$(echo "$BRANCH" | grep -oE '[0-9]+' | head -n1)
+          if [ -z "$NUM" ]; then
+            echo "::error::Branch '$BRANCH' has no feature number. Use e.g. feat/12-hero or 012-hero."
+            exit 1
+          fi
+          NUM=$(printf '%03d' "$((10#$NUM))")
+
+          DIR=$(ls -d specs/${NUM}-*/ 2>/dev/null | head -n1)
+          if [ -z "$DIR" ]; then
+            echo "::error::No spec folder specs/${NUM}-*/ found. Write the spec before the code."
+            exit 1
+          fi
+
+          for f in spec.md plan.md tasks.md APPROVED; do
+            if [ ! -f "${DIR}${f}" ]; then
+              echo "::error::Missing ${DIR}${f}"
+              exit 1
+            fi
+          done
+
+          echo "Spec gate passed: ${DIR}"
