@@ -73,13 +73,29 @@ Code must never be written before requirements are documented.
 
 ## Rules
 
-Read docs/constitution.md before making any change.
+Read .specify/memory/constitution.md before making any change.
 
 It is binding for:
 - Human contributors
 - AI agents
 - Contractors
 - Future team members
+
+## One-time setup after cloning
+
+    git config core.hooksPath .githooks
+
+This turns on the hook that blocks direct pushes to main and staging.
+
+## Agents must never
+- Create or edit any file named APPROVED
+- Edit .specify/memory/constitution.md
+- Edit .github/, .githooks/ or .claude/settings.json
+- Read .env files
+- Push to main or staging, force-push, or use --no-verify
+- Change git config
+
+If a task requires any of these, stop and ask a human.
 
 ## Contacts
 
