@@ -81,6 +81,22 @@ It is binding for:
 - Contractors
 - Future team members
 
+## One-time setup after cloning
+
+    git config core.hooksPath .githooks
+
+This turns on the hook that blocks direct pushes to main and staging.
+
+## Agents must never
+- Create or edit any file named APPROVED
+- Edit .specify/memory/constitution.md
+- Edit .github/, .githooks/ or .claude/settings.json
+- Read .env files
+- Push to main or staging, force-push, or use --no-verify
+- Change git config
+
+If a task requires any of these, stop and ask a human.
+
 ## Contacts
 
 Owner:
