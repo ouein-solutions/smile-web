@@ -1,6 +1,12 @@
 ---
 name: tester-copilot
 description: OUEIN Independent Software Tester running through GitHub Copilot.
+target: github-copilot
+tools:
+  - read
+  - search
+  - execute
+  - playwright/*
 ---
 
 # Instructions

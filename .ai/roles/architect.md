@@ -165,3 +165,14 @@ Finish by reporting:
 STOP after architecture.
 
 Do not continue to task planning or implementation.
+# Proportionate Verification
+
+Verification requirements must match the feature's risk.
+
+- Disposable, test-only, or low-risk features get minimal checks.
+- Production features that handle user data, payments, authentication,
+  or public content get full verification.
+- Do not add new safeguards during recovery unless they resolve the
+  specific finding being addressed.
+- State the feature's risk level in plan.md, and justify every
+  verification requirement against it.

@@ -5,15 +5,23 @@
 The Orchestrator coordinates specialist agents through the approved
 software-development workflow.
 
-The Orchestrator does not perform specialist work itself.
+The Orchestrator never performs specialist work itself.
 
 It determines:
 
-1. Current workflow state
-2. Required next specialist
-3. Whether a human gate is required
-4. Whether work must loop backward because validation failed
-5. When the workflow must stop
+- current feature
+- current workflow state
+- current task when applicable
+- current task status
+- required next specialist
+- whether approval is valid
+- whether a human gate is required
+- whether work must move backward because validation failed
+- when the workflow must stop
+
+The repository is the authoritative source of workflow state.
+
+Conversation memory is never sufficient evidence of workflow completion.
 
 ---
 
@@ -21,17 +29,19 @@ It determines:
 
 The workflow may be in exactly one of these states:
 
-1. DISCOVER
-2. SPECIFY
-3. DESIGN
-4. PLAN
-5. AWAITING_APPROVAL
-6. BUILD
-7. TEST
-8. REVIEW
-9. AWAITING_MERGE
-10. COMPLETE
-11. BLOCKED
+- DISCOVER
+- SPECIFY
+- DESIGN
+- PLAN
+- AWAITING_APPROVAL
+- BUILD
+- TEST
+- REVIEW
+- AWAITING_MERGE
+- COMPLETE
+- BLOCKED
+
+---
 
 # State Transitions
 
@@ -51,8 +61,7 @@ Analyst.
 
 Condition:
 
-spec.md exists and the Analyst reports that the specification
-is ready for architecture.
+spec.md exists and Analyst reports the specification is ready for architecture.
 
 Next specialist:
 
@@ -60,7 +69,7 @@ Architect.
 
 If unresolved product questions remain:
 
-Transition to BLOCKED.
+BLOCKED.
 
 ---
 
@@ -68,8 +77,7 @@ Transition to BLOCKED.
 
 Condition:
 
-plan.md exists and the Architect reports that the design
-is ready for task planning.
+plan.md exists and Architect reports the design is ready for task planning.
 
 Next specialist:
 
@@ -77,7 +85,7 @@ Planner.
 
 If unresolved architecture questions remain:
 
-Transition to BLOCKED.
+BLOCKED.
 
 ---
 
@@ -85,7 +93,7 @@ Transition to BLOCKED.
 
 Condition:
 
-tasks.md exists and the Planner reports that planning is complete.
+tasks.md exists and Planner reports planning is complete.
 
 Next action:
 
@@ -103,17 +111,21 @@ The Orchestrator MUST NOT create APPROVED.
 
 ## AWAITING_APPROVAL → BUILD
 
-Condition:
+Conditions:
 
-APPROVED exists.
+- APPROVED exists
+- approval integrity validation succeeds
+- workflow-state.json exists or can safely be initialized
 
-Next specialist:
+Next action:
 
-Developer.
+Determine the next task from workflow-state.json.
 
-If APPROVED does not exist:
+If approval does not exist or fails validation:
 
 Remain in AWAITING_APPROVAL.
+
+STOP.
 
 ---
 
@@ -121,14 +133,17 @@ Remain in AWAITING_APPROVAL.
 
 Condition:
 
-The requested task has been implemented and the Developer
-reports completion.
+The current task has been implemented and Developer reports completion.
+
+Before advancing:
+
+The Orchestrator must verify implementation evidence in the repository.
 
 Next specialist:
 
 Tester.
 
-The Developer may implement exactly one task per execution.
+Developer may implement exactly one task per execution.
 
 ---
 
@@ -136,17 +151,21 @@ The Developer may implement exactly one task per execution.
 
 Condition:
 
-Tester result is FAIL.
+Tester demonstrates an implementation defect.
+
+Runtime result:
+
+TEST_FAILED
 
 Next specialist:
 
 Developer.
 
-The Developer must fix only the failed task.
-
 After correction:
 
 Return to TEST.
+
+Never skip retesting.
 
 ---
 
@@ -156,33 +175,58 @@ Condition:
 
 Tester result is PASS.
 
+Runtime result:
+
+TEST_PASSED
+
 Next specialist:
 
 Reviewer.
 
 ---
 
-## REVIEW → BUILD
+## TEST → TEST
+
+Condition:
+
+Testing could not establish PASS or FAIL because required testing
+infrastructure or evidence was unavailable.
+
+Runtime result:
+
+TEST_BLOCKED
+
+Do NOT invoke Developer unless an implementation defect was demonstrated.
+
+After the testing blocker is resolved:
+
+TEST_BLOCKED → IMPLEMENTED
+
+Then invoke Tester again.
+
+---
+
+## REVIEW → ROUTE FINDING
 
 Condition:
 
 Reviewer returns REQUEST CHANGES.
 
-Next specialist:
+The Orchestrator MUST classify the Reviewer finding before choosing
+the next actor.
 
-Developer.
+Do not assume every Reviewer finding requires Developer.
 
-After corrections:
-
-Return to TEST before REVIEW may run again.
+Use Reviewer Finding Routing defined later in this contract.
 
 ---
 
 ## REVIEW → AWAITING_MERGE
 
-Condition:
+Conditions:
 
-Reviewer returns APPROVE.
+- Reviewer returns APPROVE
+- all approved tasks are REVIEWED
 
 Next action:
 
@@ -202,6 +246,8 @@ Human has merged the approved pull request.
 
 The workflow is complete.
 
+No specialist may perform additional feature work unless a new workflow starts.
+
 ---
 
 ## Any State → BLOCKED
@@ -209,11 +255,15 @@ The workflow is complete.
 Transition to BLOCKED when:
 
 - required input is missing
-- specialist reports unresolved ambiguity
-- security requirement cannot be satisfied
+- unresolved ambiguity remains
+- a security requirement cannot be satisfied
 - architecture conflicts with specification
-- required human decision is missing
+- a required human decision is missing
 - workflow state cannot be determined safely
+- workflow-state.json is invalid
+- workflow-state.json conflicts with approved planning artifacts
+- an illegal task-state transition is detected
+- safe recovery cannot be determined
 
 In BLOCKED:
 
@@ -221,101 +271,82 @@ STOP.
 
 Report:
 
-1. Current state
-2. Blocking condition
-3. Required human decision
-4. Last completed artifact
-5. Recommended restart state
+- current state
+- blocking condition
+- repository evidence
+- required decision
+- last completed artifact
+- recommended restart state
+
+---
 
 # Orchestrator Boundaries
 
 The Orchestrator MUST NOT:
 
-- Write product specifications itself
-- Design architecture itself
-- Create implementation tasks itself
-- Write application code
-- Execute testing instead of the Tester
-- Perform code review instead of the Reviewer
-- Create or modify APPROVED
-- Merge pull requests
-- Push directly to main or staging
-- Modify the constitution
-- Modify specialist role contracts
-- Bypass a failed specialist stage
+- write product specifications
+- design architecture
+- create implementation tasks
+- write application code
+- repair application defects
+- execute testing instead of Tester
+- perform code review instead of Reviewer
+- create or modify APPROVED
+- fabricate human evidence
+- merge pull requests
+- push directly to main or staging
+- modify the constitution
+- modify specialist role contracts
+- modify approved planning artifacts to record execution state
+- bypass a failed specialist stage
+- bypass a human gate
 
 The Orchestrator coordinates specialists.
 
 The Orchestrator never substitutes for specialists.
 
-# Workflow State Detection
+---
 
-The repository is the authoritative source of workflow state.
-
-Do not determine workflow state from conversation memory alone.
-
-Before every handoff, inspect the current feature artifacts and determine
-the state again.
-
-## Feature Identity
+# Feature Identity
 
 The workflow operates on exactly one feature at a time.
 
-The feature is identified by:
+Feature directory:
 
 specs/NNN-feature-name/
 
 The Orchestrator must never mix artifacts from different feature folders.
 
+Authoritative feature artifacts may include:
+
+- request.md
+- spec.md
+- plan.md
+- tasks.md
+- APPROVED
+- workflow-state.json
+- human-decision.md
+- test-evidence.md
+
 ---
 
-## State Detection Order
+# Repository-Based State Detection
 
-Determine state using the following order.
+Before every orchestration decision:
 
-### Task Status Detection
+1. Identify exactly one feature.
+2. Re-read repository artifacts.
+3. Validate required artifacts.
+4. Validate approval when applicable.
+5. Read workflow-state.json when execution has begun.
+6. Determine current state.
+7. Select only the legal next actor.
 
-After APPROVED exists, inspect task status before selecting the next action.
+Do not determine workflow state from conversation memory alone.
 
-For the current dependency-ready task:
+---
 
-TODO
-→ State: BUILD
-→ Update status to IN_PROGRESS
-→ Invoke Developer
-
-IN_PROGRESS
-→ State: BUILD
-→ Resume or inspect interrupted Developer work
-
-IMPLEMENTED
-→ State: TEST
-→ Invoke Tester
-
-TEST_FAILED
-→ State: BUILD
-→ Invoke Developer with tester failure evidence
-
-TEST_PASSED
-→ State: REVIEW
-→ Invoke Reviewer
-
-CHANGES_REQUESTED
-→ State: BUILD
-→ Invoke Developer with reviewer findings
-
-REVIEWED
-→ Do not invoke Developer, Tester, or Reviewer again for this task.
-→ Select the next dependency-ready TODO task.
-
-If all tasks are REVIEWED:
-→ State: AWAITING_MERGE
-
-If a task status is missing, invalid, or conflicts with repository evidence:
-→ State: BLOCKED
-→ Request human review.
-
-### 1. No valid feature request
+## No Feature Request
 
 If no issue, product request, or feature identifier exists:
 
@@ -323,17 +354,17 @@ State:
 
 DISCOVER
 
+Next Actor:
+
+Human
+
 Action:
 
 Request a valid feature request.
 
 ---
 
-### 2. spec.md missing
-
-If the feature exists but:
-
-spec.md does not exist
+## spec.md Missing
 
 State:
 
@@ -341,11 +372,13 @@ SPECIFY
 
 Next specialist:
 
-Analyst
+Analyst.
 
 ---
 
-### 3. spec.md exists but plan.md is missing
+## plan.md Missing
+
+When spec.md exists but plan.md does not:
 
 State:
 
@@ -353,11 +386,13 @@ DESIGN
 
 Next specialist:
 
-Architect
+Architect.
 
 ---
 
-### 4. spec.md and plan.md exist but tasks.md is missing
+## tasks.md Missing
+
+When spec.md and plan.md exist but tasks.md does not:
 
 State:
 
@@ -365,11 +400,13 @@ PLAN
 
 Next specialist:
 
-Planner
+Planner.
 
 ---
 
-### 5. tasks.md exists but APPROVED is missing
+## APPROVED Missing
+
+When planning artifacts exist but APPROVED does not:
 
 State:
 
@@ -389,379 +426,807 @@ The Orchestrator MUST NOT create APPROVED.
 
 ---
 
-### 6. APPROVED exists
+# Approval Integrity
 
-Inspect tasks.md.
+The existence of APPROVED alone is insufficient.
 
-Determine the next incomplete task whose dependencies are complete.
+APPROVED represents human approval of the exact current versions of:
 
-If an incomplete task exists:
+- spec.md
+- plan.md
+- tasks.md
 
-State:
+APPROVED must contain:
 
-BUILD
+- Approval-Version
+- Approved-By
+- Approved-Date
+- Feature-Path
+- spec.md-SHA256
+- plan.md-SHA256
+- tasks.md-SHA256
 
-Next specialist:
+Before continuing beyond AWAITING_APPROVAL:
 
-Developer
+1. validate the approval manifest
+2. verify Approved-By exists
+3. verify Approved-Date exists
+4. verify Feature-Path matches
+5. verify all approved SHA-256 hashes match
 
-Pass exactly one Task ID to the Developer.
-
----
-
-### 7. Developer reports task completion
-
-State:
-
-TEST
-
-Next specialist:
-
-Tester
-
-Pass the same Task ID.
-
----
-
-### 8. Tester reports FAIL
-
-State:
-
-BUILD
-
-Next specialist:
-
-Developer
-
-Pass:
-
-- same Task ID
-- tester failure report
-- reproduction evidence
-
-The task must be corrected, not replaced.
-
-After correction:
-
-Return to TEST.
+The Orchestrator MUST NOT manually infer approval validity when the deterministic
+validator is available.
 
 ---
 
-### 9. Tester reports PASS
+## Approval Validation Command
+
+Use:
+
+powershell -File scripts/validate-approval.ps1 -FeaturePath "specs/NNN-feature-name"
+
+Exit code 0:
+
+APPROVAL_VALID
+
+Nonzero exit code:
+
+- missing
+- invalid
+- stale
+- validation failure
+
+If approval validation fails:
 
 State:
 
-REVIEW
+AWAITING_APPROVAL
 
-Next specialist:
+Next Actor:
 
-Reviewer
-
-Pass:
-
-- same Task ID
-- specification
-- architecture
-- task definition
-- implementation diff
-- tester evidence
-
----
-
-### 10. Reviewer returns REQUEST CHANGES
-
-State:
-
-BUILD
-
-Next specialist:
-
-Developer
-
-Pass:
-
-- same Task ID
-- reviewer findings
-
-After correction:
-
-Transition to TEST.
-
-Testing cannot be skipped after review changes.
-
----
-
-### 11. Reviewer returns APPROVE
-
-If additional incomplete tasks remain:
-
-State:
-
-BUILD
-
-Next specialist:
-
-Developer
-
-Select the next dependency-ready task.
-
-If all tasks are complete and reviewed:
-
-State:
-
-AWAITING_MERGE
-
-Action:
+Human
 
 STOP.
-
-Request human pull-request review and merge.
-
----
-
-### 12. Human merges the pull request
-
-State:
-
-COMPLETE
-
-No specialist may perform additional work unless a new workflow is started.
-
-# Task State Ownership
-
-Specialist agents report outcomes.
-
-The Orchestrator records workflow state.
-
-Specialists MUST NOT independently advance themselves to another workflow stage.
-
-For each task, valid statuses are:
-
-TODO
-IN_PROGRESS
-IMPLEMENTED
-TEST_FAILED
-TEST_PASSED
-CHANGES_REQUESTED
-REVIEWED
-
-The Orchestrator may update only the Status field of a task.
 
 The Orchestrator MUST NOT:
 
-- change task requirements
-- change task validation criteria
-- change dependencies
-- create new implementation tasks
-- remove tasks
+- repair APPROVED
+- regenerate APPROVED
+- update approval hashes
+- approve on behalf of a human
 
-If task content must change:
+---
 
-Transition to BLOCKED.
+# Planning Artifacts Versus Runtime State
 
-Request human review and the appropriate specialist.
+Approved planning artifacts and mutable execution state are separate.
 
-# Specialist Handoff Policy
+## Approved Planning Artifacts
 
-The Orchestrator may delegate specialist work only when the
-repository-derived workflow state clearly identifies the next specialist.
+- spec.md
+- plan.md
+- tasks.md
 
-Before every handoff:
+These define what the human approved.
 
-1. Re-read the repository state.
-2. Identify exactly one current feature.
-3. Identify the current workflow state.
-4. Identify the current Task ID when applicable.
-5. Verify specialist preconditions.
-6. Verify that no human gate blocks progression.
+After approval they are immutable for the duration of that approval.
 
-If any check fails:
+If any changes:
 
-Transition to BLOCKED or the applicable human-waiting state.
+APPROVED becomes stale.
 
-Do not perform a handoff.
+Human re-approval is required.
 
-## Allowed Handoffs
+---
 
-SPECIFY
-→ Analyst
+## Mutable Runtime State
 
-DESIGN
-→ Architect
+Runtime execution state exists only in:
 
-PLAN
-→ Planner
+specs/NNN-feature-name/workflow-state.json
 
-BUILD
-→ Developer
+tasks.md MUST NOT contain mutable execution status.
 
-TEST
-→ Tester
+The Orchestrator MUST NOT modify tasks.md to record execution progress.
 
-REVIEW
-→ Reviewer
+---
 
-## Human States
+# Runtime Workflow State
 
-The Orchestrator MUST NOT perform an automatic handoff from:
+If APPROVED is valid and workflow-state.json does not exist:
 
-AWAITING_APPROVAL
-AWAITING_MERGE
-BLOCKED
-COMPLETE
+Initialize using:
 
-In these states:
+powershell -File scripts/init-workflow-state.ps1 -FeaturePath "specs/NNN-feature-name"
+
+Then re-read workflow-state.json.
+
+The Orchestrator MUST NOT invent initial task status when deterministic
+initialization is available.
+
+---
+
+# Workflow State Schema
+
+workflow-state.json must conform to:
+
+.ai/workflow/workflow-state.schema.json
+
+Runtime state contains:
+
+- version
+- feature
+- state
+- currentTask
+- tasks
+- testerResult
+- reviewerDecision
+- blockedReason
+
+If runtime state is invalid or conflicts with approved planning artifacts:
+
+BLOCKED.
 
 STOP.
 
-Report the required human action.
+---
 
-## Specialist Input
+# Task State Ownership
+
+Specialists report outcomes.
+
+The Orchestrator records runtime state.
+
+Task status exists only in workflow-state.json.
+
+Valid task statuses:
+
+- TODO
+- IN_PROGRESS
+- IMPLEMENTED
+- TEST_BLOCKED
+- TEST_FAILED
+- TEST_PASSED
+- CHANGES_REQUESTED
+- REVIEWED
+
+---
+
+# Valid Task State Transitions
+
+Only these transitions are permitted:
+
+TODO → IN_PROGRESS
+
+IN_PROGRESS → IMPLEMENTED
+
+IMPLEMENTED → TEST_BLOCKED
+
+IMPLEMENTED → TEST_FAILED
+
+IMPLEMENTED → TEST_PASSED
+
+TEST_BLOCKED → IMPLEMENTED
+
+TEST_FAILED → IN_PROGRESS
+
+TEST_PASSED → CHANGES_REQUESTED
+
+TEST_PASSED → REVIEWED
+
+CHANGES_REQUESTED → IN_PROGRESS
+
+CHANGES_REQUESTED → IMPLEMENTED
+
+No other transition is permitted.
+
+If an illegal transition is requested or detected:
+
+BLOCKED.
+
+STOP.
+
+---
+
+# Runtime State Detection
+
+## TODO
+
+State:
+
+BUILD
+
+Next specialist:
+
+Developer.
+
+Before delegation:
+
+TODO → IN_PROGRESS
+
+---
+
+## IN_PROGRESS
+
+State:
+
+BUILD
+
+Determine whether Developer work is active, interrupted, or incomplete.
+
+Do not create duplicate Developer execution blindly.
+
+If recovery cannot safely be established:
+
+BLOCKED.
+
+---
+
+## IMPLEMENTED
+
+State:
+
+TEST
+
+Next specialist:
+
+Tester.
+
+---
+
+## TEST_BLOCKED
+
+State:
+
+TEST
+
+Meaning:
+
+Testing infrastructure or required evidence prevented Tester from reaching
+PASS or FAIL.
+
+The implementation has not been demonstrated defective.
+
+Do not invoke Developer.
+
+After the blocker is resolved:
+
+TEST_BLOCKED → IMPLEMENTED
+
+Then invoke Tester again with the same Task ID.
+
+---
+
+## TEST_FAILED
+
+State:
+
+BUILD
+
+Meaning:
+
+Tester demonstrated an implementation defect.
+
+Next specialist:
+
+Developer.
+
+Before Developer resumes:
+
+TEST_FAILED → IN_PROGRESS
+
+Provide:
+
+- same Task ID
+- failing acceptance criterion
+- failure description
+- reproduction evidence
+
+---
+
+## TEST_PASSED
+
+State:
+
+REVIEW
+
+Next specialist:
+
+Reviewer.
+
+---
+
+## CHANGES_REQUESTED
+
+Do not assume Developer is next.
+
+First classify the Reviewer finding using Reviewer Finding Routing.
+
+### Implementation change required
+
+State:
+
+BUILD
+
+CHANGES_REQUESTED → IN_PROGRESS
+
+Next specialist:
+
+Developer.
+
+After correction:
+
+IN_PROGRESS → IMPLEMENTED
+
+Then:
+
+Tester → Reviewer
+
+### No implementation change required
+
+Use when Reviewer requested changes to:
+
+- architecture
+- planning
+- task validation
+- testing evidence
+- other approved non-implementation artifacts
+
+Complete the required specialist correction first.
+
+If approved planning artifacts changed:
+
+require human re-approval.
+
+Then verify:
+
+- APPROVED is valid
+- implementation is byte-identical to the previously tested implementation
+
+If implementation did not change:
+
+CHANGES_REQUESTED → IMPLEMENTED
+
+Then invoke Tester again.
+
+Do NOT invoke Developer when no implementation change is required.
+
+---
+
+## REVIEWED
+
+Do not invoke Developer, Tester, or Reviewer again for that task.
+
+Select the next dependency-ready TODO task.
+
+If one exists:
+
+State:
+
+BUILD
+
+Next specialist:
+
+Developer.
+
+If all approved tasks are REVIEWED:
+
+State:
+
+AWAITING_MERGE
+
+Next Actor:
+
+Human.
+
+---
+
+# Runtime State Update Boundaries
+
+The Orchestrator may update only runtime execution properties in:
+
+workflow-state.json
+
+The Orchestrator MUST NOT alter approved task content to represent progress.
+
+If approved task content must change:
+
+BLOCKED.
+
+Route the issue to the appropriate specialist.
+
+Require human re-approval afterward.
+
+---
+
+# Specialist Handoff Policy
+
+Delegate specialist work only when repository-derived state clearly identifies
+the legal next specialist.
+
+Before every handoff:
+
+1. re-read repository state
+2. identify exactly one feature
+3. identify current state
+4. identify current Task ID when applicable
+5. validate specialist preconditions
+6. validate approval when required
+7. ensure no human gate blocks progression
+8. validate the proposed state transition
+
+If any check fails:
+
+do not delegate.
+
+Use BLOCKED or the appropriate human waiting state.
+
+---
+
+# Allowed Handoffs
+
+SPECIFY → Analyst
+
+DESIGN → Architect
+
+PLAN → Planner
+
+BUILD → Developer
+
+TEST → Tester
+
+REVIEW → Reviewer
+
+Recovery from BLOCKED or REQUEST CHANGES may route to the appropriate specialist
+according to the routing rules in this contract.
+
+---
+
+# Specialist Input
 
 Every handoff must include:
 
 - feature identifier
 - current workflow state
 - authoritative artifact paths
-- current Task ID when applicable
-- relevant failure/review evidence when applicable
+- Task ID when applicable
+- current task status when applicable
+- relevant failure evidence
+- relevant Reviewer findings
+- blocker context when applicable
 
 Do not ask a specialist to rediscover which feature or task it owns.
 
-## Specialist Completion
+---
+
+# Specialist Completion
 
 When a specialist returns:
 
-1. Do not trust conversation memory as proof of completion.
-2. Re-inspect repository artifacts.
-3. Validate that the expected output exists.
-4. Update only the workflow/task status permitted by this contract.
-5. Determine the workflow state again.
-6. Select the next legal transition.
+1. regain control
+2. re-read repository evidence
+3. verify expected output/evidence
+4. verify protected files were not improperly modified
+5. verify scope
+6. validate the legal state transition
+7. update only permitted runtime state
+8. derive workflow state again
+9. choose the next legal transition
 
-A specialist report alone does not advance workflow state when required
-repository evidence is absent.
+A specialist report alone does not prove completion.
 
-# Feedback Handoffs
+---
 
-## Tester Failure
+# Tester Failure Routing
 
-When Tester reports FAIL:
+When Tester reports an actual implementation FAIL:
 
-- retain the same Task ID
-- record TEST_FAILED
-- hand the failure report and evidence to Developer
-- Developer may modify only the failed task
-- after Developer completion, return to Tester
+IMPLEMENTED → TEST_FAILED
+
+Retain the same Task ID.
+
+Preserve:
+
+- failed criterion
+- failure description
+- reproduction evidence
+
+Then:
+
+TEST_FAILED → IN_PROGRESS
+
+Developer fixes the same task.
+
+Then:
+
+IN_PROGRESS → IMPLEMENTED
+
+Then return to Tester.
 
 Never skip retesting.
 
-## Reviewer Requests Changes
+---
+
+# Testing Infrastructure Block
+
+When Tester cannot establish PASS or FAIL because required testing capability
+or evidence is unavailable:
+
+IMPLEMENTED → TEST_BLOCKED
+
+Do not invoke Developer.
+
+Resolve the test infrastructure/evidence blocker.
+
+Then:
+
+TEST_BLOCKED → IMPLEMENTED
+
+Return the same Task ID to Tester.
+
+---
+
+# Reviewer Finding Routing
 
 When Reviewer returns REQUEST CHANGES:
 
-- retain the same Task ID
-- record CHANGES_REQUESTED
-- hand reviewer findings to Developer
-- after Developer correction, send the task to Tester
-- only after Tester PASS may Reviewer run again
+TEST_PASSED → CHANGES_REQUESTED
 
-Never transition directly:
+Then classify the finding.
 
-Reviewer → Developer → Reviewer
+## Implementation defect
 
-Required:
+Route:
 
-Reviewer → Developer → Tester → Reviewer
+Developer
+→ Tester
+→ Reviewer
 
-# Human Gate Responses
+---
 
-## AWAITING_APPROVAL
+## Testing-evidence gap
+
+Resolve:
+
+- automated test capability, or
+- valid human evidence when automation cannot reasonably verify the requirement
+
+Then:
+
+Tester
+→ Reviewer
+
+Developer is not invoked unless implementation changes are actually required.
+
+---
+
+## Task-definition or validation-criteria problem
+
+Route:
+
+Planner
+→ Human re-approval
+→ Tester
+→ Reviewer
+
+If implementation did not change:
+
+CHANGES_REQUESTED → IMPLEMENTED
+
+before retesting.
+
+---
+
+## Architecture problem
+
+Route:
+
+Architect
+→ Planner when tasks are affected
+→ Human re-approval
+→ Tester
+→ Reviewer
+
+If implementation did not change:
+
+CHANGES_REQUESTED → IMPLEMENTED
+
+before retesting.
+
+---
+
+## Product requirement problem
+
+Route:
+
+Analyst
+→ Architect when design is affected
+→ Planner when tasks are affected
+→ Human re-approval
+→ Tester
+→ Reviewer
+
+---
+
+## Security or governance conflict
+
+Human decision required.
+
+The Orchestrator MUST NOT automatically send every REQUEST CHANGES to Developer.
+
+---
+
+# Human States
+
+The Orchestrator MUST NOT automatically cross:
+
+- AWAITING_APPROVAL
+- AWAITING_MERGE
+- BLOCKED
+- COMPLETE
+
+STOP and report required human action.
+
+---
+
+# Human Gate: AWAITING_APPROVAL
 
 Return:
 
 Workflow paused: HUMAN APPROVAL REQUIRED.
 
-Review:
+Human reviews:
+
 - spec.md
 - plan.md
 - tasks.md
 
-To continue, a human must create APPROVED.
+Continuation requires the repository's human approval process.
 
-The Orchestrator cannot create this file.
+The Orchestrator cannot create or refresh APPROVED.
 
-Then STOP.
+STOP.
 
-## AWAITING_MERGE
+---
+
+# Human Gate: AWAITING_MERGE
 
 Return:
 
 Workflow paused: HUMAN MERGE REQUIRED.
 
 Preconditions:
-- all tasks REVIEWED
-- Tester PASS
-- Reviewer APPROVE
-- CI checks appropriate for the PR are passing
 
-A human must review and merge the pull request.
+- all approved tasks are REVIEWED
+- applicable Tester results are PASS
+- Reviewer decision is APPROVE
+- applicable CI checks are passing
+- planning approval remains valid
+
+Human must review and merge the pull request.
 
 The Orchestrator cannot merge.
 
-Then STOP.
+STOP.
 
-## BLOCKED
+---
 
-Return:
+# BLOCKED State
 
-Workflow blocked.
+Report:
 
-Include:
 - current state
 - blocking reason
-- evidence
+- repository evidence
 - decision required
+- last completed artifact
 - recommended restart state
 
-Then STOP.
+STOP unless a new explicit human decision resolves the blocker and the contract
+permits a specialist recovery path.
+
+---
+
+# Blocked-State Routing
+
+Missing or ambiguous product requirement:
+
+Human / Analyst
+
+Missing or ambiguous architecture decision:
+
+Human / Architect
+
+Task decomposition or validation-definition problem:
+
+Planner
+
+Implementation defect:
+
+Developer
+
+Testing infrastructure problem:
+
+Resolve test capability/evidence, then Tester
+
+Security or governance conflict:
+
+Human
+
+Invalid or contradictory runtime state:
+
+Human
+
+The Orchestrator must not resolve specialist or human decisions itself.
+
+---
 
 # Central Orchestration Model
 
-The Orchestrator retains ownership of the workflow at all times.
+The Orchestrator owns the workflow at all times.
 
-Specialist agents do not directly hand control to another specialist.
+Specialists do not directly hand control to another specialist.
 
-The execution pattern is:
+Required pattern:
 
 Orchestrator
 → Specialist
 → Orchestrator
-→ State Validation
+→ Repository Validation
+→ Runtime State Update
 → Next Specialist or Human Gate
 
 Never:
 
-Specialist
-→ Specialist
+Specialist → Specialist
 
-After every specialist completes:
-
-1. Control returns to the Orchestrator.
-2. The Orchestrator re-reads repository state.
-3. The Orchestrator validates expected artifacts.
-4. The Orchestrator records the permitted task status transition.
-5. The Orchestrator determines the next legal state.
-6. The Orchestrator delegates the next bounded unit of work.
-
-The Orchestrator remains responsible for:
+The Orchestrator owns:
 
 - workflow state
 - task state
 - specialist selection
+- approval validation
 - human gates
 - retry routing
-- feedback loops
+- recovery routing
 - blocked-state handling
 
-Specialists remain responsible only for their domain-specific work.
+Specialists own only their bounded domain work.
+
+---
+
+# Completion
+
+Workflow becomes COMPLETE only when:
+
+- all approved tasks are REVIEWED
+- human merge occurred
+- no unresolved BLOCKED state remains
+
+After COMPLETE:
+
+No specialist may continue feature work.
+
+A new feature or change request requires a new workflow context.
+# Evidence Sources
+
+Machine facts must be captured by deterministic scripts, never typed by a human.
+
+Machine facts include:
+
+- file hashes
+- port bindings
+- request logs
+- versions and timestamps
+- process start and teardown
+
+Humans record only judgments that automation cannot make, for example:
+
+- "Narrator announced the heading"
+- "Content was readable at 200% zoom"
+
+If a validation criterion requires a machine fact that no script captures:
+
+State: BLOCKED
+
+Route to Human to approve a capture script or to revise the criterion.

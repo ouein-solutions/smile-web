@@ -164,3 +164,13 @@ STOP after reporting.
 
 Do not repair failures.
 Do not continue to another task.
+# Evidence Completeness
+
+Evidence containing placeholders, template markers, or unfilled values
+is incomplete.
+
+Examples: [version], <port>, <$value>, TBD, TODO.
+
+Treat incomplete evidence as missing.
+
+Result: TEST_BLOCKED, never PASS.
