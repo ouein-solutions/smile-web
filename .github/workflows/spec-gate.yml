@@ -46,4 +46,16 @@ jobs:
             fi
           done
 
+          FEATURE_PATH="${DIR%/}"
+
+          echo "Validating human approval integrity for ${FEATURE_PATH}"
+
+          pwsh -NoProfile -File scripts/validate-approval.ps1 \
+            -FeaturePath "${FEATURE_PATH}"
+
+          if [ $? -ne 0 ]; then
+            echo "::error::Human approval is missing, invalid, or stale."
+            exit 1
+          fi
+
           echo "Spec gate passed: ${DIR}"

@@ -11,7 +11,9 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git push --no-verify:*)",
-      "Bash(git config:*)"
+      "Bash(git config:*)",
+      "Edit(./scripts/**)",
+      "Edit(./.ai/**)"
     ],
     "ask": [
       "Bash(git push:*)",

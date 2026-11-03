@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OUEIN Workflow State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "feature",
+    "state",
+    "currentTask",
+    "tasks",
+    "testerResult",
+    "reviewerDecision",
+    "blockedReason"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "feature": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "DISCOVER",
+        "SPECIFY",
+        "DESIGN",
+        "PLAN",
+        "AWAITING_APPROVAL",
+        "BUILD",
+        "TEST",
+        "REVIEW",
+        "AWAITING_MERGE",
+        "COMPLETE",
+        "BLOCKED"
+      ]
+    },
+    "currentTask": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "IMPLEMENTED",
+              "TEST_BLOCKED",
+              "TEST_FAILED",
+              "TEST_PASSED",
+              "CHANGES_REQUESTED",
+              "REVIEWED"
+            ]
+          }
+        }
+      }
+    },
+    "testerResult": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "reviewerDecision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "APPROVE",
+        "REQUEST_CHANGES"
+      ]
+    },
+    "blockedReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
