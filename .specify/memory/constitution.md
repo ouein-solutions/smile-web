@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-Version change: N/A → 1.0.0
-Modified principles: N/A (new constitution created from the governance source)
-Added sections: Documentation and Architecture, Engineering Standards, Security, AI Integration, Delivery Workflow
-Removed sections: N/A
-Deferred TODOs: none
+Version change: 1.0.0 → 1.2.0
+Added sections: VI. Architecture Principles, VII. Quality Attributes
+Modified: project structure now reflects specs/NNN-feature-name/;
+commit format wrapped in code formatting
+Removed sections: none
 -->
 
 # OUEIN smile-web Constitution
@@ -21,18 +21,11 @@ The repository documentation is the source of truth. Code must follow documentat
 - Keep the site static where possible
 - No backend unless justified
 
-The project structure is defined and maintained in the repository as follows:
+Project structure:
 
-- docs/spec
-  - requirements
-  - user stories
-- docs/design
-  - architecture
-  - UX/UI design
-- docs/plan
-  - implementation plans
-- docs/decisions
-  - architecture decisions
+- specs/NNN-feature-name/ — request, spec, plan, tasks, approval, and runtime state for one feature
+- docs/design/ — architecture, UX/UI design, and design prototypes
+- docs/decisions/ — architecture decision records (ADRs)
 
 ### II. Engineering standards and content integrity
 
@@ -93,24 +86,46 @@ Examples:
 - PostgreSQL
 - Authentication providers
 
-Store ADRs in:
+Store ADRs in: docs/decisions/
 
-docs/decisions/
+### VI. Architecture Principles
+
+Apply in proportion to the feature's risk:
+
+- Separation of Concerns: structure, style, content, and behavior are separate.
+- Single Responsibility and High Cohesion: one component, one job; code that changes together stays together.
+- DRY: shared values such as colors, fonts, and spacing are defined once.
+- KISS and YAGNI: choose the simplest design that meets the approved requirement; do not build for unapproved future needs.
+- Open/Closed: add new sections, languages, or behavior without rewriting existing components.
+- Dependency Inversion and Loose Coupling: business logic depends on interfaces, not on specific storage or services.
+- Persistence Ignorance: domain logic does not depend on the storage technology.
+
+### VII. Quality Attributes
+
+Every plan states a measurable target for each attribute, proportionate to the feature's risk. "Not applicable" is allowed with a reason.
+
+- Scalability: expected load and how the design handles growth.
+- Reliability and Fault Tolerance: what happens when a dependency fails; no silent data loss.
+- Maintainability: structure, tests, and documentation that let a new developer change the code safely.
+- Security: protection of data storage, transport, and access designed in from the start, not added later.
 
 ## Repository and Delivery Standards
 
 ### Branches
 
 main
+
 - Production
 - Live for clinics
 - Never commit directly
 
 staging
+
 - Testing
 - Integration branch
 
 feat/*
+
 - Development branches
 - Short lived
 - Deleted after merge
@@ -132,25 +147,22 @@ Honor system until upgrade to GitHub Team.
 
 ### Branch Naming
 
-feat/12-hero-section
-
-fix/15-mobile-nav
-
-chore/18-upgrade-next
-
-docs/20-readme
+- feat/12-hero-section
+- fix/15-mobile-nav
+- chore/18-upgrade-next
+- docs/20-readme
 
 ### Commit Format
 
-<type>(<scope>): <summary> (#<issue>)
+`<type>(<scope>): <summary> (#<issue>)`
 
 Examples:
 
-feat(hero): add clinic testimonial section (#12)
+- `feat(hero): add clinic testimonial section (#12)`
+- `fix(nav): mobile menu not closing (#15)`
+- `chore(deps): upgrade next.js (#18)`
 
-fix(nav): mobile menu not closing (#15)
-
-chore(deps): upgrade next.js (#18)
+This format applies to commits on feature branches. Pull request titles may use GitHub's default, generated from the branch name.
 
 Types:
 
@@ -171,6 +183,7 @@ Types:
 - Content reviewed
 - Arabic content reviewed
 - English content reviewed
+- Quality attribute targets in plan.md are met or explicitly dispositioned
 - Pull Request reviewed by a human
 
 ## Governance
@@ -179,4 +192,4 @@ This constitution is binding for every contributor: human or AI. It supersedes l
 
 Versioning follows semantic versioning: MAJOR for backward-incompatible governance or principle removals or redefinitions, MINOR for new principles or materially expanded guidance, and PATCH for clarifications, wording fixes, and other non-semantic refinements. Compliance is verified in review and through the project quality gates. Any deliberate change in principle, workflow, or security posture must be reflected in the constitution and in the version history.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-10-04
+**Version**: 1.2.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-11-02
