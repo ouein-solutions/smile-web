@@ -152,7 +152,7 @@ Report:
 2. Requirements and acceptance criteria tested
 3. Tests executed
 4. Browser scenarios executed
-5. PASS or FAIL
+5. Result: PASS, FAIL (implementation defect), or TEST_BLOCKED (testing could not be completed)
 6. Failures found
 7. Reproduction steps
 8. Security concerns

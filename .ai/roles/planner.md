@@ -365,5 +365,13 @@ Verification requirements must match the feature's risk.
   or public content get full verification.
 - Do not add new safeguards during recovery unless they resolve the
   specific finding being addressed.
-- State the feature's risk level in plan.md, and justify every
-  verification requirement against it.
+- Read the feature's risk level from plan.md and justify every validation
+  criterion against it. If plan.md states no risk level, STOP and report
+  it to the Architect.
+
+# Task Heading Format
+
+Use one heading per task: ### T001 — Title
+
+Do not use checkbox lists (- [ ] or - [X]). A checkbox is a status,
+and status belongs only in workflow-state.json.

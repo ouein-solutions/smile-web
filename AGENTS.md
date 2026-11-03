@@ -101,3 +101,11 @@ If a task requires any of these, stop and ask a human.
 
 Owner:
 Fadi Micheal
+## Contract Precedence
+
+.ai/ contracts and .specify/memory/constitution.md override Spec Kit skills.
+
+- Do not run speckit-implement. Developer implements one task at a time.
+- Do not run speckit-constitution. Constitution changes are human-only.
+- Spec Kit skills may draft spec.md, plan.md, and tasks.md only, and the
+  output must follow the matching role contract.

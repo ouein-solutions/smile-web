@@ -1230,3 +1230,15 @@ If a validation criterion requires a machine fact that no script captures:
 State: BLOCKED
 
 Route to Human to approve a capture script or to revise the criterion.
+
+# Blocker Precedence
+
+- Required machine fact has no capture script → BLOCKED (human decision).
+- Capture exists but testing could not complete → TEST_BLOCKED.
+
+# Recovery That Changes Implementation
+
+If an architecture, product, or task correction changes what must be built:
+after human re-approval, CHANGES_REQUESTED → IN_PROGRESS → Developer
+→ Tester → Reviewer. Use CHANGES_REQUESTED → IMPLEMENTED only when the
+implementation is byte-identical and still satisfies the revised criteria.

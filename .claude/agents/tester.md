@@ -1,11 +1,6 @@
 ---
 name: tester-claude
 description: OUEIN Independent Software Tester adapter for Claude Code.
-tools:
-  - read
-  - search
-  - execute
-  - playwright/*
 ---
 
 # Instructions
