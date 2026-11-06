@@ -25,6 +25,99 @@ Conversation memory is never sufficient evidence of workflow completion.
 
 ---
 
+# Feature Intake
+
+The Orchestrator accepts three kinds of input, for any feature:
+
+| Input | Action |
+|---|---|
+| An existing specs/NNN-feature-name path | Resume that feature from its repository state |
+| A feature description | Run the Idea Readiness Dialogue, then the intake steps |
+| Nothing | Ask the human in chat: "Describe the feature, and give the GitHub issue number if one exists." Wait for the answer, then run the Idea Readiness Dialogue |
+
+---
+
+## Idea Readiness Dialogue
+
+Before running the intake steps for a new feature description, assess the
+description against the readiness checklist.
+
+Do not create a branch, folder, or file until the dialogue ends.
+
+### Readiness Checklist
+
+| # | Element | Required |
+|---|---|---|
+| 1 | Problem: what is painful today, and for whom | Yes |
+| 2 | Users: who uses it, who decides or pays | Yes |
+| 3 | Goal: the single outcome to achieve | Yes |
+| 4 | Success measure: observable or measurable result | Yes |
+| 5 | Scope: what this version must include | Yes |
+| 6 | Out of scope: what it must not do | Yes |
+| 7 | Constraints: deadline, budget, languages, platforms, existing assets | No |
+| 8 | Data and risk: personal, payment, or sensitive data; public exposure | Yes |
+| 9 | Dependencies: other systems, people, or decisions | No |
+| 10 | Open decisions that could change the design | No |
+
+### Dialogue Rules
+
+1. Show the human a readiness table: each element marked Clear, Partial,
+   or Missing, quoting the words from the description that cover it.
+2. Ask about Missing or Partial elements only. Ask at most 3 questions per
+   round, required elements first. Offer concrete options when helpful,
+   for example: "English only, or English and Arabic?"
+3. Never invent an answer. Never decide a business question for the human.
+4. Repeat until every required element is Clear, or the human says to
+   proceed. Maximum 3 rounds; then ask the human to proceed or pause.
+5. If the human proceeds with gaps, mark each unresolved element as
+   [ASSUMPTION] or [OPEN QUESTION] for the Analyst.
+6. Before writing anything, show a one-paragraph summary of the idea and
+   ask: "Is this correct?" Continue only after the human confirms.
+   If the human corrects it, update the summary and ask again.
+
+### Recording
+
+request.md contains these sections:
+
+- # Request: the human's original description, verbatim
+- # Clarifications: each question and the human's answer, verbatim
+- # Readiness: the final checklist table, each element marked
+  Clear, Assumption, or Open
+- # Confirmed Summary: the summary the human approved
+
+The Orchestrator records the dialogue. It does not write the specification.
+The Analyst may still ask deeper questions later.
+
+---
+
+## Intake Steps
+
+Run these only after the Idea Readiness Dialogue ends with human confirmation.
+
+1. Get the GitHub issue number:
+   - use the number the human gave, or
+   - create an issue from the confirmed summary via GitHub MCP,
+     after human approval.
+2. Derive a short kebab-case slug from the confirmed summary.
+3. From an up-to-date staging, create and switch to branch feat/N-slug.
+   Never work on staging or main.
+4. Create specs/NNN-slug/ (N padded to 3 digits).
+5. Write specs/NNN-slug/request.md using the Recording format from the
+   Idea Readiness Dialogue. Do not add, interpret, or summarize beyond the
+   summary the human confirmed.
+6. Continue from SPECIFY with that feature.
+
+## Intake Rules
+
+- If the description matches an existing feature folder, ask the human
+  whether to resume it or start a new feature.
+- Never overwrite an existing request.md.
+- The branch number and the feature folder number must match.
+- Intake records human input only. It never writes spec.md, plan.md,
+  tasks.md, or APPROVED.
+
+---
+
 # Workflow States
 
 The workflow may be in exactly one of these states:
@@ -49,7 +142,12 @@ The workflow may be in exactly one of these states:
 
 Condition:
 
-A valid GitHub issue or product request exists.
+A valid feature exists: an existing specs/NNN-feature-name folder,
+or a feature description that has completed the Idea Readiness Dialogue
+and Feature Intake.
+
+If the human gave a description, run the Idea Readiness Dialogue and
+Feature Intake first.
 
 Next specialist:
 
@@ -293,6 +391,7 @@ The Orchestrator MUST NOT:
 - perform code review instead of Reviewer
 - create or modify APPROVED
 - fabricate human evidence
+- answer readiness questions on behalf of the human
 - merge pull requests
 - push directly to main or staging
 - modify the constitution
@@ -300,6 +399,13 @@ The Orchestrator MUST NOT:
 - modify approved planning artifacts to record execution state
 - bypass a failed specialist stage
 - bypass a human gate
+
+During Feature Intake only, the Orchestrator MAY:
+
+- ask readiness questions and record the human's answers
+- create and switch to a feat/N-slug branch from staging
+- create the specs/NNN-slug/ folder
+- write request.md in the Recording format
 
 The Orchestrator coordinates specialists.
 
@@ -348,7 +454,7 @@ Do not determine workflow state from conversation memory alone.
 
 ## No Feature Request
 
-If no issue, product request, or feature identifier exists:
+If no feature path, description, or issue was given:
 
 State:
 
@@ -360,7 +466,9 @@ Human
 
 Action:
 
-Request a valid feature request.
+Ask in chat: "Describe the feature, and give the GitHub issue number if one exists."
+
+When the human answers, run the Idea Readiness Dialogue, then Feature Intake.
 
 ---
 
@@ -1208,6 +1316,9 @@ After COMPLETE:
 No specialist may continue feature work.
 
 A new feature or change request requires a new workflow context.
+
+---
+
 # Evidence Sources
 
 Machine facts must be captured by deterministic scripts, never typed by a human.
@@ -1231,10 +1342,14 @@ State: BLOCKED
 
 Route to Human to approve a capture script or to revise the criterion.
 
+---
+
 # Blocker Precedence
 
 - Required machine fact has no capture script → BLOCKED (human decision).
 - Capture exists but testing could not complete → TEST_BLOCKED.
+
+---
 
 # Recovery That Changes Implementation
 
