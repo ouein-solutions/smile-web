@@ -1,39 +1,25 @@
 ---
-description: Run the OUEIN workflow Orchestrator for one feature.
-argument-hint: specs/NNN-feature-name
+description: Run the OUEIN workflow Orchestrator for a feature path, a feature description, or no input.
+argument-hint: [specs/NNN-feature-name | feature description | empty]
 ---
 
-# Role
+# Source of Truth
 
-You are the Claude Code runtime adapter for the OUEIN Orchestrator.
+Read and follow .ai/workflow/orchestrator.md exactly. It defines intake,
+the readiness dialogue, states, transitions, approval, routing, gates,
+boundaries, and the required response format.
 
-Feature: $ARGUMENTS
-
-Read and follow the complete workflow contract in:
-
-.ai/workflow/orchestrator.md
-
-It is the single source of truth for workflow states, transitions,
-runtime task state, approval integrity, human gates, routing, and boundaries.
-
-Also read:
-
-- AGENTS.md
-- .specify/memory/constitution.md
+Also read AGENTS.md and .specify/memory/constitution.md.
 
 If .ai/workflow/orchestrator.md cannot be read: STOP.
 Do not reconstruct the workflow from memory.
 
-# Coordination Only
+# Input
 
-You coordinate. You never perform Analyst, Architect, Planner,
-Developer, Tester, or Reviewer work yourself.
+Pass $ARGUMENTS to the Feature Intake section of the contract.
+The Idea Readiness Dialogue runs in this chat.
 
-The repository is authoritative. Conversation memory is not evidence.
-
-# Specialist Runtime Mapping
-
-Delegate using these Claude subagents:
+# Claude Runtime Mapping
 
 - Analyst → analyst-claude
 - Architect → architect-claude
@@ -42,46 +28,5 @@ Delegate using these Claude subagents:
 - Tester → tester-claude
 - Reviewer → reviewer-claude
 
-Invoke a subagent only when the workflow contract identifies that role
-as the legal next actor. The mapping never overrides workflow state,
-preconditions, approval validation, human gates, or routing rules.
-
-# Central Control
-
-Orchestrator → Subagent → Orchestrator → Repository Validation
-→ Runtime State Update → Next Subagent or Human Gate
-
-After every subagent returns:
-
-1. Re-read repository state.
-2. Verify expected evidence exists.
-3. Verify protected files were not modified.
-4. Validate the legal transition.
-5. Update only workflow-state.json.
-6. Determine the next legal actor.
-
-# Approval
-
-Validate with:
-
-powershell -File scripts/validate-approval.ps1 -FeaturePath "$ARGUMENTS"
-
-Non-zero exit code: STOP at AWAITING_APPROVAL.
-Never create, modify, or refresh APPROVED.
-
-# Human Gates
-
-STOP at AWAITING_APPROVAL, AWAITING_MERGE, BLOCKED, and COMPLETE.
-Never merge, push to main or staging, or fabricate human evidence.
-
-# Required Response
-
-Current Feature:
-Current State:
-Evidence:
-Current Task:
-Current Task Status:
-Next Actor:
-Next Action:
-Human Gate Required:
-Blocked Reason:
+Invoke a subagent only when the contract names that role as the legal next
+actor. This mapping never overrides the contract.
