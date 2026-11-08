@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouein — Chairside smile visualization for dental practices</title>
+<meta name="description" content="Ouein shows patients a realistic preview of their cosmetic or restorative treatment in seconds, during the consult. Founding pilot open to US dental practices.">
+<meta name="theme-color" content="#FAFBF9">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--accent:#3F6455;--sage:#5E8B76;--mist:#CFE0D9;--ink:#16232B;--ink-soft:#4B5B62;--porcelain:#FAFBF9;--porcelain-dim:#F1F3EF;--line:#DEDBD2;--clay-deep:#B79A78}
+[hidden]{display:none !important}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+button[disabled]{opacity:.6;cursor:progress}
+body{margin:0;background:#FAFBF9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+a{color:#16232B}a:hover{color:#3F6455}
+input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:2px solid #3F6455;outline-offset:2px}
+.ou-draw{stroke-dasharray:240;stroke-dashoffset:240;animation:ou-draw 1.5s cubic-bezier(.2,.7,.2,1) .6s forwards}
+@keyframes ou-draw{to{stroke-dashoffset:0}}
+.ou-dot{opacity:0;animation:ou-fade .5s ease-out 1.9s forwards}
+@keyframes ou-fade{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.ou-draw{animation:none;stroke-dashoffset:0}.ou-dot{animation:none;opacity:1}}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.ou-plus{transition:transform .2s ease}
+details[open] .ou-plus{transform:rotate(45deg)}
+.ou-c1{animation:ou-c1 28s ease-in-out infinite both}
+.ou-c2{animation:ou-c2 28s ease-in-out infinite both}
+.ou-c3{animation:ou-c3 28s ease-in-out infinite both}
+.ou-c4{animation:ou-c4 28s ease-in-out infinite both}
+.ou-c5{animation:ou-c5 28s ease-in-out infinite both}
+.ou-cam{animation:ou-cam 28s ease-in-out infinite both}
+.ou-clock{animation:ou-clock 28s ease-in-out infinite both}
+.ou-check{animation:ou-check 28s ease-in-out infinite both}
+.ou-hand{transform-origin:12px 12px;animation:ou-hand 28s linear infinite both}
+.ou-checkpath{animation:ou-checkpath 28s ease-out infinite both}
+.ou-flash{animation:ou-flash 28s ease-out infinite both}
+.ou-stage{animation:ou-stage 28s ease-in-out infinite both}
+.ou-dashed{animation:ou-dashed 28s ease-in-out infinite both}
+.ou-solid{animation:ou-solid 28s ease-in-out infinite both}
+.ou-enddot{animation:ou-enddot 28s ease-out infinite both}
+.ou-lock{animation:ou-lock 28s ease-in-out infinite both}
+.ou-s1{animation:ou-s1 28s ease-in-out infinite both}
+.ou-s2{animation:ou-s2 28s ease-in-out infinite both}
+.ou-s3{animation:ou-s3 28s ease-in-out infinite both}
+.ou-d1{animation:ou-d1 28s ease-in-out infinite both}
+.ou-d2{animation:ou-d2 28s ease-in-out infinite both}
+.ou-d3{animation:ou-d3 28s ease-in-out infinite both}
+.ou-prog{transform-origin:left center;animation:ou-prog 28s linear infinite both}
+.ou-paused,.ou-paused *{animation-play-state:paused !important}
+@keyframes ou-c1{0%{opacity:0;transform:translateY(10px)}2.5%,12.5%{opacity:1;transform:none}14.3%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c2{0%,14.3%{opacity:0;transform:translateY(10px)}16.8%,26.8%{opacity:1;transform:none}28.6%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c3{0%,28.6%{opacity:0;transform:translateY(10px)}31.1%,44.6%{opacity:1;transform:none}46.4%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c4{0%,46.4%{opacity:0;transform:translateY(10px)}48.9%,66.1%{opacity:1;transform:none}67.9%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c5{0%,67.9%{opacity:0;transform:translateY(10px)}70.4%,83.9%{opacity:1;transform:none}85.7%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-cam{0%,28.6%{opacity:0;transform:scale(.85)}31.1%,44.6%{opacity:1;transform:scale(1)}46.4%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-clock{0%,46.4%{opacity:0;transform:scale(.85)}48.9%,66.1%{opacity:1;transform:scale(1)}67.9%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-check{0%,67.9%{opacity:0;transform:scale(.85)}70.4%,83.9%{opacity:1;transform:scale(1)}85.7%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-hand{0%,48%{transform:rotate(0deg)}66%,100%{transform:rotate(720deg)}}
+@keyframes ou-checkpath{0%,69%{stroke-dashoffset:20}73%,100%{stroke-dashoffset:0}}
+@keyframes ou-flash{0%,35.2%{opacity:0}35.9%{opacity:.35}38.5%,100%{opacity:0}}
+@keyframes ou-stage{0%{opacity:0;transform:translate(-50%,-46%)}3%,84.5%{opacity:1;transform:translate(-50%,-50%)}86.5%,100%{opacity:0;transform:translate(-50%,-50%)}}
+@keyframes ou-dashed{0%,14.3%{opacity:1}16.5%,26.5%{opacity:.4}28.6%,100%{opacity:1}}
+@keyframes ou-solid{0%,47%{stroke-dashoffset:460}66%,100%{stroke-dashoffset:0}}
+@keyframes ou-enddot{0%,65%{opacity:0}67.5%,100%{opacity:1}}
+@keyframes ou-lock{0%,85.7%{opacity:0;transform:translateY(12px)}88.5%,97.5%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ou-s1{0%,28.6%{color:#63727A}30%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-s2{0%,46.4%{color:#63727A}48%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-s3{0%,67.9%{color:#63727A}69.5%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-d1{0%,28.6%{opacity:0}30%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-d2{0%,46.4%{opacity:0}48%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-d3{0%,67.9%{opacity:0}69.5%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-prog{0%{transform:scaleX(0);opacity:1}85.7%{transform:scaleX(1);opacity:1}89%,100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+.ou-mg *{animation:none !important}
+.ou-c5,.ou-stage,.ou-check,.ou-enddot,.ou-d1,.ou-d2,.ou-d3{opacity:1 !important}
+.ou-solid,.ou-checkpath{stroke-dashoffset:0 !important}
+.ou-s1,.ou-s2,.ou-s3{color:#16232B !important}
+.ou-prog{transform:scaleX(1) !important}
+.ou-mgbtn{display:none !important}
+}
+</style>
+</head>
+<body>
+<div id="top" style="min-height: 100vh; background: #FAFBF9; color: #16232B; font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
+
+<header style="border-bottom: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
+<a href="#top" aria-label="Ouein home" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #16232B">
+<svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="#5E8B76" stroke-width="2"></circle><path d="M14 34C19 42 26 46 32 46" stroke="#CFE0D9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"></path><path d="M32 46C38 46 45 42 50 34" stroke="#16232B" stroke-width="3" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; color: #16232B">ou<span style="color: #3F6455; font-weight: 600">ein</span></span>
+</a>
+<nav aria-label="Primary" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 15px">
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500">How it works</a>
+<a href="#pilot" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500">Pilot</a>
+<a href="#privacy" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500">Privacy</a>
+<a href="#faq" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500">FAQ</a>
+<a href="#apply" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-weight: 600">Apply for the pilot</a>
+</nav>
+</div>
+</header>
+
+<section aria-labelledby="hero-title">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 104px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+<div style="flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--accent)">Bring their smile into the light.</p>
+<h1 id="hero-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(42px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.025em">Show the new smile while the patient is still in the chair.</h1>
+<p style="margin: 0; max-width: 540px; font-size: 19px; line-height: 1.6; color: #4B5B62">Ouein creates a realistic cosmetic preview in seconds, so patients can see the result and decide during the consult — where case acceptance is won or lost.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#apply" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Apply for the founding pilot <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 1px solid #16232B; color: #16232B; text-decoration: none; font-weight: 600; font-size: 16px">See how it works</a>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: #4B5B62">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex: none"></span>
+<span>Founding pilot open to a small group of US practices</span>
+</div>
+</div>
+
+<div style="flex: 1 1 440px; min-width: 0; max-width: 580px; background: #FFFFFF; border: 1px solid #DEDBD2; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #4B5B62">Consultation · in progress</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #CFE0D9; color: #2A4233; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 999px; background: var(--accent)"></span>Simulation ready</span>
+</div>
+<div style="background: #F1F3EF; border-radius: 4px; padding: 28px 22px 18px; display: flex; flex-direction: column; gap: 14px">
+<svg viewBox="0 0 400 230" style="width: 100%; height: auto; display: block" role="img" aria-label="A dashed smile curve on the left becomes a solid curve on the right: current smile to proposed result">
+<path d="M10 70 H390" stroke="#E0DFD7" stroke-width="1" stroke-dasharray="3 6"></path>
+<path d="M10 135 H390" stroke="#E0DFD7" stroke-width="1" stroke-dasharray="3 6"></path>
+<path d="M10 200 H390" stroke="#E0DFD7" stroke-width="1" stroke-dasharray="3 6"></path>
+<path d="M30 70 Q115 200 200 200" fill="none" stroke="#5E8B76" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"></path>
+<path class="ou-draw" d="M200 200 Q285 200 370 70" fill="none" stroke="#3F6455" stroke-width="6" stroke-linecap="round"></path>
+<circle class="ou-dot" cx="370" cy="70" r="6" fill="#3F6455"></circle>
+<circle cx="200" cy="200" r="8" fill="#F1F3EF" stroke="#16232B" stroke-width="2.5"></circle>
+</svg>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5B62">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 22px; border-top: 2px dashed #5E8B76"></span>Current</span>
+<span style="display: inline-flex; align-items: center; gap: 8px">Proposed<span aria-hidden="true" style="width: 22px; border-top: 2px solid var(--accent)"></span></span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #4B5B62">Proposed treatment</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 7px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DEDBD2; font-size: 14px; font-weight: 500">Porcelain veneers</span>
+<span style="padding: 7px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DEDBD2; font-size: 14px; font-weight: 500">Whitening</span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid #E6E5DE; font-size: 15px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+<span>Reviewed together, chairside</span>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="gap-title" style="background: #F1F3EF; border-top: 1px solid #DEDBD2; border-bottom: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px">
+<div style="max-width: 780px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">The gap</p>
+<h2 id="gap-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">The plan is clear to you. To the patient, it's still imagination.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">Shade guides, case albums and sketches ask patients to picture a result on someone else's smile. The consultation ends, the excitement fades, and a good treatment plan waits on “I'll think about it.”</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 280px; min-width: 0; background: #FAFBF9; border: 1px solid #DEDBD2; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 44px; height: 44px; border-radius: 4px; background: #F1F3EF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25">Hard to picture</h3>
+<p style="margin: 0; color: #4B5B62">Patients are asked to commit to a significant investment in a result they can't yet see on their own face.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; background: #FAFBF9; border: 1px solid #DEDBD2; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 44px; height: 44px; border-radius: 4px; background: #F1F3EF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25">The moment passes</h3>
+<p style="margin: 0; color: #4B5B62">When a preview arrives days later, it lands after the conversation — and the motivation — has moved on.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; background: #FAFBF9; border: 1px solid #DEDBD2; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 44px; height: 44px; border-radius: 4px; background: #F1F3EF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg></div>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25">Built for after the yes</h3>
+<p style="margin: 0; color: #4B5B62">Many design workflows serve treatment planning once a patient commits — not the first conversation, where they decide.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="how" aria-labelledby="how-title">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-direction: column; gap: 44px">
+<div style="max-width: 780px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">How it works</p>
+<h2 id="how-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">One photo. A few seconds. A decision made together.</h2>
+</div>
+<div class="ou-mg" id="ou-mg" style="position: relative; width: 100%; min-height: 380px; aspect-ratio: 2 / 1; background: #FFFFFF; border: 1px solid #DEDBD2; border-radius: 4px; overflow: hidden">
+<p style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0">Animation: a dashed smile curve stands for the patient's current smile. A photo is taken during the consultation, a realistic preview comes back in seconds as the curve turns solid, and the patient decides in the chair.</p>
+<div aria-hidden="true" style="position: absolute; inset: 0">
+<div class="ou-flash" style="position: absolute; inset: 0; background: #CFE0D9; opacity: 0"></div>
+<div style="position: absolute; top: max(9%, 72px); left: 24px; right: 24px; height: 100px">
+<p class="ou-c1" style="position: absolute; top: 0; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; color: #16232B; opacity: 0">The plan is clear to you.</p>
+<p class="ou-c2" style="position: absolute; top: 0; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; color: #16232B; opacity: 0">To the patient, it's imagination.</p>
+<p class="ou-c3" style="position: absolute; top: 0; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; color: #16232B; opacity: 0">A photo, taken during the consult.</p>
+<p class="ou-c4" style="position: absolute; top: 0; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; color: #16232B; opacity: 0">A realistic preview, in seconds.</p>
+<p class="ou-c5" style="position: absolute; top: 0; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; color: #16232B; opacity: 0">A decision, made in the chair.</p>
+</div>
+<div class="ou-stage" style="position: absolute; left: 50%; top: 57%; width: min(520px, 78%); transform: translate(-50%, -50%); opacity: 0">
+<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center">
+<div style="position: relative; width: 72px; height: 72px">
+<div class="ou-cam" style="position: absolute; inset: 0; border-radius: 999px; background: #CFE0D9; display: flex; align-items: center; justify-content: center; opacity: 0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></div>
+<div class="ou-clock" style="position: absolute; inset: 0; border-radius: 999px; background: #CFE0D9; display: flex; align-items: center; justify-content: center; opacity: 0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path class="ou-hand" d="M12 12V7"></path><path d="M12 12h3"></path></svg></div>
+<div class="ou-check" style="position: absolute; inset: 0; border-radius: 999px; background: var(--accent); display: flex; align-items: center; justify-content: center; opacity: 0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="ou-checkpath" d="M6 12.5l4 4L18 8.5" stroke-dasharray="20" stroke-dashoffset="20"></path></svg></div>
+</div>
+</div>
+<svg viewBox="0 0 400 230" style="width: 100%; height: auto; display: block">
+<path class="ou-dashed" d="M30 70 Q200 330 370 70" fill="none" stroke="#5E8B76" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"></path>
+<path class="ou-solid" d="M30 70 Q200 330 370 70" fill="none" stroke="#3F6455" stroke-width="6" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="460"></path>
+<circle class="ou-enddot" cx="370" cy="70" r="7" fill="#3F6455" opacity="0"></circle>
+</svg>
+</div>
+<div class="ou-lock" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; opacity: 0">
+<svg width="80" height="80" viewBox="0 0 64 64" fill="none" style="display: block"><circle cx="32" cy="32" r="27" stroke="#5E8B76" stroke-width="2"></circle><path d="M14 34C19 42 26 46 32 46" stroke="#CFE0D9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"></path><path d="M32 46C38 46 45 42 50 34" stroke="#16232B" stroke-width="3" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: clamp(44px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em; color: #16232B">ou<span style="color: #3F6455; font-weight: 600">ein</span></span>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: clamp(18px, 2vw, 24px); color: #16232B">Bring their smile into the light.</span>
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5B62">Founding pilot now open</span>
+</div>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase">
+<span class="ou-s1" style="display: inline-flex; align-items: center; gap: 7px; color: #63727A"><span class="ou-d1" style="width: 7px; height: 7px; border-radius: 999px; background: var(--accent); opacity: 0"></span>01 Capture</span>
+<span class="ou-s2" style="display: inline-flex; align-items: center; gap: 7px; color: #63727A"><span class="ou-d2" style="width: 7px; height: 7px; border-radius: 999px; background: var(--accent); opacity: 0"></span>02 Simulate</span>
+<span class="ou-s3" style="display: inline-flex; align-items: center; gap: 7px; color: #63727A"><span class="ou-d3" style="width: 7px; height: 7px; border-radius: 999px; background: var(--accent); opacity: 0"></span>03 Decide</span>
+</div>
+<div style="height: 3px; background: #E6E5DE; border-radius: 999px; overflow: hidden"><div class="ou-prog" style="height: 100%; background: var(--accent); transform: scaleX(0)"></div></div>
+</div>
+</div>
+<button type="button" class="ou-mgbtn" id="mg-toggle" aria-label="Pause animation" style="position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #DEDBD2; background: #FFFFFF; color: #16232B; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+<span data-when="playing" style="display: contents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12"></path><path d="M15 6v12"></path></svg></span>
+<span data-when="paused" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5z"></path></svg></span>
+</button>
+<button type="button" id="sound-toggle" aria-pressed="false" aria-label="Sound" style="position: absolute; top: 14px; right: 66px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #DEDBD2; background: #FFFFFF; color: #16232B; display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase">
+<span data-sound="off" style="display: contents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"></path><path d="M16 9.5l5 5"></path><path d="M21 9.5l-5 5"></path></svg></span>
+<span data-sound="on" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"></path><path d="M15.5 9a4 4 0 0 1 0 6"></path><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg></span>
+<span>Sound</span>
+</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 40px">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: var(--accent)">01</span>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Capture</h3>
+<p style="margin: 0; color: #4B5B62; font-size: 17px">Take a smile photo during the consultation, the way your team already does.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: var(--accent)">02</span>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Simulate</h3>
+<p style="margin: 0; color: #4B5B62; font-size: 17px">Ouein returns a realistic preview of the proposed cosmetic treatment in seconds.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: var(--accent)">03</span>
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Decide</h3>
+<p style="margin: 0; color: #4B5B62; font-size: 17px">Review it side by side with the patient while the consultation is still live.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-top: 28px; border-top: 1px solid #DEDBD2">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #4B5B62; margin-right: 8px">Made for esthetic and restorative consults</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Porcelain veneers</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Whitening</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Implants</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">All-on-X</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Bridges</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Dentures</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Aligners and orthodontics</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 1px solid #DEDBD2; font-size: 14px">Full smile makeovers</span>
+</div>
+</div>
+</section>
+
+<section id="example" aria-labelledby="example-title" style="background: #F1F3EF; border-top: 1px solid #DEDBD2; border-bottom: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-direction: column; gap: 44px">
+<div style="max-width: 780px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">See the difference</p>
+<h2 id="example-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">What the patient sees, before they leave the chair.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">One consultation photo, and the proposed treatment shown on the patient's own smile.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<figure style="flex: 1 1 420px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="aspect-ratio: 4 / 3; border-radius: 4px; border: 2px dashed #5E8B76; background: #F1F3EF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5E8B76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: #4B5B62">[BEFORE IMAGE]</span>
+<span style="font-size: 14px; color: #4B5B62; max-width: 300px">Consenting volunteer or licensed model photo — never a patient</span>
+</div>
+<figcaption style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5B62"><span aria-hidden="true" style="width: 22px; border-top: 2px dashed #5E8B76"></span>Current smile</figcaption>
+</figure>
+<figure style="flex: 1 1 420px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="aspect-ratio: 4 / 3; border-radius: 4px; border: 2px solid var(--accent); background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: #4B5B62">[AFTER IMAGE]</span>
+<span style="font-size: 14px; color: #4B5B62; max-width: 300px">The same photo with the Ouein simulation applied</span>
+</div>
+<figcaption style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5B62"><span aria-hidden="true" style="width: 22px; border-top: 2px solid var(--accent)"></span>Ouein simulation</figcaption>
+</figure>
+</div>
+<p style="margin: 0; font-size: 14px; color: #4B5B62">Example shown with the subject's written consent. Not a patient.</p>
+</div>
+</section>
+
+<section aria-labelledby="why-title" style="background: #16232B; color: #FAFBF9">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #CFE0D9">Why Ouein</p>
+<h2 id="why-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em; color: #FAFBF9">Every patient deserves to see before they decide.</h2>
+<p style="margin: 0; font-size: 18px; color: #C5CED3; max-width: 600px">Ouein was built by a practicing dentist — from the operatory, not the lab. Patients decide best when they can see the outcome while they're still talking with you. Everything we build serves that moment.</p>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; border: 1px solid #2A3A43; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+<svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="display: block"><circle cx="32" cy="32" r="27" stroke="#FFFFFF" stroke-width="2"></circle><path d="M14 34C19 42 26 46 32 46" stroke="#CFE0D9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"></path><path d="M32 46C38 46 45 42 50 34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: 56px; line-height: 1; letter-spacing: -0.02em; color: #FFFFFF">ou<span style="color: #CFE0D9; font-weight: 600">ein</span></span>
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; color: #CFE0D9">/oo-AYN/ · Coptic ⲟⲩⲱⲓⲛⲓ — “light”</span>
+<p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: 22px; line-height: 1.3; color: #FAFBF9">Bring their smile into the light.</p>
+</div>
+</div>
+</section>
+
+<section id="pilot" aria-labelledby="pilot-title">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-direction: column; gap: 44px">
+<div style="max-width: 780px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">Founding practice pilot</p>
+<h2 id="pilot-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">Help us prove the chairside moment.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">We're partnering with a small number of US practices for a hands-on pilot. During agreed consultation windows, our team works alongside yours and turns simulations around in seconds — so you can see what an in-the-moment preview does for real conversations.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDBD2; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px">What you get</h3>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Chairside simulations during agreed consultation windows</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>A direct line to the founding team</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>A real say in what Ouein becomes before launch</span></li>
+</ul>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; background: #F1F3EF; border: 1px solid #DEDBD2; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px">A good fit if you're</h3>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; margin-top: 12px; border-top: 2px solid #16232B"></span><span>A US practice offering cosmetic or restorative treatment</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; margin-top: 12px; border-top: 2px solid #16232B"></span><span>Holding cosmetic consultations every month</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; margin-top: 12px; border-top: 2px solid #16232B"></span><span>A team where a dentist or treatment coordinator presents cosmetic cases</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; margin-top: 12px; border-top: 2px solid #16232B"></span><span>Led by a dentist or office lead who'll share honest feedback</span></li>
+</ul>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<a href="#apply" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Apply for the pilot</a>
+<span style="font-size: 15px; color: #4B5B62">The pilot begins once our privacy safeguards are confirmed — <a href="#privacy" style="font-weight: 500">here's what that means</a>.</span>
+</div>
+</div>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-title" style="background: #F1F3EF; border-top: 1px solid #DEDBD2; border-bottom: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-wrap: wrap; gap: 48px 64px">
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">Privacy</p>
+<h2 id="privacy-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">Patient privacy is the gate, not a feature.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">Ouein won't touch a patient photo until the legal and technical groundwork is done properly.</p>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; gap: 18px; padding: 26px 0; border-top: 1px solid #DEDBD2">
+<div style="flex: none; width: 44px; height: 44px; border-radius: 4px; background: #FAFBF9; border: 1px solid #DEDBD2; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"></path><path d="M8.5 12l2.5 2.5 4.5-4.5"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 20px">No patient data before safeguards</h3>
+<p style="margin: 0; color: #4B5B62">We won't handle a single patient image until HIPAA safeguards — including a signed Business Associate Agreement — are in place and confirmed in writing.</p>
+</div>
+</div>
+<div style="display: flex; gap: 18px; padding: 26px 0; border-top: 1px solid #DEDBD2">
+<div style="flex: none; width: 44px; height: 44px; border-radius: 4px; background: #FAFBF9; border: 1px solid #DEDBD2; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 20px">Nothing clinical through this site</h3>
+<p style="margin: 0; color: #4B5B62">The pilot application asks about your practice only. It never asks for, or accepts, patient images or records.</p>
+</div>
+</div>
+<div style="display: flex; gap: 18px; padding: 26px 0; border-top: 1px solid #DEDBD2; border-bottom: 1px solid #DEDBD2">
+<div style="flex: none; width: 44px; height: 44px; border-radius: 4px; background: #FAFBF9; border: 1px solid #DEDBD2; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01"></path><path d="M7 16.5h.01"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<h3 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 20px">Enterprise infrastructure only</h3>
+<p style="margin: 0; color: #4B5B62">Simulations will run on enterprise cloud infrastructure covered by a BAA — never on consumer AI apps.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="faq" aria-labelledby="faq-title">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-wrap: wrap; gap: 48px 64px">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">FAQ</p>
+<h2 id="faq-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">Questions practices ask first.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">Something else on your mind? Ask in your application, or write to us at [CONTACT EMAIL].</p>
+</div>
+<div style="flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; border-top: 1px solid #DEDBD2">
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>Does the pilot cost anything?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">[PILOT TERMS — e.g. “The pilot is free for founding practices.”]</p>
+</details>
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>How does a patient photo reach you?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">Only through a secure, HIPAA-covered channel we set up with your team before the first consultation — never email or text. Nothing is exchanged until our Business Associate Agreement is confirmed in writing.</p>
+</details>
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>How long does a simulation take?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">During the pilot, simulations come back in seconds, inside consultation windows we agree with you in advance.</p>
+</details>
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>Is the preview a promise of the final result?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">No. It's a visual aid for the conversation, not a treatment plan or a guarantee of outcome. You decide what's shown and how it's framed.</p>
+</details>
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>Does it replace my imaging or smile-design software?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">No. Ouein is built for the consultation moment. Keep your existing photography, planning and lab workflows — Ouein sits alongside them.</p>
+</details>
+<details style="border-bottom: 1px solid #DEDBD2">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35"><span>What happens after the pilot?</span><svg class="ou-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></summary>
+<p style="margin: 0 0 22px; max-width: 640px; color: #4B5B62">Founding practices get first access as Ouein becomes a product, and help shape what it becomes. [POST-PILOT TERMS]</p>
+</details>
+</div>
+</div>
+</section>
+
+<section id="apply" aria-labelledby="apply-title" style="background: #F1F3EF; border-top: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px 120px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px">
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent)">Apply</p>
+<h2 id="apply-title" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.02em">Apply for the founding pilot.</h2>
+<p style="margin: 0; font-size: 18px; color: #4B5B62">Tell us about your practice. Someone from the founding team will reply personally.</p>
+<ol style="margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500; color: var(--accent)">01</span><span>We review your application</span></li>
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500; color: var(--accent)">02</span><span>A short call about how you run cosmetic consults</span></li>
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500; color: var(--accent)">03</span><span>We agree on consultation windows once safeguards are confirmed</span></li>
+</ol>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDBD2; border-radius: 4px; padding: 32px">
+<div id="apply-form-wrap">
+<form id="pilot-form" action="/api/pilot-applications" method="post" style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px 16px">
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-name" style="font-size: 14px; font-weight: 500">Your name</label>
+<input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required="required" style="min-height: 48px; padding: 0 14px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-role" style="font-size: 14px; font-weight: 500">Your role</label>
+<select id="f-role" name="role" required="required" style="min-height: 48px; padding: 0 12px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+<option value="">Select one</option>
+<option value="owner">Dentist / practice owner</option>
+<option value="associate">Associate dentist</option>
+<option value="manager">Office or practice manager</option>
+<option value="other">Other</option>
+</select>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-practice" style="font-size: 14px; font-weight: 500">Practice name</label>
+<input id="f-practice" name="practice" type="text" autocomplete="organization" maxlength="160" required="required" style="min-height: 48px; padding: 0 14px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-email" style="font-size: 14px; font-weight: 500">Work email</label>
+<input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required="required" style="min-height: 48px; padding: 0 14px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-location" style="font-size: 14px; font-weight: 500">City and state</label>
+<input id="f-location" name="location" type="text" maxlength="120" placeholder="e.g. Austin, TX" style="min-height: 48px; padding: 0 14px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-volume" style="font-size: 14px; font-weight: 500">Cosmetic consults per month</label>
+<select id="f-volume" name="volume" style="min-height: 48px; padding: 0 12px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16232B">
+<option value="">Select a range</option>
+<option value="1-5">1–5</option>
+<option value="6-15">6–15</option>
+<option value="16-30">16–30</option>
+<option value="30+">More than 30</option>
+</select>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-notes" style="font-size: 14px; font-weight: 500">What would make chairside simulation useful for you? <span style="font-weight: 400; color: #4B5B62">(optional)</span></label>
+<textarea id="f-notes" name="notes" rows="4" maxlength="2000" style="padding: 12px 14px; border: 1px solid #7F8B91; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 16px; line-height: 1.5; color: #16232B; resize: vertical"></textarea>
+</div>
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 4px; background: #F1F3EF; font-size: 14px; color: #4B5B62">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5B62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span>Practice details only — please don't include any patient information.</span>
+</div>
+<div class="hp" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<p id="apply-error" role="alert" hidden style="margin: 0; padding: 12px 14px; border-radius: 4px; border: 1px solid #B79A78; background: #FFFFFF; font-size: 14px; color: #16232B">Sorry, your application didn't go through. Please try again in a moment, or email us at [CONTACT EMAIL].</p>
+<button type="submit" id="apply-submit" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Apply for the pilot <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+</form>
+</div>
+<div id="apply-sent" hidden>
+<div role="status" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 0">
+<div style="width: 56px; height: 56px; border-radius: 4px; background: #CFE0D9; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3F6455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<h3 id="apply-sent-title" tabindex="-1" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Thank you — application received.</h3>
+<p style="margin: 0; font-size: 17px; color: #4B5B62; max-width: 460px">We'll be in touch personally. There's nothing else you need to do in the meantime.</p>
+<button type="button" id="apply-reset" style="min-height: 48px; padding: 0 22px; border: 1px solid #16232B; border-radius: 999px; background: transparent; color: #16232B; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Submit another response</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #DEDBD2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+<span style="display: inline-flex; align-items: center; gap: 10px"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="#5E8B76" stroke-width="2"></circle><path d="M14 34C19 42 26 46 32 46" stroke="#CFE0D9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"></path><path d="M32 46C38 46 45 42 50 34" stroke="#16232B" stroke-width="3" stroke-linecap="round"></path></svg><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; font-size: 20px; color: #16232B">ou<span style="color: #3F6455; font-weight: 600">ein</span></span></span>
+<span style="font-size: 15px; color: #16232B">Bring their smile into the light.</span>
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: #4B5B62">/oo-AYN/ · Coptic ⲟⲩⲱⲓⲛⲓ — “light”</span>
+</div>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 15px">
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">How it works</a>
+<a href="#pilot" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Pilot</a>
+<a href="#privacy" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Privacy</a>
+<a href="#faq" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">FAQ</a>
+<span style="display: inline-flex; align-items: center; min-height: 44px; color: #4B5B62">[CONTACT EMAIL]</span>
+</nav>
+</div>
+<p style="margin: 0; font-size: 13px; color: #4B5B62">© 2026 Ouein. Currently in pilot — not yet available for general clinical use.</p>
+</div>
+</footer>
+
+</div>
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // CONFIG — backend endpoint for pilot applications (see README.md)
+  // ------------------------------------------------------------------
+  var APPLY_ENDPOINT = '/api/pilot-applications';
+  var MUSIC_URL = 'assets/ouein-loop.m4a';   // 30 s file: 1 s lead-in + 28 s loop + 1 s tail
+  var LOOP_SECONDS = 28;
+
+  // ------------------------------------------------------------------
+  // Animation pause / play
+  // ------------------------------------------------------------------
+  var mg = document.getElementById('ou-mg');
+  var mgBtn = document.getElementById('mg-toggle');
+  var soundBtn = document.getElementById('sound-toggle');
+  var audio = { ctx: null, buf: null, src: null, gain: null, on: false };
+
+  function setPaused(paused) {
+    mg.classList.toggle('ou-paused', paused);
+    mgBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    mgBtn.querySelector('[data-when="playing"]').hidden = paused;
+    mgBtn.querySelector('[data-when="paused"]').hidden = !paused;
+    if (audio.ctx && audio.on) {
+      if (paused) { audio.ctx.suspend(); } else { audio.ctx.resume(); }
+    }
+  }
+  mgBtn.addEventListener('click', function () {
+    setPaused(!mg.classList.contains('ou-paused'));
+  });
+
+  // ------------------------------------------------------------------
+  // Music (Web Audio, starts only when the visitor taps "Sound")
+  // ------------------------------------------------------------------
+  function animationOffset() {
+    try {
+      var list = document.getAnimations ? document.getAnimations() : [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].animationName === 'ou-prog' && list[i].currentTime != null) {
+          return (list[i].currentTime / 1000) % LOOP_SECONDS;
+        }
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  function setSoundUi(on) {
+    soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    soundBtn.querySelector('[data-sound="on"]').hidden = !on;
+    soundBtn.querySelector('[data-sound="off"]').hidden = on;
+  }
+
+  function playLoop() {
+    var ctx = audio.ctx;
+    if (audio.src) { try { audio.src.stop(); } catch (e) {} }
+    var g = ctx.createGain();
+    var now = ctx.currentTime;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.5, now + 1.2);
+    g.connect(ctx.destination);
+    var s = ctx.createBufferSource();
+    s.buffer = audio.buf;
+    s.loop = true;
+    s.loopStart = 1;
+    s.loopEnd = 1 + LOOP_SECONDS;
+    s.connect(g);
+    s.start(0, 1 + animationOffset());
+    audio.src = s;
+    audio.gain = g;
+  }
+
+  function startSound() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return; }
+    if (!audio.ctx) { audio.ctx = new AC(); }
+    audio.ctx.resume();
+    audio.on = true;
+    setSoundUi(true);
+    setPaused(false);
+    if (audio.buf) { playLoop(); return; }
+    fetch(MUSIC_URL)
+      .then(function (r) { if (!r.ok) { throw new Error('music ' + r.status); } return r.arrayBuffer(); })
+      .then(function (data) {
+        return new Promise(function (ok, bad) { audio.ctx.decodeAudioData(data, ok, bad); });
+      })
+      .then(function (b) { audio.buf = b; if (audio.on) { playLoop(); } })
+      .catch(function () { audio.on = false; setSoundUi(false); });
+  }
+
+  function stopSound() {
+    audio.on = false;
+    setSoundUi(false);
+    var ctx = audio.ctx, g = audio.gain, s = audio.src;
+    if (ctx && g && s) {
+      var now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(0, now + 0.5);
+      try { s.stop(now + 0.6); } catch (e) {}
+    }
+    audio.src = null;
+    audio.gain = null;
+  }
+
+  soundBtn.addEventListener('click', function () {
+    if (audio.on) { stopSound(); } else { startSound(); }
+  });
+
+  // ------------------------------------------------------------------
+  // Pilot application form
+  // ------------------------------------------------------------------
+  var form = document.getElementById('pilot-form');
+  var formWrap = document.getElementById('apply-form-wrap');
+  var sent = document.getElementById('apply-sent');
+  var sentTitle = document.getElementById('apply-sent-title');
+  var errorBox = document.getElementById('apply-error');
+  var submitBtn = document.getElementById('apply-submit');
+  var resetBtn = document.getElementById('apply-reset');
+
+  function showSent(isSent) {
+    formWrap.hidden = isSent;
+    sent.hidden = !isSent;
+    if (isSent) { sentTitle.focus(); }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();               // the browser has already checked required fields
+    errorBox.hidden = true;
+    submitBtn.disabled = true;
+
+    var payload = {};
+    new FormData(form).forEach(function (value, key) { payload[key] = String(value).trim(); });
+
+    fetch(APPLY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        form.reset();
+        showSent(true);
+      })
+      .catch(function () {
+        errorBox.hidden = false;
+      })
+      .then(function () { submitBtn.disabled = false; });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    showSent(false);
+    document.getElementById('f-name').focus();
+  });
+})();
+</script>
+</body>
+</html>
