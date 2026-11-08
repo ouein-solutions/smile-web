@@ -20,7 +20,8 @@
       "Bash(git commit:*)",
       "Bash(git merge:*)",
       "Bash(git rebase:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(powershell -File scripts/approve-feature.ps1:*)"
     ]
   }
 }

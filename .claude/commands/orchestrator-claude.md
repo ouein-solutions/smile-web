@@ -17,7 +17,7 @@ Do not reconstruct the workflow from memory.
 # Input
 
 Pass $ARGUMENTS to the Feature Intake section of the contract.
-The Idea Readiness Dialogue runs in this chat.
+Specialist questions are relayed in this chat.
 
 # Claude Runtime Mapping
 
