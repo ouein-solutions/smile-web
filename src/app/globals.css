@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ou-loop-duration: 26s;
+  --accent: #3F6455;
+  --sage: #5E8B76;
+  --mist: #CFE0D9;
+  --ink: #16232B;
+  --ink-soft: #4B5B62;
+  --porcelain: #FAFBF9;
+  --porcelain-dim: #F1F3EF;
+  --line: #DEDBD2;
+  --clay-deep: #B79A78;
+}
+
+/* Mechanical port source: ouein-landing-page-prototype/index.html lines 13-87 */
+[hidden]{display:none !important}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+button[disabled]{opacity:.6;cursor:progress}
+body{margin:0;background:#FAFBF9}
+*{box-sizing:border-box}
+html,body{scroll-behavior:smooth}
+a{color:#16232B}a:hover{color:#3F6455}
+input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:2px solid #3F6455;outline-offset:2px}
+section{scroll-margin-top:88px}
+section:target{animation:ou-section-target .35s ease both}
+@keyframes ou-section-target{from{opacity:.82;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ou-draw{stroke-dasharray:240;stroke-dashoffset:240;animation:ou-draw 1.5s cubic-bezier(.2,.7,.2,1) .6s forwards}
+@keyframes ou-draw{to{stroke-dashoffset:0}}
+.ou-dot{opacity:0;animation:ou-fade .5s ease-out 1.9s forwards}
+@keyframes ou-fade{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.ou-draw{animation:none;stroke-dashoffset:0}.ou-dot{animation:none;opacity:1}}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.ou-plus{transition:transform .2s ease}
+details[open] .ou-plus{transform:rotate(45deg)}
+.ou-faq-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s ease,opacity .24s ease}
+.ou-faq-panel > .ou-faq-answer{overflow:hidden;margin-bottom:0;transition:margin-bottom .24s ease}
+details[open] .ou-faq-panel{grid-template-rows:1fr;opacity:1}
+details[open] .ou-faq-panel > .ou-faq-answer{margin-bottom:22px}
+.ou-c1{animation:ou-c1 28s ease-in-out infinite both}
+.ou-c2{animation:ou-c2 28s ease-in-out infinite both}
+.ou-c3{animation:ou-c3 28s ease-in-out infinite both}
+.ou-c4{animation:ou-c4 28s ease-in-out infinite both}
+.ou-c5{animation:ou-c5 28s ease-in-out infinite both}
+.ou-cam{animation:ou-cam 28s ease-in-out infinite both}
+.ou-clock{animation:ou-clock 28s ease-in-out infinite both}
+.ou-check{animation:ou-check 28s ease-in-out infinite both}
+.ou-hand{transform-origin:12px 12px;animation:ou-hand 28s linear infinite both}
+.ou-checkpath{animation:ou-checkpath 28s ease-out infinite both}
+.ou-flash{animation:ou-flash 28s ease-out infinite both}
+.ou-stage{animation:ou-stage 28s ease-in-out infinite both}
+.ou-dashed{animation:ou-dashed 28s ease-in-out infinite both}
+.ou-solid{animation:ou-solid 28s ease-in-out infinite both}
+.ou-enddot{animation:ou-enddot 28s ease-out infinite both}
+.ou-lock{animation:ou-lock 28s ease-in-out infinite both}
+.ou-s1{animation:ou-s1 28s ease-in-out infinite both}
+.ou-s2{animation:ou-s2 28s ease-in-out infinite both}
+.ou-s3{animation:ou-s3 28s ease-in-out infinite both}
+.ou-d1{animation:ou-d1 28s ease-in-out infinite both}
+.ou-d2{animation:ou-d2 28s ease-in-out infinite both}
+.ou-d3{animation:ou-d3 28s ease-in-out infinite both}
+.ou-prog{transform-origin:left center;animation:ou-prog 28s linear infinite both}
+.ou-paused,.ou-paused *{animation-play-state:paused !important}
+.ou-c1,.ou-c2,.ou-c3,.ou-c4,.ou-c5,.ou-cam,.ou-clock,.ou-check,.ou-hand,.ou-checkpath,.ou-flash,.ou-stage,.ou-dashed,.ou-solid,.ou-enddot,.ou-lock,.ou-s1,.ou-s2,.ou-s3,.ou-d1,.ou-d2,.ou-d3,.ou-prog,.ou-progress{animation-duration:var(--ou-loop-duration) !important}
+@keyframes ou-c1{0%{opacity:0;transform:translateY(10px)}2.5%,12.5%{opacity:1;transform:none}14.3%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c2{0%,14.3%{opacity:0;transform:translateY(10px)}16.8%,26.8%{opacity:1;transform:none}28.6%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c3{0%,28.6%{opacity:0;transform:translateY(10px)}31.1%,44.6%{opacity:1;transform:none}46.4%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c4{0%,46.4%{opacity:0;transform:translateY(10px)}48.9%,66.1%{opacity:1;transform:none}67.9%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-c5{0%,67.9%{opacity:0;transform:translateY(10px)}70.4%,83.9%{opacity:1;transform:none}85.7%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes ou-cam{0%,28.6%{opacity:0;transform:scale(.85)}31.1%,44.6%{opacity:1;transform:scale(1)}46.4%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-clock{0%,46.4%{opacity:0;transform:scale(.85)}48.9%,66.1%{opacity:1;transform:scale(1)}67.9%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-check{0%,67.9%{opacity:0;transform:scale(.85)}70.4%,83.9%{opacity:1;transform:scale(1)}85.7%,100%{opacity:0;transform:scale(.9)}}
+@keyframes ou-hand{0%,48%{transform:rotate(0deg)}66%,100%{transform:rotate(720deg)}}
+@keyframes ou-checkpath{0%,69%{stroke-dashoffset:20}73%,100%{stroke-dashoffset:0}}
+@keyframes ou-flash{0%,35.2%{opacity:0}35.9%{opacity:.35}38.5%,100%{opacity:0}}
+@keyframes ou-stage{0%{opacity:0;transform:translate(-50%,-46%)}3%,84.5%{opacity:1;transform:translate(-50%,-50%)}86.5%,100%{opacity:0;transform:translate(-50%,-50%)}}
+@keyframes ou-dashed{0%,14.3%{opacity:1}16.5%,26.5%{opacity:.4}28.6%,100%{opacity:1}}
+@keyframes ou-solid{0%,47%{stroke-dashoffset:460}66%,100%{stroke-dashoffset:0}}
+@keyframes ou-enddot{0%,65%{opacity:0}67.5%,100%{opacity:1}}
+@keyframes ou-lock{0%,85.7%{opacity:0;transform:translateY(12px)}88.5%,97.5%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ou-s1{0%,28.6%{color:#63727A}30%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-s2{0%,46.4%{color:#63727A}48%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-s3{0%,67.9%{color:#63727A}69.5%,85%{color:#16232B}86.5%,100%{color:#63727A}}
+@keyframes ou-d1{0%,28.6%{opacity:0}30%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-d2{0%,46.4%{opacity:0}48%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-d3{0%,67.9%{opacity:0}69.5%,85%{opacity:1}86.5%,100%{opacity:0}}
+@keyframes ou-prog{0%{transform:scaleX(0);opacity:1}85.7%{transform:scaleX(1);opacity:1}89%,100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+.ou-mg *{animation:none !important}
+.ou-c5,.ou-stage,.ou-check,.ou-enddot,.ou-d1,.ou-d2,.ou-d3{opacity:1 !important}
+.ou-solid,.ou-checkpath{stroke-dashoffset:0 !important}
+.ou-s1,.ou-s2,.ou-s3{color:#16232B !important}
+.ou-prog{transform:scaleX(1) !important}
+.ou-mgbtn{display:none !important}
+}
+
+@media (max-width: 640px){
+.ou-how-section .ou-how-caption{line-height:1.22}
+.ou-how-section .ou-how-step{gap:10px}
+.ou-how-section .ou-how-step-title{font-size:26px;line-height:1.2}
+.ou-how-section .ou-how-step-body{font-size:16px;line-height:1.65}
+}
+
+body {
+  min-height: 100vh;
+  background: #FAFBF9;
+  color: #16232B;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+code, kbd, pre, samp {
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.max-w-6xl {
+  max-width: 1200px !important;
+}
+
+.rounded-xl,
+.rounded-2xl {
+  border-radius: 4px !important;
+}
