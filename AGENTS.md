@@ -11,21 +11,23 @@ Marketing website for OUEIN Smile Visualisation.
 ## Purpose and Boundaries
 
 Explain the product, demonstrate value, and generate qualified enquiries or
-pilot applications as defined by the current feature specification.
+pilot applications as defined by the approved feature specification.
 
-This repository contains the marketing website.
+This repository contains the marketing website and supporting marketing
+capabilities explicitly approved for this repository.
 
-The actual product application belongs in a separate repository.
+The core product application belongs in a separate repository.
 
-Supporting marketing capabilities, such as application submission and delivery,
-must have explicitly defined scope and ownership.
+Do not assume that a custom administration application, database,
+authentication system, reporting platform, or external service is automatically
+required.
 
-Do not assume that a custom operations application, database, authentication
-system, or reporting platform is automatically required.
+Do not assume that supporting server-side behavior automatically violates the
+marketing-repository boundary.
 
-If a requested capability conflicts with repository boundaries:
+If requested capability conflicts with repository ownership:
 
-Stop and resolve the ownership decision through the shared workflow.
+STOP and resolve the boundary through the shared workflow.
 
 ---
 
@@ -39,57 +41,250 @@ Intended hosting:
 
 - Vercel
 
-These declarations describe the intended stack.
+These describe intended architecture.
 
-They do not prove that dependencies, configuration, infrastructure, or external
-accounts already exist.
+They do not prove that:
 
-Inspect the actual repository before planning or implementation.
+- dependencies are installed
+- configuration exists
+- infrastructure is provisioned
+- credentials exist
+- external services are available
+- production is ready
+
+Inspect the repository and environment before planning or implementation.
 
 ---
 
 ## Local Development
 
-Use the package manager and exact commands defined by the current approved
-plan and repository manifest.
+Use the package manager and exact commands defined by the approved architecture,
+task plan, and repository manifest.
 
-For an established npm project, typical commands are:
+For an established npm project, typical commands may include:
 
 ```text
 npm install
+npm run setup
 npm run dev
 ```
 
-Do not run commands blindly when the manifest or required configuration is
+Do not run commands blindly when required manifests or configuration are
 missing.
 
-If project foundations do not exist, implement them through an approved
-bootstrap task before dependent feature work.
+When foundations do not exist, implement them through an approved bootstrap
+task before dependent feature work.
 
 Preserve existing work when scaffolding.
+
+Where approved setup automation exists, contributors should use that automation
+instead of manually reproducing infrastructure steps.
+
+---
+
+## Environment Boundaries
+
+Projects may use separate:
+
+- local development
+- automated testing
+- staging
+- production
+
+environments.
+
+Local and test environments must not connect to production by default.
+
+Production credentials must never be committed to the repository.
+
+Production provisioning, paid resources, privileged actions, migrations, or
+other consequential operations require the ownership and authorization defined
+by the approved architecture and workflow.
+
+Where infrastructure automation is approved, setup should distinguish:
+
+- tool missing
+- tool installed but inactive
+- service starting
+- service unhealthy
+- incompatible version
+- missing permission
+- missing credentials
+- network or certificate-trust failure
+- unavailable external service
+
+Automation may safely activate already installed local prerequisites when the
+approved task permits it.
+
+Automation must not silently:
+
+- install privileged software
+- accept licenses
+- disable TLS/security validation
+- expose secrets
+- create paid resources
+- provision production infrastructure
 
 ---
 
 ## Verification
 
-Run the applicable checks defined by the approved task, architecture, and
-repository configuration.
+Run applicable checks defined by:
 
-The established pre-push baseline includes:
+- approved task
+- architecture
+- repository configuration
+- feature-level release gates
 
-```text
-npm run lint
-npm run build
-```
+Use fail-fast ordering unless the approved plan requires another order:
 
-Type checking, automated tests, integration checks, and browser verification
-must be included when required by the approved verification strategy.
+1. repository/dependency sanity
+2. formatting/lint
+3. static/security analysis
+4. type checking
+5. focused unit tests
+6. integration tests
+7. E2E tests
+8. visual/reference comparison
+9. production build
+10. task Handoff Gate
+11. feature-level release gates
 
-Inspect exact script names rather than guessing them.
+A failed mandatory gate blocks dependent downstream checks.
 
-A missing or failed required check prevents successful implementation handoff.
+Do not disable checks, weaken assertions, or introduce no-op scripts to
+manufacture success.
 
-Do not disable checks or introduce no-op scripts to manufacture success.
+---
+
+## Pattern-Based Quality
+
+When one defect indicates a repeatable pattern, inspect the relevant bounded
+scope for equivalent instances.
+
+Examples:
+
+- one missing input-validation rule
+- one incorrect visual token
+- one inaccessible interaction
+- one unsafe endpoint pattern
+- one environment-readiness defect
+
+Correct all affected in-scope instances through the approved task.
+
+Do not repeatedly fix only the first visible occurrence.
+
+---
+
+## Evidence Quality
+
+Evidence must prove the claim being made.
+
+Examples:
+
+- DOM presence does not prove visual fidelity
+- a mock does not prove real persistence
+- a setup script's existence does not prove onboarding works
+- one field test does not prove all fields are validated
+- a filename does not prove asset licensing
+- a local build does not prove production readiness
+- planning approval does not prove subjective human acceptance
+
+Machine facts must come from deterministic tools or approved evidence capture.
+
+Human judgments must come from explicit human decisions.
+
+Do not fabricate or infer either.
+
+---
+
+## Reference-Driven Features
+
+When the human supplies a prototype, design, screenshot, video, existing
+application, asset library, README, or other reference, follow the authority
+defined in spec.md.
+
+If the reference is Exact:
+
+- implementation technology may change as approved
+- visible layout must not silently change
+- approved copy must not be paraphrased
+- assets must not be silently replaced
+- interactions must not be silently simplified
+- responsive behavior must be preserved
+- motion/timing must be preserved when material
+- accessibility must be preserved or improved without unapproved visual drift
+
+"Use as design input, not production code" does not grant permission to
+redesign an Exact reference.
+
+Material deviations require explicit human approval through the shared workflow.
+
+---
+
+## Human Acceptance
+
+Task completion, Tester PASS, Reviewer APPROVE, and planning APPROVED are
+different decisions.
+
+None automatically constitutes:
+
+- visual acceptance
+- business acceptance
+- deviation approval
+- production authorization
+- merge authorization
+
+When the approved specification requires a human acceptance phrase, the workflow
+must wait for that exact human decision after the required evidence has been
+shown.
+
+---
+
+## Feature-Level Release Readiness
+
+All tasks being REVIEWED is necessary but not always sufficient for
+AWAITING_MERGE.
+
+Applicable feature-level gates may include:
+
+- reference/parity completion
+- human visual acceptance
+- explicit deviation approval
+- launch-content completion
+- security/compliance requirements
+- production prerequisites
+- production activation evidence
+- CI checks
+
+The Orchestrator must evaluate feature-level gates before entering
+AWAITING_MERGE.
+
+Temporary or unresolved release-blocking statuses must not be treated as ready.
+
+---
+
+## Input Validation
+
+Features accepting user input must implement approved field-level validation.
+
+Applicable validation includes:
+
+- required/optional behavior
+- normalization
+- semantic validity
+- boundaries
+- client feedback
+- server enforcement
+- accessibility
+- malformed payloads
+- unknown fields
+- persistence rejection
+- retry/value retention
+
+Do not assume one validation rule applies to every field.
+
+Client-side validation never replaces authoritative server-side validation.
 
 ---
 
@@ -97,15 +292,15 @@ Do not disable checks or introduce no-op scripts to manufacture success.
 
 - src/: application code
 - tests/: automated tests
-- specs/NNN-feature-name/: authoritative feature artifacts
+- specs/NNN-feature-name/: authoritative feature artifacts and execution evidence
 - docs/decisions/: architecture decision records
-- docs/design/: design references and supporting documentation
+- docs/design/: design, environment, and supporting documentation
+- scripts/: project automation and protected workflow/governance automation
 
-Existing material under docs/spec/ and docs/plan/ may provide historical or
-supporting context.
+Historical material may exist elsewhere.
 
-Do not maintain competing authoritative copies of feature requirements,
-architecture, or task plans.
+Do not maintain competing authoritative requirement, architecture, or task
+copies.
 
 ---
 
@@ -113,17 +308,13 @@ architecture, or task plans.
 
 This repository follows specification-first development.
 
-The shared workflow contract is:
+Shared workflow contract:
 
-.ai/workflow/orchestrator.md
+`.ai/workflow/orchestrator.md`
 
-Shared specialist contracts are under:
+Shared specialist contracts:
 
-.ai/roles/
-
-The Orchestrator coordinates.
-
-Specialists perform their bounded domain work.
+`.ai/roles/`
 
 Normal progression:
 
@@ -135,68 +326,109 @@ Normal progression:
 6. Development
 7. Independent testing
 8. Independent review
-9. Human pull-request review and merge
+9. Feature-level release gates
+10. Human merge
 
-Follow the shared contract for exact transitions, recovery, and human gates.
+The Orchestrator coordinates.
 
-Runtime adapters provide runtime-specific input handling and specialist names.
+Specialists perform bounded domain work.
 
-They must not redefine workflow rules.
+Runtime adapters must not redefine shared workflow semantics.
+
+---
+
+## Human Corrections During Execution
+
+Human feedback during BUILD, TEST, REVIEW, or AWAITING_MERGE is a first-class
+workflow input when it materially changes:
+
+- requirement
+- scope
+- fidelity
+- acceptance
+- validation
+- environment behavior
+- evidence expectation
+
+Route the correction from the earliest affected specialist.
+
+Do not silently treat material human corrections as optional notes.
+
+Preserve unaffected reviewed work through approved reconciliation.
+
+---
+
+## Workflow Continuation
+
+Runtime-session termination is not automatically workflow termination.
+
+When a session ends without:
+
+- BLOCKED
+- AWAITING_APPROVAL
+- AWAITING_MERGE
+- COMPLETE
+- explicit human pause
+
+the repository workflow remains resumable.
+
+On continuation, derive the legal next action from repository state instead of
+rerunning REVIEWED tasks.
 
 ---
 
 ## Constitution and Governance
 
-Read .specify/memory/constitution.md before making changes.
+Read:
+
+`.specify/memory/constitution.md`
+
+before changes.
 
 The constitution is binding on:
 
-- human contributors
+- humans
 - AI agents
 - contractors
-- future team members
+- future contributors
 
 This file does not override the constitution.
 
-If governance, contracts, permissions, or scripts conflict:
+If governance, contracts, permissions, schema, or scripts conflict:
 
-Stop and report the exact conflict.
+STOP and report the exact conflict.
 
-Do not bypass the restriction.
+Do not bypass it.
 
 ---
 
 ## Planning Approval
 
-The human makes the approval decision.
+Planning approval is a human decision.
 
-The Orchestrator may record that decision only through the repository's
-approved scripted process.
+The Orchestrator may record it only through the approved scripted process.
 
 ### Narrow Scripted Exception
 
-The Orchestrator may run scripts/approve-feature.ps1 only after a valid human
-Approval Trigger defined in .ai/workflow/orchestrator.md.
+The Orchestrator may run:
 
-This exception permits the script to create or refresh APPROVED for the
-reviewed artifact versions.
+`scripts/approve-feature.ps1`
+
+only after the exact human Approval Trigger defined by the shared workflow.
+
+This exception permits the script to create/refresh APPROVED for the reviewed
+artifact versions.
 
 It does not permit:
 
-- manual creation or editing of APPROVED by an agent
-- approval inferred from casual wording
+- manual agent creation/editing of APPROVED
+- inferred approval
 - approval on behalf of the human
-- substitution of new hashes without renewed human review
-- modification of the approval script by an agent
-- bypassing tool permissions or constitutional restrictions
+- substitution of unreviewed hashes
+- modification of approval tooling by an agent
+- permission-bypass behavior
 
-All other agents remain prohibited from creating or editing APPROVED.
-
-Approval validation and continuation follow the shared Orchestrator contract.
-
-If the constitution or runtime permissions prohibit this scripted action:
-
-Stop and request the required human governance or permission change.
+Other agents remain prohibited from creating/editing APPROVED.
 
 ---
 
@@ -206,21 +438,41 @@ The Orchestrator owns runtime-state updates.
 
 Specialists report outcomes and evidence.
 
-Use workflow-state.json only according to its schema and the shared workflow
-contract.
+Use workflow-state.json only according to:
 
-Do not add unsupported fields or task statuses.
+- its schema
+- the shared workflow contract
+
+Do not add unsupported fields/statuses.
 
 Do not record mutable execution progress in tasks.md.
 
-Use only approved evidence locations and recording mechanisms.
+Use approved evidence locations and formats.
 
-This file does not create a new evidence ledger or authorize an unsupported
-state-repair procedure.
+Execution history belongs in the feature execution log when defined by the
+workflow.
 
-If evidence persistence or runtime reconciliation lacks an approved mechanism:
+Do not invent a competing state or evidence system.
 
-Stop and report the missing capability.
+---
+
+## Production Safety
+
+Production configuration and credentials are human/platform-owned unless an
+approved workflow explicitly delegates a bounded action.
+
+Never:
+
+- commit production DATABASE_URL values
+- commit passwords, tokens, or secrets
+- print secrets into logs/chat
+- use production credentials in ordinary tests
+- connect local/test environments to production by default
+- run destructive production actions without authorization
+- silently create paid resources
+
+Production activation should use clearly identifiable synthetic test data and
+the verification/cleanup process defined by the approved plan.
 
 ---
 
@@ -228,27 +480,45 @@ Stop and report the missing capability.
 
 Agents must never:
 
-- create or edit APPROVED manually
-- create or edit APPROVED through a script except under the narrow
-  Orchestrator exception above
+- create/edit APPROVED manually
 - edit .specify/memory/constitution.md
-- edit shared role or workflow contracts
+- edit shared role/workflow contracts during ordinary feature execution
 - edit .github/, .githooks/, or .claude/settings.json
-- modify approval or governance scripts
-- read or print .env files
-- expose secrets
-- push directly to main or staging
+- modify protected approval/governance scripts
+- read/print .env or secret values
+- expose credentials
+- push directly to main/staging
 - force-push
 - use --no-verify
 - change Git configuration
 - merge pull requests
-- bypass failed checks or human gates
+- bypass failed gates
+- fabricate evidence
+- infer human acceptance
 
-If a task requires a protected change:
+### Project Automation Scripts
 
-Stop and ask the human to perform or authorize the required governance process.
+Not every file under scripts/ is governance-protected.
 
-Do not use another tool, generator, or shell command to evade a restriction.
+A Developer may edit project automation under scripts/ only when:
+
+- the approved task explicitly assigns it
+- the script is not approval/governance/workflow tooling
+- the change remains in approved architecture/scope
+
+Examples may include:
+
+- local setup scripts
+- database lifecycle scripts
+- test-environment automation
+- build helpers
+
+Protected workflow/governance scripts remain human-owned unless governance
+explicitly permits otherwise.
+
+If ownership is uncertain:
+
+STOP and ask.
 
 ---
 
@@ -256,40 +526,57 @@ Do not use another tool, generator, or shell command to evade a restriction.
 
 Repository hooks protect main and staging from direct pushes.
 
-Follow the repository's human setup instructions after cloning.
+Follow human setup instructions after cloning.
 
-Agents must not change Git configuration or disable hooks.
+Agents must not:
 
-If hooks are missing or inactive:
+- change Git configuration
+- disable hooks
+- bypass hooks
 
-Report the setup requirement to the human.
+If hooks are missing/inactive:
+
+report the setup requirement.
 
 ---
 
 ## Contract and Skill Precedence
 
-The constitution and repository governance take precedence over optional
-skills.
+Precedence:
 
-Shared .ai/ contracts define role and workflow behavior.
+1. Constitution
+2. Repository governance in AGENTS.md
+3. Shared `.ai/` workflow/role contracts
+4. Approved feature artifacts
+5. Runtime adapters
+6. Optional skills
 
-If these sources conflict, stop rather than silently choosing one.
+If sources conflict:
 
-- Do not run speckit-implement.
-- Developer implements one delegated task at a time.
-- Do not run speckit-constitution.
-- Constitution changes are human-owned.
-- Spec Kit skills may assist with spec.md, plan.md, or tasks.md only when
-  permitted by the matching role contract.
-- Skill output must follow the shared contracts.
-- A skill must not bypass approval, change runtime state, or start downstream
-  implementation automatically.
+STOP rather than silently choosing.
+
+- Do not use a skill to bypass bounded task execution.
+- Do not use a skill to modify the constitution.
+- Specification/planning skills may assist only within matching role authority.
+- Skill output must follow shared contracts.
+- Skills must not bypass approval, change runtime state, approve deviations,
+  claim human acceptance, or start unauthorized downstream execution.
 
 ---
 
 ## Ownership
 
-Repository owner: the human maintainer.
+Repository owner:
 
-Business decisions, governance amendments, planning approval, risk acceptance,
-and pull-request merge remain human responsibilities.
+Human maintainer.
+
+Human responsibilities include:
+
+- business decisions
+- governance amendments
+- planning approval
+- risk acceptance
+- material deviation approval
+- subjective visual/business acceptance
+- production/consequential authorization
+- pull-request merge

@@ -1,0 +1,108 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApplySection } from "@/components/sections/ApplySection";
+import { PATIENT_DATA_EXCLUSION_MESSAGE } from "@/lib/domain/pilot-application";
+
+describe("pilot application form UI", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders required/optional guidance and patient-data exclusion messaging", () => {
+    render(<ApplySection />);
+
+    expect(screen.getByText(/required fields are marked with \*/i)).toBeInTheDocument();
+    expect(screen.getByText(/optional fields can be left blank\./i)).toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp(PATIENT_DATA_EXCLUSION_MESSAGE, "i")).length).toBeGreaterThan(0);
+  });
+
+  it("marks canonical required and optional form fields correctly", () => {
+    render(<ApplySection />);
+
+    expect(screen.getByLabelText(/contact person name/i)).toBeRequired();
+    expect(screen.getByLabelText(/clinic\/practice name/i)).toBeRequired();
+    expect(screen.getByLabelText(/work email/i)).toBeRequired();
+    expect(screen.getByLabelText(/^role/i)).toBeRequired();
+
+    expect(screen.getByLabelText(/^location/i)).not.toBeRequired();
+    expect(screen.getByLabelText(/monthly consult volume/i)).not.toBeRequired();
+    expect(screen.getByLabelText(/notes/i)).not.toBeRequired();
+  });
+
+  it("shows inline + summary validation feedback and focuses the first invalid field", () => {
+    render(<ApplySection />);
+
+    const submitButton = screen.getByRole("button", { name: /submit pilot application/i });
+    const form = submitButton.closest("form");
+
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveTextContent(/please correct the following/i);
+    expect(summary).toHaveTextContent(/contact person name:/i);
+    expect(summary).toHaveTextContent(/clinic\/practice name:/i);
+
+    expect(screen.getByText('Field "name" cannot be empty.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/contact person name/i)).toHaveFocus();
+  });
+
+  it("retains entered values and maps API issues to shared correction feedback", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: false,
+          code: "VALIDATION_FAILED",
+          message: "Submission payload failed validation.",
+          issues: [
+            {
+              field: "email",
+              code: "INVALID_FIELD_VALUE",
+              message: 'Field "email" must be a valid email address.'
+            }
+          ]
+        }),
+        {
+          status: 422,
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      )
+    );
+
+    render(<ApplySection />);
+
+    fireEvent.change(screen.getByLabelText(/contact person name/i), {
+      target: { value: "Dr. Sara Ahmed" }
+    });
+    fireEvent.change(screen.getByLabelText(/clinic\/practice name/i), {
+      target: { value: "Bright Smile Clinic" }
+    });
+    fireEvent.change(screen.getByLabelText(/work email/i), {
+      target: { value: "owner@brightsmile.example" }
+    });
+    fireEvent.change(screen.getByLabelText(/^role/i), {
+      target: { value: "owner" }
+    });
+
+    const submitButton = screen.getByRole("button", { name: /submit pilot application/i });
+    const form = submitButton.closest("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    const summary = await screen.findByRole("alert");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/work email/i)).toHaveValue("owner@brightsmile.example");
+    expect(screen.getByText('Field "email" must be a valid email address.')).toBeInTheDocument();
+    expect(summary).toHaveTextContent(/work email: field "email" must be a valid email address\./i);
+  });
+});

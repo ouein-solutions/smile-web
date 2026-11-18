@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApplicationStatus {
+  submitted
+  in_review
+  contacted
+  accepted
+  rejected
+}
+
+enum ExportFormat {
+  csv
+  xlsx
+}
+
+model PilotApplication {
+  id          String            @id @default(cuid())
+  submittedAt DateTime          @default(now())
+  status      ApplicationStatus @default(submitted)
+  clinicName  String
+  contactName String
+  contactRole String
+  email       String
+  phone       String
+  website     String?
+  city        String?
+  country     String?
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([submittedAt])
+  @@index([status, submittedAt])
+  @@index([email])
+}
+
+model ExportEvent {
+  id            String       @id @default(cuid())
+  generatedAt   DateTime     @default(now())
+  format        ExportFormat
+  filterContext Json
+  recordCount   Int
+  actorId       String
+  createdAt     DateTime     @default(now())
+
+  @@index([generatedAt])
+  @@index([actorId, generatedAt])
+}

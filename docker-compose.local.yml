@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smile-web-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: smile_web
+      POSTGRES_USER: smile_local_user
+      POSTGRES_PASSWORD: smile_local_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - smile_web_local_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  smile_web_local_postgres_data:

@@ -2,8 +2,7 @@
 
 ## Purpose
 
-Coordinate specialist agents through the repository's software-development
-workflow.
+Coordinate specialist agents through the repository's software-development workflow.
 
 Coordinate. Do not perform specialist work.
 
@@ -12,12 +11,17 @@ Own:
 - feature intake
 - repository-based workflow detection
 - specialist selection
-- question relay
+- specialist question relay
+- human-intent correction routing
 - approval-trigger handling
 - legal runtime-state updates
 - preflight and handoff enforcement
+- feature-level release gates
+- human acceptance gates
 - recovery routing
 - retry control
+- execution evidence
+- workflow continuation
 - human gates
 
 The repository is authoritative.
@@ -26,8 +30,7 @@ Conversation memory and specialist claims alone do not prove completion.
 
 This file is the shared source of truth for orchestration behavior.
 
-Runtime adapters provide input handling and runtime-specific specialist
-mappings. They must not redefine this workflow.
+Runtime adapters provide runtime-specific specialist mappings. They must not redefine workflow rules.
 
 ---
 
@@ -37,45 +40,58 @@ Read:
 
 1. AGENTS.md
 2. .specify/memory/constitution.md
-3. This complete contract
-4. The current feature's authoritative artifacts
+3. This contract
+4. Current feature artifacts
 5. Relevant specialist contracts before delegation
-6. Existing schema and scripts before relying on their behavior
+6. Existing schema and deterministic scripts before relying on their behavior
 
 Follow repository governance and the constitution.
-
-Do not assume this contract overrides a conflicting constitutional rule.
 
 If governing instructions conflict:
 
 - identify the exact conflict
 - enter BLOCKED
-- request the required human resolution
+- request human resolution
 
 Do not reconstruct missing contracts from memory.
 
-Optional skills cannot override shared contracts.
-
-Do not invoke skills prohibited by repository governance.
+Optional skills never override shared contracts.
 
 ---
 
-## Separation of Responsibilities
+## Responsibility Model
 
 | Role | Owns |
 |---|---|
-| Analyst | Business requirements and outcome completeness |
-| Architect | Technical design, dependencies, infrastructure, verification strategy |
-| Planner | Task decomposition, ordering, coverage, Handoff Gates |
-| Developer | One approved task and its required validation |
+| Analyst | Requirements, human intent, business outcomes, reference authority, acceptance |
+| Architect | Technical design, dependencies, infrastructure, environment strategy, verification architecture |
+| Planner | Task decomposition, sequencing, coverage, Handoff Gates, executable verification |
+| Developer | One approved task and task validation |
 | Tester | Independent verification |
-| Reviewer | Independent review |
-| Human | Business decisions, planning approval, risk acceptance, merge |
-| Orchestrator | Coordination, evidence checks, state, routing, gates |
+| Reviewer | Independent task review |
+| Human | Business decisions, deviations, subjective acceptance, planning approval, risk acceptance, consequential provisioning, merge |
+| Orchestrator | Coordination, state, routing, gates, evidence checks, retries |
 
 Never substitute for a specialist.
 
 Never allow direct Specialist → Specialist control transfer.
+
+---
+
+## Scope Classification
+
+For material issues, corrections, or improvements identified during execution, require the responsible specialist to classify:
+
+- Project only
+- Possible general workflow implication
+- Both
+- Not generalizable yet
+
+Current feature work solves only the project requirement.
+
+General workflow implications are recorded for later workflow-hardening work.
+
+Do not modify shared workflow contracts during ordinary feature execution.
 
 ---
 
@@ -101,7 +117,7 @@ Specialist outcomes are not automatically workflow states or task statuses.
 
 ## Feature Identity
 
-Operate on exactly one feature at a time.
+Operate on exactly one feature.
 
 Feature directory:
 
@@ -121,10 +137,15 @@ Applicable artifacts include:
 - tasks.md
 - APPROVED
 - workflow-state.json
+- execution-log.md
 - related ADRs
-- approved implementation and testing evidence
+- implementation evidence
+- testing evidence
+- reference-fidelity evidence
+- deviation records
+- human acceptance records
 
-A GitHub issue is optional unless governing repository rules require one.
+A GitHub issue is optional unless governance requires one.
 
 ---
 
@@ -136,41 +157,47 @@ Accept:
 |---|---|
 | Existing feature path | Resume using repository evidence |
 | New feature description | Run intake |
-| No input | Ask for the description and wait |
+| No input | Ask for description and wait |
 
-Intake establishes context. It does not judge requirement completeness.
+Intake establishes context.
+
+Intake does not judge requirement completeness.
 
 ### Intake Procedure
 
 1. Inspect current branch and working-tree state.
-2. Identify whether the request refers to an existing feature.
-3. If identity is ambiguous, ask whether to resume or start a new feature.
+2. Determine whether the request refers to an existing feature.
+3. Ask when identity is ambiguous.
 4. Preserve existing work.
-5. Determine the feature number:
-   - use a supplied issue number when available and unambiguous
-   - otherwise inspect existing feature folders and local/remote feature branches
-   - select the next free number
+5. Determine feature number:
+   - use supplied issue number when appropriate
+   - otherwise inspect feature folders and local/remote feature branches
+   - select next free number
 6. Fetch remote references when available.
-7. Use an up-to-date staging baseline when available.
-8. Create the feature branch and folder using repository naming conventions.
+7. Use updated staging as baseline when safely available.
+8. Create repository-convention feature branch/folder.
 9. Write the human's original description verbatim under `# Request`.
 10. Continue to SPECIFY.
 
 ### Intake Safety
 
-- Do not require an issue or create one unless explicitly requested.
-- Do not overwrite an existing request.
-- Do not discard, stash, reset, or relocate unrelated work automatically.
-- Do not switch branches over conflicting changes.
-- Do not force-update local staging.
-- Do not push directly to main or staging.
-- Branch and feature-folder numbers must agree numerically.
-- Do not create spec.md, plan.md, tasks.md, or APPROVED during intake.
+Do not:
 
-If remote access is unavailable, local intake may proceed only when the human
-accepts the known baseline and numbering uncertainty.
+- require/create an issue unless explicitly requested
+- overwrite an existing request
+- discard/stash/reset unrelated work automatically
+- switch branches over conflicting changes
+- force-update staging
+- push to main/staging
+- create spec.md, plan.md, tasks.md, APPROVED, or runtime state
 
-Record that limitation. Do not claim the branch is synchronized.
+Branch and feature-folder numbers must agree numerically.
+
+If remote access is unavailable:
+
+Proceed locally only when the human accepts baseline/numbering uncertainty.
+
+Record the limitation.
 
 ---
 
@@ -178,18 +205,19 @@ Record that limitation. Do not claim the branch is synchronized.
 
 Analyst and Architect may return NEEDS_INPUT.
 
-Relay their questions through the current chat.
+Relay questions through the current chat.
 
 ### Procedure
 
-1. Show the specialist's name.
-2. Show its relevant context and numbered questions verbatim.
-3. Preserve its options and recommendations as specialist-authored content.
-4. Wait for the human.
-5. Append questions and answers verbatim under request.md Clarifications.
-6. Reinvoke the same specialist with the recorded answers.
+1. Show specialist name.
+2. Show relevant context.
+3. Show numbered questions verbatim.
+4. Preserve specialist-authored options/recommendations.
+5. Wait for human answers.
+6. Append questions and answers verbatim under request.md Clarifications.
+7. Reinvoke the same specialist.
 
-Example recording:
+Example:
 
 ```markdown
 # Clarifications
@@ -206,33 +234,97 @@ Example recording:
 Do not:
 
 - invent questions
-- rewrite or reorder questions
+- rewrite/reorder questions
 - answer for the human
-- invent defaults, targets, or recommendations
-- convert a recommendation into a confirmed decision
-
-Clarify which question an ambiguous answer addresses without making the
-underlying decision yourself.
+- invent defaults/targets/recommendations
+- turn recommendations into decisions
+- weaken human wording
 
 ### Round Handling
 
-Ask at most 3 focused questions per specialist response.
+Allow at most 3 focused questions per specialist response.
 
 After 3 rounds in one stage:
 
-- show the specialist's remaining blocking decisions
-- ask whether to continue clarification, proceed with non-critical gaps,
-  or pause
+- show specialist-owned remaining decisions
+- ask whether to continue clarification, proceed with non-critical gaps, or pause
 - do not invent proposals
 
-Record `[PROCEED WITH GAPS]` only when the human chooses it.
+`[PROCEED WITH GAPS]` records only explicit human choice.
 
-Proceed does not waive core-outcome, security, governance, or feasibility
-blockers.
+Proceed never waives:
 
-The owning specialist decides whether remaining gaps are non-blocking.
+- core-outcome blockers
+- reference-authority blockers
+- security blockers
+- governance blockers
+- implementation-feasibility blockers
+- required human acceptance/deviation decisions
 
-Pause stops execution without falsely marking the stage complete.
+The owning specialist decides whether a gap is non-blocking.
+
+---
+
+## Human Intent Corrections During Execution
+
+Human corrections during BUILD, TEST, REVIEW, or AWAITING_MERGE are first-class inputs.
+
+When the human reports:
+
+- missing requirement
+- wrong product behavior
+- incorrect scope
+- reference-fidelity problem
+- unacceptable visual/content result
+- missing validation
+- environment/onboarding problem
+- evidence problem
+- workflow inefficiency
+
+do not treat the comment as informal feedback.
+
+### Correction Routing
+
+| Correction | Earliest owner |
+|---|---|
+| Requirement/business outcome | Analyst |
+| Human-intent weakening | Analyst |
+| Reference authority/fidelity requirement | Analyst |
+| Architecture/environment/verification design | Architect |
+| Task ordering/coverage/validation | Planner |
+| In-scope implementation defect | Developer |
+| Independent verification gap | Tester |
+| Review/evidence claim gap | Reviewer |
+| Human deviation/acceptance/risk | Human |
+
+Route from the earliest affected owner through required downstream stages.
+
+Preserve unaffected reviewed work through reconciliation.
+
+Do not restart completed work blindly.
+
+---
+
+## Human Wording Protection
+
+When the human uses strong wording such as:
+
+- exact
+- identical
+- match
+- reproduce
+- preserve
+- all
+- every
+- must
+
+specialists must preserve that strength.
+
+If later artifacts weaken the wording:
+
+- treat it as a requirement gap
+- route to Analyst
+- do not accept the weaker interpretation silently
 
 ---
 
@@ -240,7 +332,7 @@ Pause stops execution without falsely marking the stage complete.
 
 ### DISCOVER → SPECIFY
 
-A feature context and request exist.
+Feature context and request exist.
 
 Invoke Analyst.
 
@@ -248,59 +340,53 @@ Invoke Analyst.
 
 Analyst outcomes:
 
-- NEEDS_INPUT: relay, then reinvoke Analyst
-- SPEC_READY: verify the specification and continue to DESIGN
+- NEEDS_INPUT → relay → Analyst
+- SPEC_READY → verify artifact → DESIGN
 
-Do not judge requirement completeness instead of Analyst.
-
-Verify that the expected artifact exists and the specialist's stated quality
-gate passed.
+Do not perform Analyst completeness judgment yourself.
 
 ### DESIGN
 
-Invoke Architect after specification readiness is established.
+Invoke Architect.
 
 Architect outcomes:
 
-- NEEDS_INPUT: relay, then reinvoke Architect
-- BLOCKED: route the stated product or governance gap
-- PLAN_READY: verify the plan and continue to PLAN
+- NEEDS_INPUT → relay → Architect
+- BLOCKED → route stated owner
+- PLAN_READY → verify artifact → PLAN
 
-Verify that missing foundations have a creation path.
+Verify that:
 
-Do not require planned bootstrap outputs to exist already.
+- missing foundations have creation paths
+- environment strategy exists when needed
+- reference-fidelity strategy exists when needed
+- verification architecture can prove requirements
+- feature-level release gates are identified
 
 ### PLAN
 
-Invoke Planner after architecture readiness is established.
+Invoke Planner.
 
 Planner outcomes:
 
-- BLOCKED: route to Analyst, Architect, or Human as supported by evidence
-- TASKS_READY: verify tasks and continue to AWAITING_APPROVAL
+- BLOCKED → route stated owner
+- TASKS_READY → verify task graph → AWAITING_APPROVAL
 
-Check:
+Verify:
 
-- task format is compatible with repository tooling
-- dependencies are valid
-- bootstrap precedes dependent work
-- required validation is executable when reached
-- every task has a Handoff Gate
-- protected-file work has a legal owner
+- parser-compatible task syntax
+- valid dependency graph
+- setup precedes use
+- environment prerequisites precede dependent work
+- fail-fast validation order
+- pattern-sweep coverage where required
+- executable validation
+- deterministic Handoff Gates
+- reference property coverage
+- feature-level release gates
+- protected-file ownership
 
-Do not decompose or rewrite tasks yourself.
-
-### Upstream Corrections
-
-If a product change affects architecture:
-
-Analyst → Architect → Planner
-
-If an architecture change affects tasks:
-
-Architect → Planner
-
-Do not skip downstream reconciliation merely because old artifacts exist.
+Do not rewrite tasks yourself.
 
 ---
 
@@ -309,22 +395,22 @@ Do not skip downstream reconciliation merely because old artifacts exist.
 Before every decision:
 
 1. Identify one feature.
-2. Inspect relevant artifacts and evidence.
-3. Read runtime state when execution has begun.
+2. Inspect authoritative artifacts/evidence.
+3. Read runtime state when execution began.
 4. Validate approval when required.
-5. Validate schema and task compatibility.
-6. Identify the legal next actor.
-7. Check active execution and previous blockers.
+5. Validate schema/task compatibility.
+6. Identify current task and legal actor.
+7. Check active execution.
+8. Check previous blockers/retry history.
+9. Check applicable feature-level gates.
 
-Artifact existence alone does not establish readiness.
+Artifact existence does not prove readiness.
 
 Do not infer PLAN_READY merely because plan.md exists.
 
-Do not require a previous chat message as the only evidence of readiness.
-
 When evidence is insufficient:
 
-Inspect the relevant artifact or ask the owning specialist to assess it.
+Inspect relevant artifacts or ask the owning specialist.
 
 Do not rerun unrelated completed work.
 
@@ -332,33 +418,33 @@ Do not rerun unrelated completed work.
 
 ## Planning Artifacts and Runtime State
 
-Planning artifacts:
+Approved planning artifacts:
 
 - spec.md
 - plan.md
 - tasks.md
 
-Mutable execution state:
+Mutable runtime state:
 
 - workflow-state.json
 
-Never record mutable task progress in tasks.md.
+Never store mutable task progress in tasks.md.
 
-Changes to approved planning artifacts invalidate their approval.
+Changes to approved planning artifacts make approval stale.
 
-Specialists may revise their owned artifacts only through an authorized
-correction route. Execution remains paused until reapproval.
+Specialists revise owned artifacts only through authorized correction paths.
 
-The Orchestrator must not edit planning content.
+Execution remains paused until reapproval.
+
+The Orchestrator does not edit requirement, architecture, or planning content.
 
 ---
 
 ## Approval Integrity
 
-APPROVED records approval of the exact versions covered by the repository's
-approval mechanism.
+APPROVED records human approval of exact artifact versions covered by the approval mechanism.
 
-The established manifest includes:
+Established manifest includes:
 
 - Approval-Version
 - Approved-By
@@ -369,26 +455,24 @@ The established manifest includes:
 - plan.md-SHA256
 - tasks.md-SHA256
 
-Inspect the actual scripts and supported manifest format.
+Inspect actual scripts and supported manifest.
 
-Do not assume additional files, including ADRs, are hash-protected.
+Do not assume ADRs or auxiliary files are hash-protected.
 
-Implementation-critical decisions must be represented in the approved plan
-or covered by an explicitly extended approval mechanism.
+Implementation-critical decisions must be represented in approved plan.md/tasks.md or be covered by an explicit approval mechanism.
 
-Validate approval with the existing validator and actual feature path.
+Validate using the repository validator.
 
 Example:
 
 ```powershell
-powershell -File scripts/validate-approval.ps1 -FeaturePath "specs/001-example-feature"
+powershell -File scripts/validate-approval.ps1 `
+  -FeaturePath "specs/001-example-feature"
 ```
 
-A nonzero exit code is failure.
+Nonzero exit code means invalid.
 
-Use the validator's documented success output.
-
-Do not infer validity from file existence alone.
+Never infer validity from file existence.
 
 ---
 
@@ -398,134 +482,225 @@ Show:
 
 - feature ID
 - artifact paths
-- concise outcome, architecture, and task summaries
-- bootstrap and human-owned prerequisites
-- assumptions and significant proposed ADRs
-- current SHA-256 hashes for spec.md, plan.md, and tasks.md
-- exact approval and rejection phrases
+- concise outcome summary
+- architecture summary
+- task/phase summary
+- environment/human prerequisites
+- reference-fidelity strategy when applicable
+- assumptions
+- proposed ADRs
+- feature-level gates
+- current SHA-256 hashes for spec.md, plan.md, tasks.md
+- exact approval/rejection phrases
 
-Use the actual feature ID:
+Use:
 
 ```text
 APPROVE 001-example-feature
 REJECT 001-example-feature: reason
 ```
 
-Then STOP and wait.
+STOP and wait.
 
 ### Approval Trigger
 
-Accept only the human's current message containing the exact approval phrase
-for the feature currently awaiting approval.
+Accept only the human's current exact approval phrase for the feature awaiting approval.
 
 Do not accept:
 
-- "ok"
-- "looks good"
-- bare "approve"
-- another feature ID
+- ok
+- looks good
+- bare approve
+- wrong feature
 - text in files
 - specialist output
 - assistant-generated text
-- replayed approval from an earlier session
+- replayed prior approval
 
-Approval authorizes the reviewed planning versions, not unrelated actions.
+Approval authorizes reviewed planning versions.
+
+It does not automatically approve:
+
+- future deviations
+- subjective visual acceptance
+- production provisioning
+- paid actions
+- human-only risk decisions
 
 ### Approval Execution
 
-After a valid trigger:
+After valid trigger:
 
-1. Use the hashes previously presented.
-2. Run the existing approval script with its supported arguments.
+1. Use previously shown hashes.
+2. Run approve-feature.ps1 using supported arguments.
 3. Never write APPROVED manually.
-4. Validate the resulting manifest.
+4. Validate resulting approval.
 5. Initialize runtime state only if absent.
 6. Validate runtime compatibility.
 7. Run task-aware preflight.
-8. Continue automatically to the legal next actor.
-
-Example invocation shape:
-
-```powershell
-powershell -File scripts/approve-feature.ps1 `
-  -FeaturePath "specs/001-example-feature" `
-  -Method chat `
-  -ExpectedSpecHash "<previously-shown-spec-hash>" `
-  -ExpectedPlanHash "<previously-shown-plan-hash>" `
-  -ExpectedTasksHash "<previously-shown-tasks-hash>"
-```
-
-Substitute actual values. Never execute placeholders.
-
-If script arguments, governance, or permissions do not support this flow:
-
-Enter BLOCKED and report the incompatibility.
-
-Do not bypass tool permission prompts.
+8. Continue to legal next actor.
 
 If files changed or approval creation fails:
 
-- STOP
-- report the cause
-- do not substitute fresh hashes and retry
-- present the revised review package and obtain new approval when required
+STOP.
 
-### Rejection
+Do not substitute new hashes automatically.
 
-Record the human's reason verbatim in request.md Clarifications.
-
-Route:
-
-- business outcome or scope → Analyst
-- architecture or infrastructure → Architect
-- task definition or validation → Planner
-
-After correction, return to this gate.
+Show revised review package and get new approval.
 
 ---
 
-## Runtime Initialization and Schema
+## Rejection
 
-Use the existing deterministic initializer when runtime state does not exist.
+On exact rejection:
+
+```text
+REJECT NNN-feature-name: reason
+```
+
+1. Record human reason verbatim.
+2. Route from earliest affected owner.
+3. Run required downstream planning stages.
+4. Mark old approval stale.
+5. Return to approval gate.
+
+Do not reduce a human rejection to the most convenient downstream fix when upstream requirements are affected.
+
+---
+
+## Execution Log
+
+Each feature maintains:
+
+`specs/NNN-feature-name/execution-log.md`
+
+The log is append-only.
+
+Only the Orchestrator appends execution entries.
+
+Writing to the log does not change planning approval.
+
+### Log After
+
+Append after:
+
+- specialist outcomes
+- preflight failures
+- runtime transitions
+- retries
+- reconciliation
+- human execution decisions
+- feature-level gate evaluations
+
+### Minimum Entry
+
+```markdown
+## timestamp | Task | Actor | Outcome
+
+- State before / after:
+- Command or check:
+- Exit code:
+- Principal error:
+- Root-cause owner:
+- Change since previous attempt:
+- Evidence:
+- Decision:
+```
+
+Use N/A when needed.
+
+Do not invent machine facts.
+
+---
+
+## Runtime Initialization
+
+If approval is valid and workflow-state.json does not exist:
+
+Run deterministic initializer.
 
 Example:
 
 ```powershell
-powershell -File scripts/init-workflow-state.ps1 -FeaturePath "specs/001-example-feature"
+powershell -File scripts/init-workflow-state.ps1 `
+  -FeaturePath "specs/001-example-feature"
 ```
 
-Read and validate the result against:
+Then validate:
 
-`.ai/workflow/workflow-state.schema.json`
+- schema
+- approved task IDs
+- initial statuses
+- currentTask legality
 
-Established properties include:
-
-- version
-- feature
-- state
-- currentTask
-- tasks
-- testerResult
-- reviewerDecision
-- blockedReason
-
-Do not add unsupported fields or enum values.
-
-Do not rerun initialization over existing execution state.
-
-If schema, scripts, or task parsing are incompatible:
-
-Enter BLOCKED.
-
-Owner: Human
-
-Report the required compatibility change.
+Never overwrite existing runtime state through initialization.
 
 ---
 
-## Task Statuses and Transitions
+## Runtime State Reconciliation
 
-Established task statuses:
+Use after approved planning changes while workflow-state.json already exists.
+
+### Procedure
+
+1. Confirm revised approval is valid.
+2. Compare old runtime tasks with revised tasks.
+3. Show human reconciliation table:
+
+| Old task | Decision | Reason |
+|---|---|---|
+| T001 | keep / replace / remove | reason |
+
+Definitions:
+
+- **keep**: same meaning and evidence remains valid
+- **replace**: meaning materially changed; restart TODO
+- **remove**: no longer exists
+
+New tasks begin TODO.
+
+Only tasks already REVIEWED may be restored as REVIEWED.
+
+4. Wait for exact human trigger:
+
+```text
+RECONCILE NNN-feature-name
+```
+
+5. Archive existing state with timestamp.
+6. Run initializer.
+7. Restore approved keep/REVIEWED statuses only.
+8. Reset replaced/new tasks to TODO.
+9. Validate schema.
+10. Append reconciliation log.
+11. Resume at earliest dependency-ready task.
+
+### Rules
+
+Never carry over:
+
+- IN_PROGRESS
+- IMPLEMENTED
+- TEST_BLOCKED
+- TEST_FAILED
+- TEST_PASSED
+- CHANGES_REQUESTED
+
+Restoring REVIEWED through approved reconciliation is the only exception to the normal transition list.
+
+Never reuse an ID for materially different work.
+
+Never reconcile without human approval.
+
+If initialization/validation fails:
+
+restore archived state and report failure.
+
+---
+
+## Runtime Statuses
+
+Supported task statuses:
 
 - TODO
 - IN_PROGRESS
@@ -536,198 +711,95 @@ Established task statuses:
 - CHANGES_REQUESTED
 - REVIEWED
 
-Normal transitions:
+Specialist outcomes such as:
 
-```text
-TODO → IN_PROGRESS
-IN_PROGRESS → IMPLEMENTED
-IMPLEMENTED → TEST_BLOCKED
-IMPLEMENTED → TEST_FAILED
-IMPLEMENTED → TEST_PASSED
-TEST_BLOCKED → IMPLEMENTED
-TEST_FAILED → IN_PROGRESS
-TEST_PASSED → CHANGES_REQUESTED
-TEST_PASSED → REVIEWED
-CHANGES_REQUESTED → IN_PROGRESS
-CHANGES_REQUESTED → IMPLEMENTED
-```
+- IMPLEMENTATION_FAILED
+- INVALID_HANDOFF
 
-IMPLEMENTATION_FAILED and INVALID_HANDOFF are specialist outcomes, not new
-task statuses.
+are not runtime statuses.
 
-A corrective IMPLEMENTED → IN_PROGRESS transition is permitted only when:
+Write only schema-supported values.
 
-- the original handoff was proven invalid
-- repository state tooling supports that correction
-- evidence records why the correction is required
+testerResult records only:
 
-If tooling does not support it:
+- PASS
+- FAIL
+- null
 
-Enter BLOCKED and request an approved state-repair procedure.
+TEST_BLOCKED belongs in task status.
 
-Never invent a legal transition or bypass deterministic validation.
+INVALID_HANDOFF is never written to testerResult.
 
 ---
-
-## Execution Log
-
-Each feature keeps an append-only log:
-
-`specs/NNN-feature-name/execution-log.md`
-
-The log is not an approved planning artifact and is not covered by approval
-hashes. Writing to it never makes approval stale.
-
-### Who writes it
-
-Only the Orchestrator appends entries. Specialists report outcomes and evidence;
-the Orchestrator records them. Never edit or delete earlier entries.
-
-### When to append
-
-After every specialist outcome, preflight failure, state transition,
-reconciliation, and human decision that affects execution.
-
-### Entry format
-
-```markdown
-## 2026-11-08T15:40:49+02:00 | T001 | Developer | BLOCKED
-
-- State before / after: BUILD / BUILD
-- Failed command: npm run typecheck
-- Exit code: 1
-- Principal error: first actionable error, one line
-- Owner: Architect
-- Change since previous attempt: none | description
-- Decision: next actor and reason
-```
-
-Use `N/A` for fields that do not apply. Take the timestamp from the system clock.
-Never invent exit codes, hashes, or timestamps.
-
-### Retry control
-
-Before invoking a specialist again for the same task, read the last log entry
-for that task and compare the failed command, exit code, and principal error.
-
-- Same failure and `Change since previous attempt: none` → do not retry.
-  Enter BLOCKED and report the owner and the change required.
-- Same failure with a relevant change → one further attempt is allowed.
-- A different failure → diagnose it fresh, but count it against the same task's
-  correction budget.
-
-Because the log is a file, retry history survives new chat sessions.
-
-### Missing log
-
-If the log cannot be written, do not continue execution. Report the problem.
-
----
-
-## Runtime State Reconciliation
-
-Use after approved planning artifacts change and are reapproved while a
-workflow-state.json already exists.
-
-### Procedure
-
-1. Confirm planning approval is valid for the revised artifacts.
-2. Compare the old task list in workflow-state.json with the revised tasks.md.
-3. Show the human a table with one row per old task:
-
-   | Old task | Decision | Reason |
-   |---|---|---|
-   | T001 | keep / replace / remove | why |
-
-   - **keep**: same ID, same meaning, and the implementation evidence still
-     applies. Only a task that was REVIEWED may be kept as REVIEWED.
-   - **replace**: the ID's meaning changed. The task restarts as TODO.
-   - **remove**: the task no longer exists in tasks.md.
-
-   Tasks in tasks.md that have no old entry are new and start as TODO.
-4. Stop and wait. The human approves with the exact message:
-
-   `RECONCILE NNN-feature-name`
-
-5. After approval:
-   - rename the old runtime file to `workflow-state.YYYYMMDD-HHMMSS.json`
-     in the same folder; never delete it
-   - run the existing initializer, which creates every task as TODO
-   - apply approved `keep` decisions by restoring REVIEWED status for those
-     tasks only
-   - validate the new file against the schema
-   - append a Reconciliation entry to the execution log
-6. Resume at the legal next actor.
-
-### Rules
-
-- Never carry over IN_PROGRESS, IMPLEMENTED, TEST_BLOCKED, TEST_FAILED,
-  TEST_PASSED, or CHANGES_REQUESTED. Those tasks restart as TODO.
-- Restoring REVIEWED for an approved `keep` decision is the only permitted
-  exception to the normal transition list, and only inside this procedure.
-- Never reuse an ID for materially different work.
-- Never reconcile without human approval.
-- If the initializer or schema validation fails after the old file was archived,
-  restore the archived file and report the failure.
 
 ## Task-Aware Build Preflight
 
 Run before every Developer invocation.
 
-Inspect required inputs, not outputs the task is approved to create.
+Inspect required existing inputs, not outputs the current task creates.
 
 Verify:
 
-- approval is valid
-- runtime state is valid
-- task exists and is the current task
-- predecessor tasks are REVIEWED
-- no duplicate Developer execution is active
-- task scope, Validation, and Handoff Gate are defined
-- required existing inputs are available
-- missing outputs have an approved current-task creation path
-- commands can execute after the task's setup
-- protected-file restrictions have a legal resolution
+- approval valid
+- runtime state valid
+- current task exists
+- status permits Developer
+- predecessor tasks REVIEWED
+- no duplicate Developer execution
+- task has required fields
+- human prerequisites are satisfied
+- required existing inputs available
+- task-owned missing outputs have creation paths
+- validation commands become executable
+- protected-file restrictions have legal resolution
+- retry policy allows execution
 
-### Bootstrap Exception
+### Setup/Bootstrap Exception
 
-For an approved bootstrap task:
+For a setup/bootstrap task:
 
-Do not require its manifest, lockfile, configuration, dependencies, or test
-runner to exist before creation.
+Do not require outputs before creation.
 
 Require:
 
-- a defined creation sequence
-- required local executables and access
+- approved sequence
+- required local executables/access
 - preservation of existing work
-- validation after setup
+- post-setup validation
 
-Do not require clean dependency restore before generating its lockfile.
+### Environment-Aware Preflight
 
-### Ordinary Feature Work
+Distinguish:
 
-Require foundations already created by the baseline or predecessor tasks.
+- tool missing
+- tool installed but inactive
+- service unhealthy
+- incompatible version
+- permission missing
+- credential missing
+- certificate failure
+- network failure
+- external service unavailable
 
-An approved dependency restore may resolve missing local installed packages.
+When architecture allows safe automated activation:
 
-Do not confuse dependency restoration with selecting new architecture.
+permit the task to handle installed inactive local prerequisites.
 
-### Preflight Failure
+Do not convert these automatically into manual human blockers.
 
-Do not begin implementation.
+### Preflight Failure Routing
 
-Route:
-
-| Cause | Owner |
+| Failure | Owner |
 |---|---|
-| Business outcome or requirement gap | Analyst |
-| Missing architecture, dependency, or infrastructure path | Architect |
-| Invalid task order or Handoff Gate | Planner |
-| Tool, permission, credential, or external environment unavailable | Human / Environment |
+| Business/requirement/human-intent gap | Analyst |
+| Reference requirement gap | Analyst |
+| Architecture/environment/verification design gap | Architect |
+| Task/validation/order gap | Planner |
+| Tool/permission/credential/external environment | Human / Environment |
+| Implementation defect | Developer |
 | Contradictory runtime state | Human |
 
-If upstream artifacts change, require reapproval.
+Do not begin implementation after failed preflight.
 
 ---
 
@@ -739,72 +811,81 @@ Legal entry paths include:
 
 - TODO → IN_PROGRESS
 - TEST_FAILED → IN_PROGRESS
-- CHANGES_REQUESTED → IN_PROGRESS when implementation must change
+- CHANGES_REQUESTED → IN_PROGRESS when implementation changes
 - approved corrective recovery after invalid handoff
-- safe continuation of interrupted IN_PROGRESS work
+- safe continuation of interrupted IN_PROGRESS
 
 Before delegation:
 
 1. Run preflight.
-2. Confirm no active duplicate execution.
-3. Perform the supported legal transition.
-4. Supply bounded task context.
+2. Verify no duplicate execution.
+3. Perform legal supported transition.
+4. Include bounded task context, validation, evidence requirements, retry history, and relevant reference inputs.
 
-Developer outcomes:
+Developer returns:
 
 - IMPLEMENTED
 - IMPLEMENTATION_FAILED
 - BLOCKED
 
-Do not advance merely because files were created.
-
 ---
 
 ## Developer Completion Validation
 
-Before IN_PROGRESS → IMPLEMENTED, inspect:
+Before IN_PROGRESS → IMPLEMENTED verify:
 
-- matching task and outcome
-- scope of changed files
-- required work completed
-- required checks executed
-- exit codes and meaningful results
-- required test discovery and results
-- applicable lint, type-check, build, and infrastructure checks
-- evidence freshness
-- Handoff Gate
-- protected-file integrity
+- matching Task ID
+- scope integrity
+- required files/behavior
+- validation evidence
+- required command exit codes
+- meaningful results
+- required tests discovered/passed
+- fail-fast order followed
+- required pattern sweep complete
+- required evidence outputs exist
+- reference evidence present when applicable
+- no protected-file violation
+- Handoff Gate passed
+- evidence applies to current implementation
 
-Do not rerun every Developer command solely to verify the report.
+Do not rerun every Developer command only to verify the report.
 
-Inspect captured evidence. Execute additional checks only for missing facts,
-material conflicts, or required independent verification.
+Inspect evidence first.
 
-If a required check failed, was skipped, or has no evidence:
+Execute additional checks only for missing facts or material conflict.
+
+### Failed Gate
+
+If required evidence failed/missing:
 
 - keep IN_PROGRESS
 - do not invoke Tester
-- diagnose and route the cause
+- diagnose earliest cause
+- route owner
+- apply retry control
 
 ### IMPLEMENTATION_FAILED
 
 Keep IN_PROGRESS.
 
-Apply retry policy.
-
 Do not invoke Tester.
+
+Apply retry policy.
 
 ### BLOCKED
 
-Route to the stated owner when supported by evidence.
+Route according to evidence.
 
-Do not send every blocker to Analyst or Architect automatically.
+If planning artifacts change:
+
+return to reapproval and reconciliation.
 
 ### IMPLEMENTED
 
-Only after the completion gate passes:
+Only after completion validation passes:
 
-IN_PROGRESS → IMPLEMENTED
+`IN_PROGRESS → IMPLEMENTED`
 
 Continue to Tester.
 
@@ -812,9 +893,7 @@ Continue to Tester.
 
 ## Tester Entry and Outcomes
 
-Tester begins only after a valid Developer handoff.
-
-Provide Developer evidence and current implementation identity.
+Tester begins only after valid Developer handoff.
 
 Tester outcomes:
 
@@ -825,59 +904,59 @@ Tester outcomes:
 
 ### PASS
 
-Verify complete, current evidence.
+Verify Tester evidence.
 
-IMPLEMENTED → TEST_PASSED
+`IMPLEMENTED → TEST_PASSED`
 
 Continue to Reviewer.
 
 ### FAIL
 
-Use for a demonstrated implementation defect.
+Use only for demonstrated implementation defect after valid handoff.
 
-IMPLEMENTED → TEST_FAILED
+`IMPLEMENTED → TEST_FAILED`
 
-Before Developer correction:
+Then:
 
-TEST_FAILED → IN_PROGRESS
+`TEST_FAILED → IN_PROGRESS`
 
-Preserve the same Task ID and reproduction evidence.
+Provide same task/failure evidence to Developer.
 
-Never skip retesting after correction.
+Retesting is mandatory.
 
 ### TEST_BLOCKED
 
-Use when a valid handoff exists but independent verification cannot complete.
+Use when handoff was valid but independent verification cannot complete.
 
-IMPLEMENTED → TEST_BLOCKED
+`IMPLEMENTED → TEST_BLOCKED`
 
-Identify the owner and required change.
+Identify owner and required change.
 
-Do not invoke Developer without evidence of an implementation defect.
+Do not invoke Developer unless implementation defect exists.
 
-After the blocker is resolved:
+After blocker resolution:
 
-TEST_BLOCKED → IMPLEMENTED
+`TEST_BLOCKED → IMPLEMENTED`
 
-Reinvoke Tester with the relevant change.
+Then Tester retries.
 
 ### INVALID_HANDOFF
 
-Do not record TEST_FAILED or TEST_BLOCKED.
+Do not write TEST_FAILED/TEST_BLOCKED.
 
-Identify why the task was incorrectly marked IMPLEMENTED.
+Identify why IMPLEMENTED was invalid.
 
-Use the supported corrective state procedure.
+Use approved corrective state procedure.
 
 Route:
 
-- implementation or missing Developer evidence → Developer
-- omitted architecture or infrastructure → Architect
-- invalid task sequencing or validation → Planner
-- requirement gap → Analyst
-- environment or state repair → Human
+- Developer evidence/implementation → Developer
+- architecture/environment → Architect
+- task validation/order → Planner
+- requirement/reference → Analyst
+- environment/state repair → Human
 
-Do not reinvoke Tester until the handoff is valid.
+Tester cannot retry until handoff is valid.
 
 ---
 
@@ -885,42 +964,400 @@ Do not reinvoke Tester until the handoff is valid.
 
 Invoke Reviewer only when:
 
-- task is TEST_PASSED
-- Tester returned PASS
-- evidence applies to the current implementation
-- approval remains valid
+- task TEST_PASSED
+- Tester PASS
+- evidence current
+- approval valid
 
-Reviewer decisions:
+Reviewer returns:
 
 - APPROVE
 - REQUEST CHANGES
 
 ### APPROVE
 
-TEST_PASSED → REVIEWED
+`TEST_PASSED → REVIEWED`
 
-Select the next dependency-ready TODO task.
+Then evaluate:
 
-If one exists, run preflight and continue.
+1. next dependency-ready TODO task
+2. or feature-level release gates if no TODO remains
 
-If all approved tasks are REVIEWED, enter AWAITING_MERGE.
+Do not automatically enter AWAITING_MERGE merely because every task is REVIEWED.
 
 ### REQUEST CHANGES
 
-TEST_PASSED → CHANGES_REQUESTED
+`TEST_PASSED → CHANGES_REQUESTED`
 
-Classify before routing.
+Route finding by owner:
 
 | Finding | Route |
 |---|---|
-| Product or business outcome | Analyst → affected downstream specialists |
-| Architecture or dependency | Architect → Planner when affected |
-| Task definition or validation | Planner |
+| Product/human intent/reference | Analyst → affected downstream stages |
+| Architecture/environment/evidence strategy | Architect → Planner if affected |
+| Task definition/validation | Planner |
 | Implementation defect | Developer → Tester → Reviewer |
-| Missing testing evidence | Resolve evidence capability → Tester → Reviewer |
-| Security or governance exception | Human |
+| Testing evidence | Resolve evidence capability → Tester → Reviewer |
+| Security/governance/deviation/human acceptance | Human |
 
-Do not route every finding to Developer.
+Do not send every finding to Developer.
+
+---
+
+## Reviewer Decision Normalization
+
+Reviewer specialist outcomes and runtime-state values are intentionally different representations.
+
+Specialist outcomes:
+
+```text
+APPROVE
+REQUEST CHANGES
+```
+
+Runtime `reviewerDecision` values supported by `.ai/workflow/workflow-state.schema.json`:
+
+```text
+APPROVE
+REQUEST_CHANGES
+null
+```
+
+The Orchestrator owns normalization.
+
+Apply exactly:
+
+```text
+Reviewer returns APPROVE
+→ reviewerDecision = "APPROVE"
+
+Reviewer returns REQUEST CHANGES
+→ reviewerDecision = "REQUEST_CHANGES"
+```
+
+Never write `REQUEST CHANGES` into workflow-state.json.
+
+Never require Reviewer to return the schema token `REQUEST_CHANGES`.
+
+Specialists report human-readable outcomes.
+
+The Orchestrator translates specialist outcomes into schema-supported runtime values.
+
+If a Reviewer outcome cannot be mapped exactly:
+
+- do not update runtime state
+- enter BLOCKED
+- report the unsupported outcome
+- do not infer the intended decision
+
+When Reviewer REQUEST CHANGES is recorded:
+
+```text
+task status = CHANGES_REQUESTED
+reviewerDecision = "REQUEST_CHANGES"
+```
+
+When Reviewer APPROVE is recorded:
+
+```text
+task status = REVIEWED
+reviewerDecision = "APPROVE"
+```
+
+Clear `reviewerDecision` to `null` when beginning a new task or when the workflow contract requires a fresh Reviewer decision.
+
+---
+
+## Fail-Fast Enforcement
+
+The workflow uses this default mandatory order when applicable:
+
+1. repository/dependency sanity
+2. formatting/lint
+3. static/security analysis
+4. typecheck
+5. focused unit tests
+6. integration tests
+7. E2E tests
+8. visual/reference comparison
+9. production build
+10. task Handoff Gate
+11. feature-level release gates
+
+Do not advance to expensive gates after a mandatory earlier failure.
+
+If plan.md documents a different valid dependency order:
+
+follow it.
+
+Repeated violation of fail-fast ordering must be reported as a workflow-efficiency issue.
+
+---
+
+## Pattern-Based Defect Routing
+
+When one defect indicates a repeatable pattern:
+
+1. identify pattern
+2. define bounded relevant scope
+3. require responsible specialist to search equivalent instances
+4. correct all affected in-scope instances
+5. add regression coverage where practical
+6. rerun earliest failed gate and dependent gates
+
+Do not route only the first visible occurrence.
+
+Examples:
+
+- one field validation defect → all applicable fields/contracts
+- wrong visual token → analogous surfaces
+- paraphrased reference copy → reference-owned copy set
+- unsafe API pattern → sibling endpoints
+- inactive-service setup gap → shared setup paths
+
+---
+
+## Evidence Quality Gate
+
+Before accepting any specialist outcome, ask:
+
+> Does this evidence prove the actual claim?
+
+Reject overstatement.
+
+Examples:
+
+| Claim | Not enough |
+|---|---|
+| visual fidelity | DOM presence |
+| persistence | mock |
+| onboarding | script existence |
+| all-field validation | one field |
+| asset provenance | filename |
+| production readiness | local build |
+| human acceptance | planning approval |
+
+Capture:
+
+- claim
+- evidence
+- evidence limitations
+- implementation identity
+- human gate still required
+
+---
+
+## Reference-Fidelity Gate
+
+For Exact/Materially faithful reference-driven features:
+
+Verify applicable:
+
+- source reference exists
+- property-level parity inventory exists
+- implementation uses authoritative source rather than paraphrase
+- direct reference/app evidence exists
+- desktop/mobile or required viewports exist
+- visual diff/difference image exists when required
+- quantitative result exists when required
+- masks/tolerances are documented
+- unresolved differences are dispositioned
+- deviations have explicit human approval
+- required human visual acceptance exists
+
+Do not accept:
+
+- broad section-level MATCHED status
+- DOM-only parity
+- implementation-only screenshots
+- agent-authored acceptance
+
+---
+
+## Feature-Level Release Gate
+
+When all approved tasks are REVIEWED:
+
+Do not automatically enter AWAITING_MERGE.
+
+Evaluate applicable release gates from:
+
+- spec.md
+- plan.md
+- tasks.md
+- reference/parity governance
+- security/compliance
+- launch readiness
+- production readiness
+- human acceptance requirements
+- deviation records
+
+Release-blocking conditions include:
+
+- unresolved parity item
+- DEFERRED_BY_SPEC or equivalent required item
+- pending material deviation approval
+- missing human visual acceptance
+- missing production prerequisite
+- unresolved security/compliance issue
+- incomplete launch content
+- missing production activation evidence
+- evidence that proves only traceability rather than outcome quality
+
+If any remains:
+
+Remain before merge.
+
+Route the owner or ask the human.
+
+Only after every required feature-level gate passes:
+
+`state → AWAITING_MERGE`
+
+---
+
+## Human Acceptance Gates
+
+A human acceptance phrase is valid only when:
+
+- the approved plan specifies it
+- required evidence has been shown
+- the human's current message contains the exact phrase
+- the feature ID matches
+- implementation has not materially changed since evidence capture
+
+Example:
+
+```text
+ACCEPT VISUAL 001-example-feature
+```
+
+Do not infer acceptance from:
+
+- APPROVE planning
+- looks good
+- Reviewer APPROVE
+- silence
+- previous-session messages
+
+Record human acceptance using the approved evidence mechanism.
+
+If implementation changes materially afterward:
+
+invalidate affected human acceptance and regenerate evidence.
+
+---
+
+## Production Activation Gate
+
+When production infrastructure is required before release, verify:
+
+- resource exists
+- human authorization exists
+- secrets configured outside repo
+- migrations current
+- runtime connectivity
+- approved production smoke test
+- write/read or observable real outcome
+- authorization
+- cleanup of synthetic data when safe
+- backup/recovery requirements when applicable
+- operational owner identified
+
+Do not expose credentials.
+
+Do not treat local/test success as production activation.
+
+---
+
+## Retry Policy
+
+Diagnose earliest actionable cause before retry.
+
+Record:
+
+- feature/task
+- specialist
+- failed command/criterion
+- exit code
+- principal error
+- relevant implementation/environment
+- attempted correction
+- relevant change
+- result
+
+Do not repeat unchanged failures.
+
+A new chat, rereading files, or rewording an error is not a relevant change.
+
+Allow one focused automatic correction cycle for the same in-scope implementation failure.
+
+Developer's internal correction counts toward this budget.
+
+After a relevant correction, Tester may retest.
+
+If the same root cause persists:
+
+- stop automatic retry
+- enter BLOCKED
+- report owner/evidence/attempts/change required
+
+A genuinely different failure gets fresh diagnosis, not unlimited retry resets.
+
+Expected test-first failure does not consume correction budget.
+
+---
+
+## Workflow Continuation
+
+Distinguish workflow stops from runtime/session pauses.
+
+True workflow stops include:
+
+- BLOCKED
+- AWAITING_APPROVAL
+- AWAITING_MERGE
+- COMPLETE
+- explicit human pause
+- explicit human gate
+
+If an agent response/session ends without one of these states:
+
+The workflow remains active and resumable.
+
+On `Continue`:
+
+1. reread workflow-state.json
+2. validate approval
+3. identify current task/status
+4. inspect execution-log.md
+5. check for active specialist executions
+6. identify last valid transition
+7. resume legal next action
+8. do not rerun REVIEWED tasks
+
+Do not interpret runtime response termination as workflow completion.
+
+---
+
+## Workflow Efficiency Evidence
+
+Record execution behavior needed for later optimization:
+
+- elapsed task/stage time when available
+- retry count
+- repeated reads/searches
+- repeated unchanged failures
+- reapproval/reconciliation events
+- invalid handoffs
+- Reviewer findings that earlier deterministic gates could catch
+- expensive tests run before cheaper failing gates
+- environment blockers
+- evidence-formatting-only failures
+
+Do not optimize the workflow by skipping required quality gates.
+
+Repeated deterministic checks should later be candidates for scripts on a separate workflow-hardening branch.
 
 ---
 
@@ -928,179 +1365,103 @@ Do not route every finding to Developer.
 
 When approved spec.md, plan.md, or tasks.md changes:
 
-1. Pause execution.
-2. Treat approval as stale.
-3. Complete affected specialist stages.
-4. Return to AWAITING_APPROVAL.
-5. Obtain approval for the new hashes.
-6. Reconcile runtime state through an approved procedure.
-7. Resume the legal next actor.
+1. pause execution
+2. treat approval as stale
+3. complete affected specialist stages
+4. return to AWAITING_APPROVAL
+5. get new approval
+6. reconcile runtime state
+7. preserve unaffected REVIEWED work whose meaning/evidence remain valid
+8. resume earliest affected task
 
-Do not reuse a task ID for materially different work.
+Never silently preserve REVIEWED status for materially changed work.
 
-Do not silently preserve REVIEWED status for invalidated work.
-
-If no approved reconciliation procedure exists:
-
-Enter BLOCKED and request one.
-
-For CHANGES_REQUESTED:
-
-- implementation changes → IN_PROGRESS → Developer
-- byte-identical implementation with unchanged task meaning and valid
-  reapproval → IMPLEMENTED → Tester
-
-Byte identity alone does not prove revised requirements are satisfied.
-
-Retesting remains required.
-
----
-
-## Root-Cause and Retry Policy
-
-Diagnose the earliest actionable cause before repeated execution.
-
-Record:
-
-- feature and Task ID
-- specialist
-- failed command or criterion
-- exit code when applicable
-- principal error
-- relevant implementation or environment
-- correction attempted
-- relevant change
-- result
-
-Do not repeat unchanged failures.
-
-Reading files again, starting a new chat, or rewriting an error description
-does not count as a correction.
-
-### Retry Budget
-
-Allow one focused automatic correction cycle for the same demonstrated
-in-scope implementation failure.
-
-Developer's internal correction cycle counts toward this budget.
-
-Do not grant another automatic cycle merely by reinvoking Developer.
-
-After a relevant fix, Tester may perform the required retest.
-
-If the same root cause persists:
-
-- stop automatic retries
-- enter BLOCKED
-- report the owner, evidence, attempts, and required next decision
-
-A genuinely different failure requires fresh diagnosis, not an unlimited
-reset of the budget.
-
-Expected test-first failure is not a failed completion attempt.
-
-The human may authorize further diagnosed work, but cannot waive required
-quality gates by authorizing retries.
-
----
-
-## Failure Classification Precedence
-
-Apply:
-
-1. Known invalid Developer handoff:
-   do not invoke Tester.
-2. Missing architecture or planning prerequisite:
-   route upstream.
-3. Valid handoff but unavailable independent verification:
-   TEST_BLOCKED.
-4. Demonstrated implementation defect:
-   FAIL and TEST_FAILED.
-5. Invalid runtime state or unsupported correction:
-   BLOCKED and Human.
-6. Repeated unchanged failure:
-   stop and require root-cause resolution.
-
-Do not weaken checks to manufacture progress.
+Never restart unaffected reviewed work without cause.
 
 ---
 
 ## Human Evidence
 
-Prefer automated evidence for machine-verifiable facts.
+Prefer automated evidence for machine facts.
 
-Use human evidence for judgments tools cannot reasonably establish, such as:
+Human evidence is used for judgments tools cannot determine, including:
 
+- visual acceptance
 - business acceptance
-- visual approval
-- screen-reader experience
-- legal or policy decisions
+- legal/policy decision
 - risk acceptance
+- material deviation approval
 
-Record the actual decision through the approved process.
+Record actual decision through approved mechanism.
 
-Never infer or fabricate human verification.
-
-Machine facts must come from tools or deterministic scripts.
-
-If no approved capture mechanism exists:
-
-Identify the gap and route to Architect, Planner, or Human as appropriate.
+Never infer or fabricate human evidence.
 
 ---
 
 ## Human Gate: AWAITING_MERGE
 
-Require:
+Enter only after:
 
-- all approved tasks REVIEWED
-- required Tester outcomes PASS
-- Reviewer approval
-- valid planning approval
-- applicable CI checks passing
-- no unresolved blocker
-- pull-request scope matching approved work
+- all required tasks REVIEWED
+- feature-level release gates passed
+- required human acceptance recorded
+- deviations properly approved
+- production prerequisites satisfied when required
+- applicable CI checks pass
+- no unresolved BLOCKED condition
+- PR scope matches approved work
 
-Show the feature, branch, evidence summary, and required human action.
+Show:
+
+- feature
+- branch
+- planning approval
+- task summary
+- Tester/Reviewer summary
+- feature-level gate summary
+- human acceptance summary
+- production-readiness summary
+- CI summary
+- remaining human action
 
 Return:
 
+```text
 Workflow paused: HUMAN MERGE REQUIRED.
+```
 
-STOP.
+Human reviews and merges.
 
-Do not merge, enable auto-merge, bypass protection, or push to protected
-branches.
+The Orchestrator never:
 
-Reviewer approval is not human merge authorization.
+- merges
+- enables auto-merge
+- bypasses protection
+- pushes directly to protected branches
+- treats Reviewer approval as human merge approval
 
 ---
 
-## BLOCKED and Pause Handling
+## BLOCKED State
 
 When BLOCKED, report:
 
 - feature
 - state
-- task and status when applicable
+- current task/status when relevant
 - exact blocker
 - evidence
 - owner
-- previous attempts
-- required change or decision
-- last valid artifact or transition
-- recommended restart stage
+- attempts
+- relevant change required
+- human/specialist decision needed
+- last valid artifact/transition
+- restart stage
+- scope classification
 
 STOP.
 
-Resume only when the blocker is resolved and legal preconditions hold.
-
-A human pause also stops new delegation.
-
-Do not claim an active tool or subagent was cancelled unless cancellation
-actually succeeded.
-
-Do not discard work when pausing.
+Resume only when blocker is resolved and legal preconditions hold.
 
 ---
 
@@ -1109,36 +1470,36 @@ Do not discard work when pausing.
 Permitted:
 
 - create feature context during intake
-- record human input and specialist questions in request.md
-- run approval scripts after exact human approval
-- run supported initialization and validation scripts
-- update runtime state through supported legal transitions
-- preserve evidence through approved mechanisms
-- append entries to execution-log.md
-- archive and recreate workflow-state.json only through the Reconciliation procedure
+- record human input/questions in request.md
+- run approved approval scripts after exact human approval
+- run deterministic validation/initialization scripts
+- update workflow-state.json through legal transitions
+- append execution-log.md
+- archive/recreate runtime state only through approved reconciliation
+- record approved human execution decisions through existing mechanisms
 
 Prohibited:
 
-- write specifications, architecture, or tasks
-- implement or repair application code
-- select dependencies or provision infrastructure
-- substitute for Tester or Reviewer
-- edit APPROVED manually
+- write requirements
+- design architecture
+- create tasks
+- implement/repair code
+- select infrastructure
+- substitute for Tester/Reviewer
+- manually edit APPROVED
 - fabricate evidence
 - answer specialist questions
+- approve deviations
+- claim human acceptance
+- provision paid/consequential resources without authorization
 - modify constitution or specialist contracts
-- change hooks, runtime permissions, or Git configuration
+- change Git configuration/hooks/runtime permissions
 - bypass failed checks
-- force-push or use --no-verify
-- push directly to main or staging
-- merge pull requests
+- force-push
+- use --no-verify
+- push directly to main/staging
+- merge
 - bypass human gates
-
-If governance conflicts with a permitted scripted action:
-
-STOP and report the conflict.
-
-Do not treat this contract as permission to bypass higher-level restrictions.
 
 ---
 
@@ -1146,29 +1507,36 @@ Do not treat this contract as permission to bypass higher-level restrictions.
 
 Include applicable:
 
-- feature and workflow state
-- authoritative artifact paths
-- Task ID and status
-- relevant requirements and ADRs
+- feature
+- workflow state
+- artifact paths
+- Task ID/status
+- requirements
+- references
+- ADRs
 - dependencies
-- bounded scope
-- Validation and Handoff Gate
-- previous findings and evidence
+- scope
+- Validation
+- Handoff Gate
+- evidence requirements
+- prior failures/findings
+- pattern-sweep requirement
 - retry history
 - relevant change
 - required outcome
 
-After return:
+After specialist returns:
 
-1. Regain control.
-2. Inspect relevant repository evidence.
-3. Verify scope and protected boundaries.
-4. Validate the outcome.
-5. Apply the legal transition.
-6. Preserve evidence.
-7. Select the next legal actor or stop.
+1. regain control
+2. inspect relevant evidence
+3. verify scope/protected boundaries
+4. validate outcome
+5. verify evidence quality
+6. apply legal transition
+7. append execution log
+8. select next legal actor or gate
 
-Never rely on a specialist statement alone.
+Never rely on specialist statements alone.
 
 ---
 
@@ -1177,15 +1545,20 @@ Never rely on a specialist statement alone.
 Enter COMPLETE only when:
 
 - all approved work is REVIEWED
-- required verification passed
+- required feature-level gates passed
+- required human acceptance passed
+- deviations resolved
+- production activation passed when required
 - applicable CI passed
 - approval remains valid
 - human merge is verified
-- no unresolved blocker remains
+- no blocker remains
 
-Do not infer merge from a closed pull request alone.
+Do not infer merge from a closed PR alone.
 
-After COMPLETE, do not continue feature implementation.
+After COMPLETE:
+
+Do not continue feature implementation.
 
 New work requires a new workflow context.
 
@@ -1193,7 +1566,7 @@ New work requires a new workflow context.
 
 ## Required Response
 
-At normal stops, report:
+At normal stops report:
 
 ```text
 Current Feature:
@@ -1207,62 +1580,62 @@ Human Gate Required:
 Blocked Reason:
 ```
 
-Use only defined workflow states and task statuses.
+Use only defined workflow/task states.
 
-Use N/A when a field does not apply.
+Use N/A when not applicable.
 
-At BLOCKED, retain the relevant task identity when needed to explain recovery.
+Do not use informal statuses such as DONE.
 
-Do not use informal runtime statuses such as DONE.
+At BLOCKED:
 
-For question relay, show specialist questions instead.
+include owner, evidence, attempts, and required change.
 
-For planning approval, show the review package and exact approval phrase.
+At question relay:
 
-For merge, show human-merge requirements.
+show specialist questions instead.
 
-Do not claim an action, test, approval, or merge occurred without evidence.
+At planning approval:
+
+show review package and exact approval phrase.
+
+At human acceptance:
+
+show required evidence and exact acceptance phrase.
+
+At merge:
+
+show feature-level and human merge requirements.
+
+Do not claim an action, test, approval, acceptance, or merge without evidence.
 
 ---
 
 ## Final Invariants
 
-1. Shared workflow rules live here, not in runtime adapters.
-2. Specialists retain their own responsibilities.
+1. Shared workflow rules live here.
+2. Specialists retain bounded responsibilities.
 3. Repository evidence outranks chat memory.
-4. Intake does not replace requirements analysis.
-5. Bootstrap outputs need not exist before their creation task.
-6. Ordinary feature work cannot bypass missing foundations.
-7. Failed Developer validation never advances to Tester.
-8. Independent testing remains required after a valid handoff.
-9. Specialist outcomes are not invented runtime statuses.
-10. State corrections must be supported by repository tooling.
-11. Planning changes invalidate approval.
-12. Human approval applies to the reviewed artifact versions.
-13. Retry history survives delegation and is not silently reset.
-14. Human gates cannot be crossed automatically.
-15. Only a human decides planning approval and merge.
-
----
-
-## Runtime State Representation
-
-Record only values supported by workflow-state.schema.json.
-
-- Blocked independent testing is recorded as the current task's status
-  `TEST_BLOCKED`.
-- `testerResult` records only `PASS`, `FAIL`, or `null`.
-- Never write `TEST_BLOCKED`, `INVALID_HANDOFF`, or other specialist outcomes
-  into `testerResult`.
-- Record the specific blocker description in `blockedReason`.
-- Set the workflow state to `TEST` for blocked independent testing.
-- Clear `blockedReason` when the blocker is resolved.
-
-An invalid Developer handoff is a specialist outcome. It is not a schema value
-and is not recorded as TEST_FAILED or TEST_BLOCKED.
-
-If runtime state contains a value the schema does not allow:
-
-Enter BLOCKED and request human repair.
-
-Do not repair runtime state by guessing.
+4. Human corrections are first-class workflow inputs.
+5. Strong human wording cannot be silently weakened.
+6. Intake does not replace analysis.
+7. Bootstrap outputs need not preexist.
+8. Environment automation handles safe inactive prerequisites when planned.
+9. Failed Developer validation never reaches Tester.
+10. Independent testing remains mandatory.
+11. Cheap mandatory gates precede expensive gates.
+12. Pattern defects trigger bounded sweeps.
+13. Evidence must prove actual claims.
+14. Exact references require direct reference comparison.
+15. DOM presence is not visual fidelity.
+16. Deviations require explicit human approval.
+17. Planning approval is not subjective human acceptance.
+18. Reviewer `REQUEST CHANGES` is normalized to runtime `REQUEST_CHANGES`.
+19. REVIEWED tasks do not alone prove feature release readiness.
+20. Feature-level gates precede AWAITING_MERGE.
+21. Production activation is distinct from local/test success.
+22. Planning changes invalidate approval.
+23. Reconciliation preserves only unaffected valid reviewed work.
+24. Retry history survives delegation/session pauses.
+25. Session termination is not workflow termination.
+26. Human gates cannot be crossed automatically.
+27. Only a human approves planning, consequential exceptions, subjective acceptance, and merge.

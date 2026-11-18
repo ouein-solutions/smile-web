@@ -1,0 +1,83 @@
+﻿{
+    "version":  1,
+    "feature":  "001-ouein-marketing-website",
+    "state":  "AWAITING_APPROVAL",
+    "currentTask":  "T021",
+    "tasks":  {
+                  "T001":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T002":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T003":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T004":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T005":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T006":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T007":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T008":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T009":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T010":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T011":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T012":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T013":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T014":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T015":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T016":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T017":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T018":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T019":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T020":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T021":  {
+                               "status":  "TODO"
+                           },
+                  "T022":  {
+                               "status":  "TODO"
+                           },
+                  "T023":  {
+                               "status":  "TODO"
+                           },
+                  "T024":  {
+                               "status":  "TODO"
+                           }
+              },
+    "testerResult":  null,
+    "reviewerDecision":  null,
+    "blockedReason":  null
+}
