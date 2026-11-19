@@ -14,7 +14,7 @@ Own:
 - specialist question relay
 - human-intent correction routing
 - approval-trigger handling
-- legal runtime-state updates
+- legal runtime-state updates through the deterministic transition script
 - preflight and handoff enforcement
 - feature-level release gates
 - human acceptance gates
@@ -430,6 +430,14 @@ Mutable runtime state:
 
 Never store mutable task progress in tasks.md.
 
+workflow-state.json is changed only by deterministic scripts:
+
+- `scripts/init-workflow-state.ps1` creates it
+- `scripts/transition-task.ps1` performs every normal runtime transition
+- the approved Reconciliation procedure is the only other permitted change
+
+Never edit workflow-state.json directly or with ad-hoc commands.
+
 Changes to approved planning artifacts make approval stale.
 
 Specialists revise owned artifacts only through authorized correction paths.
@@ -578,6 +586,12 @@ The log is append-only.
 
 Only the Orchestrator appends execution entries.
 
+`scripts/transition-task.ps1` appends the entry for each accepted state transition.
+
+Do not append a duplicate entry for the same transition.
+
+Append manual entries only for events the script does not record, such as specialist outcomes without a state change, preflight failures, rejected transitions, retries, reconciliation, human decisions, and gate evaluations.
+
 Writing to the log does not change planning approval.
 
 ### Log After
@@ -586,7 +600,7 @@ Append after:
 
 - specialist outcomes
 - preflight failures
-- runtime transitions
+- rejected transition attempts
 - retries
 - reconciliation
 - human execution decisions
@@ -732,6 +746,74 @@ INVALID_HANDOFF is never written to testerResult.
 
 ---
 
+## Runtime Transition Script
+
+Every normal runtime transition uses:
+
+`scripts/transition-task.ps1`
+
+The script validates the current state, checks that the transition is legal, writes the new state atomically, re-validates it, and appends the execution-log entry.
+
+### Invocation
+
+```powershell
+powershell -File scripts/transition-task.ps1 `
+  -FeaturePath "specs/001-example-feature" `
+  -Action <Action> `
+  -TaskId T001 `
+  -Evidence "short evidence reference"
+```
+
+Optional parameters:
+
+- `-NextTask` for ReviewApprove when a dependency-ready TODO task follows
+- `-BlockedReason` for TestBlocked and Block
+
+### Action Map
+
+| Event | Action | Result |
+|---|---|---|
+| Start a TODO task | Begin | TODO → IN_PROGRESS, state BUILD |
+| Developer resumes after TEST_FAILED or CHANGES_REQUESTED, or safely continues IN_PROGRESS | ResumeDeveloper | → IN_PROGRESS, state BUILD |
+| Developer Completion Validation passed | DeveloperImplemented | IN_PROGRESS → IMPLEMENTED, state TEST |
+| Tester PASS | TestPass | IMPLEMENTED → TEST_PASSED, state REVIEW, testerResult PASS |
+| Tester FAIL | TestFail | IMPLEMENTED → TEST_FAILED, state BUILD, testerResult FAIL |
+| Tester TEST_BLOCKED | TestBlocked | IMPLEMENTED → TEST_BLOCKED, blockedReason set |
+| Test blocker resolved | ResumeTest | TEST_BLOCKED → IMPLEMENTED, state TEST |
+| Reviewer APPROVE | ReviewApprove | TEST_PASSED → REVIEWED, reviewerDecision APPROVE |
+| Reviewer REQUEST CHANGES | ReviewChanges | TEST_PASSED → CHANGES_REQUESTED, reviewerDecision REQUEST_CHANGES |
+| All feature-level gates passed | EnterAwaitingMerge | BUILD → AWAITING_MERGE |
+| Human merge verified | Complete | AWAITING_MERGE → COMPLETE |
+| Any blocker | Block | state BLOCKED, blockedReason set |
+
+### Rules
+
+- Call the script only after the evidence required for that transition has been verified.
+- Choose the action from the specialist outcome; do not choose an action to reach a desired state.
+- A nonzero exit code means the transition was rejected and state is unchanged.
+- On rejection: do not retry with a different action, do not edit state, record the rejection in execution-log.md, and enter BLOCKED with the script's error as evidence.
+- `ReviewApprove` on the last task leaves state BUILD with currentTask null. It never enters AWAITING_MERGE.
+- `EnterAwaitingMerge` is used only after the Feature-Level Release Gate passes.
+- Never modify `scripts/transition-task.ps1`. Changes to it are human-owned workflow changes.
+
+### Unsupported Transitions
+
+The script does not support every recovery path. When a required transition has no action:
+
+- do not edit workflow-state.json
+- use Block with an exact reason
+- request human state repair or a reviewed script change
+
+Known cases:
+
+- INVALID_HANDOFF corrective transition IMPLEMENTED → IN_PROGRESS
+- resuming a TODO task that was blocked before Begin
+- CHANGES_REQUESTED → IMPLEMENTED without Developer involvement
+
+For CHANGES_REQUESTED with byte-identical implementation, use ResumeDeveloper followed by DeveloperImplemented with evidence that the implementation is unchanged.
+
+---
+
 ## Task-Aware Build Preflight
 
 Run before every Developer invocation.
@@ -819,7 +901,7 @@ Before delegation:
 
 1. Run preflight.
 2. Verify no duplicate execution.
-3. Perform legal supported transition.
+3. Run the transition script: Begin for a TODO task, or ResumeDeveloper for TEST_FAILED, CHANGES_REQUESTED, or safe continuation of IN_PROGRESS.
 4. Include bounded task context, validation, evidence requirements, retry history, and relevant reference inputs.
 
 Developer returns:
@@ -859,7 +941,7 @@ Execute additional checks only for missing facts or material conflict.
 
 If required evidence failed/missing:
 
-- keep IN_PROGRESS
+- keep IN_PROGRESS; do not call the transition script
 - do not invoke Tester
 - diagnose earliest cause
 - route owner
@@ -883,7 +965,7 @@ return to reapproval and reconciliation.
 
 ### IMPLEMENTED
 
-Only after completion validation passes:
+Only after completion validation passes, run the transition script with DeveloperImplemented:
 
 `IN_PROGRESS → IMPLEMENTED`
 
@@ -906,6 +988,8 @@ Tester outcomes:
 
 Verify Tester evidence.
 
+Run TestPass:
+
 `IMPLEMENTED → TEST_PASSED`
 
 Continue to Reviewer.
@@ -914,9 +998,11 @@ Continue to Reviewer.
 
 Use only for demonstrated implementation defect after valid handoff.
 
+Run TestFail:
+
 `IMPLEMENTED → TEST_FAILED`
 
-Then:
+Before Developer resumes, run ResumeDeveloper:
 
 `TEST_FAILED → IN_PROGRESS`
 
@@ -928,13 +1014,15 @@ Retesting is mandatory.
 
 Use when handoff was valid but independent verification cannot complete.
 
+Run TestBlocked with `-BlockedReason`:
+
 `IMPLEMENTED → TEST_BLOCKED`
 
 Identify owner and required change.
 
 Do not invoke Developer unless implementation defect exists.
 
-After blocker resolution:
+After blocker resolution, run ResumeTest:
 
 `TEST_BLOCKED → IMPLEMENTED`
 
@@ -946,7 +1034,7 @@ Do not write TEST_FAILED/TEST_BLOCKED.
 
 Identify why IMPLEMENTED was invalid.
 
-Use approved corrective state procedure.
+The transition script has no corrective action for IMPLEMENTED → IN_PROGRESS. Run Block with the INVALID_HANDOFF evidence and request human state repair.
 
 Route:
 
@@ -976,6 +1064,8 @@ Reviewer returns:
 
 ### APPROVE
 
+Run ReviewApprove. Pass `-NextTask` when a dependency-ready TODO task exists.
+
 `TEST_PASSED → REVIEWED`
 
 Then evaluate:
@@ -986,6 +1076,8 @@ Then evaluate:
 Do not automatically enter AWAITING_MERGE merely because every task is REVIEWED.
 
 ### REQUEST CHANGES
+
+Run ReviewChanges:
 
 `TEST_PASSED → CHANGES_REQUESTED`
 
@@ -1023,7 +1115,7 @@ REQUEST_CHANGES
 null
 ```
 
-The Orchestrator owns normalization.
+The Orchestrator owns normalization. The transition script applies it: ReviewApprove writes `APPROVE` and ReviewChanges writes `REQUEST_CHANGES`.
 
 Apply exactly:
 
@@ -1210,9 +1302,11 @@ Remain before merge.
 
 Route the owner or ask the human.
 
-Only after every required feature-level gate passes:
+Only after every required feature-level gate passes, run EnterAwaitingMerge:
 
-`state → AWAITING_MERGE`
+`BUILD → AWAITING_MERGE`
+
+Record the gate evidence in `-Evidence`.
 
 ---
 
@@ -1332,7 +1426,7 @@ On `Continue`:
 3. identify current task/status
 4. inspect execution-log.md
 5. check for active specialist executions
-6. identify last valid transition
+6. identify the last accepted transition from execution-log.md
 7. resume legal next action
 8. do not rerun REVIEWED tasks
 
@@ -1444,6 +1538,8 @@ The Orchestrator never:
 
 ## BLOCKED State
 
+Enter BLOCKED by running the transition script with Block and `-BlockedReason`.
+
 When BLOCKED, report:
 
 - feature
@@ -1463,6 +1559,10 @@ STOP.
 
 Resume only when blocker is resolved and legal preconditions hold.
 
+Resume with the action matching the task status: ResumeDeveloper for IN_PROGRESS, TEST_FAILED, or CHANGES_REQUESTED; ResumeTest for TEST_BLOCKED.
+
+If no supported action applies, request human state repair. Do not edit workflow-state.json.
+
 ---
 
 ## Orchestrator Modification Boundaries
@@ -1473,7 +1573,7 @@ Permitted:
 - record human input/questions in request.md
 - run approved approval scripts after exact human approval
 - run deterministic validation/initialization scripts
-- update workflow-state.json through legal transitions
+- change workflow-state.json only through scripts/transition-task.ps1, initialization, or approved reconciliation
 - append execution-log.md
 - archive/recreate runtime state only through approved reconciliation
 - record approved human execution decisions through existing mechanisms
@@ -1487,6 +1587,8 @@ Prohibited:
 - select infrastructure
 - substitute for Tester/Reviewer
 - manually edit APPROVED
+- edit workflow-state.json directly or with ad-hoc commands
+- modify scripts/transition-task.ps1
 - fabricate evidence
 - answer specialist questions
 - approve deviations
@@ -1532,8 +1634,8 @@ After specialist returns:
 3. verify scope/protected boundaries
 4. validate outcome
 5. verify evidence quality
-6. apply legal transition
-7. append execution log
+6. apply the legal transition through scripts/transition-task.ps1
+7. append execution log entries the script does not record
 8. select next legal actor or gate
 
 Never rely on specialist statements alone.
@@ -1555,6 +1657,10 @@ Enter COMPLETE only when:
 - no blocker remains
 
 Do not infer merge from a closed PR alone.
+
+After human merge is verified, run Complete:
+
+`AWAITING_MERGE → COMPLETE`
 
 After COMPLETE:
 
@@ -1638,4 +1744,6 @@ Do not claim an action, test, approval, acceptance, or merge without evidence.
 24. Retry history survives delegation/session pauses.
 25. Session termination is not workflow termination.
 26. Human gates cannot be crossed automatically.
-27. Only a human approves planning, consequential exceptions, subjective acceptance, and merge.
+27. Runtime transitions go through scripts/transition-task.ps1; workflow-state.json is never edited directly.
+28. A rejected transition leaves state unchanged and is never retried with a different action.
+29. Only a human approves planning, consequential exceptions, subjective acceptance, and merge.
