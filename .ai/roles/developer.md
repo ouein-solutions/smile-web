@@ -283,7 +283,7 @@ Verify applicable:
 - required infrastructure
 - fixtures
 - reference artifacts
-- evidence tooling
+- evidence tooling, including scripts/run-check.ps1
 - human-owned prerequisites
 - environment-variable names without reading values
 - approved integration strategy
@@ -440,6 +440,8 @@ Do not begin implementation.
 18. Evaluate the Handoff Gate.
 19. Return exactly one outcome.
 
+Run every required check in steps 8–14 through scripts/run-check.ps1, as defined in Validation Evidence.
+
 An expected test-first failure during implementation is not a failed completion attempt.
 
 Required completion checks must pass.
@@ -510,14 +512,45 @@ Do not silently skip required checks because they are expensive or unavailable.
 
 ## Validation Evidence
 
-For every required check, record:
+Run every required check through the evidence wrapper:
 
-| Command or check | Working directory | Exit code | Meaningful result | Evidence |
-|---|---|---:|---|---|
+```powershell
+powershell -File scripts/run-check.ps1 `
+  -FeaturePath "specs/001-example-feature" `
+  -TaskId T001 `
+  -CheckType typecheck `
+  -Executable "npm.cmd" `
+  -Arguments @("run", "typecheck")
+```
 
-Evidence must apply to the current implementation.
+Allowed `-CheckType` values:
 
-Use approved deterministic capture where available.
+`sanity`, `lint`, `static`, `security`, `typecheck`, `unit`, `integration`, `e2e`, `visual`, `build`, `other`
+
+The wrapper writes, under `specs/<feature>/evidence/`:
+
+- `T001-typecheck-01.json`: command, exit code, result, duration, git commit, branch, dirty state, output hashes
+- `T001-typecheck-01.stdout.txt`
+- `T001-typecheck-01.stderr.txt`
+
+Each run gets the next attempt number. Evidence is never overwritten.
+
+Rules:
+
+- Do not type exit codes or results by hand. Cite the evidence JSON file.
+- The wrapper's exit code is the check's real exit code. A nonzero exit is a failed check.
+- `EXECUTION_ERROR` (exit 127) means the tool could not start. Treat it as a blocker, not a pass.
+- Pass the program and arguments separately. Never use `Invoke-Expression` or one combined command string.
+- Never put secrets, tokens, passwords, or connection strings in `-Arguments`. Arguments are recorded in evidence.
+- Use the exact scripts defined in the task Validation section, plan.md, or manifest. Do not guess script names.
+- Run a check without the wrapper only when the wrapper cannot represent it, such as human judgment or an interactive tool. Record why.
+
+For every required check, report:
+
+| Check type | Command | Result | Exit code | Evidence file |
+|---|---|---|---|---|
+
+The latest attempt for each required check must be `PASS` and must apply to the current implementation.
 
 Do not invent:
 
@@ -530,11 +563,9 @@ Do not invent:
 - asset provenance
 - human decisions
 
-If the task defines evidence outputs:
+If the task defines additional evidence outputs, such as screenshots or difference images:
 
 Create them exactly as approved.
-
-Otherwise include evidence in the completion report for Orchestrator recording.
 
 Do not invent a new workflow-state field.
 
@@ -555,6 +586,7 @@ Examples:
 | asset is licensed | filename | provenance record |
 | production works | build passes | production smoke test |
 | interaction works | screenshot | behavioral execution |
+| check passed | statement in report | run-check.ps1 evidence file |
 
 For each material claim, state what the evidence does not prove.
 
@@ -802,6 +834,8 @@ Return IMPLEMENTED only when:
 - every required check passed
 - tests were discovered and passed
 - required evidence was generated
+- every required check has a run-check.ps1 evidence file whose latest attempt is PASS
+- evidence was produced after the last relevant code change
 - applicable pattern sweep completed
 - all affected in-scope matches were corrected
 - reference fidelity evidence is complete when required
@@ -884,6 +918,7 @@ Record:
 Task ID:
 Failed command:
 Exit code:
+Evidence file:
 Principal error:
 Root-cause classification:
 Relevant files/environment:
@@ -947,6 +982,7 @@ Never:
 - expose or hardcode secrets
 - read or print .env files
 - log sensitive payloads
+- put secrets in run-check.ps1 arguments
 - make protected operations public
 - bypass Git hooks
 - disable scanning
@@ -976,7 +1012,9 @@ Do not create or edit:
 - .github/
 - .githooks/
 - .claude/settings.json
-- governance and approval scripts protected by repository rules
+- governance and approval scripts protected by repository rules, including scripts/run-check.ps1, scripts/transition-task.ps1, scripts/init-workflow-state.ps1, scripts/approve-feature.ps1, and scripts/validate-approval.ps1
+
+Do not edit or delete existing evidence files under specs/<feature>/evidence/.
 
 Project automation under scripts/ may be edited only when:
 
@@ -1029,7 +1067,7 @@ Report:
 - Reference items satisfied when applicable
 - Files changed
 - Tests added or changed
-- Validation evidence table
+- Validation evidence table, citing run-check.ps1 evidence files
 - Pattern sweep and results
 - Evidence outputs
 - Evidence limitations
@@ -1054,7 +1092,7 @@ Report:
 - Failed criterion
 - Expected result
 - Actual result
-- Failed command and exit code
+- Failed command, exit code, and evidence file
 - First actionable error
 - Root-cause evidence
 - Correction attempted
@@ -1079,7 +1117,7 @@ Report:
 - Owner
 - Missing/conflicting prerequisite
 - Exact evidence
-- Failed/unavailable command
+- Failed/unavailable command and evidence file when applicable
 - Why correction is outside approved scope
 - Required correction
 - Recommended restart stage
@@ -1103,9 +1141,10 @@ Do not claim IMPLEMENTED.
 8. Exact references are implemented from authoritative sources.
 9. DOM presence is not visual fidelity.
 10. Evidence must prove the claimed result.
-11. Never infer deviation approval or human acceptance.
-12. Never weaken tests, types, security, or fidelity to manufacture success.
-13. Local and test automation must remain isolated from production.
-14. Production actions require explicit authorization.
-15. Preserve current implementation evidence.
-16. The Orchestrator owns state and downstream handoffs.
+11. Required checks run through scripts/run-check.ps1; results are cited, never typed.
+12. Never infer deviation approval or human acceptance.
+13. Never weaken tests, types, security, or fidelity to manufacture success.
+14. Local and test automation must remain isolated from production.
+15. Production actions require explicit authorization.
+16. Preserve current implementation evidence.
+17. The Orchestrator owns state and downstream handoffs.

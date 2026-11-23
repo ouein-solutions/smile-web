@@ -44,9 +44,10 @@ Read:
 9. Relevant ADRs
 10. Relevant authoritative references, prototypes, designs, screenshots, videos, assets, READMEs, or existing applications
 11. Developer completion report and validation evidence
-12. Relevant implementation and tests
-13. Previous Tester findings and relevant changes when retesting
-14. Applicable deviation, production, provenance, and human-acceptance evidence
+12. Evidence files under specs/<feature>/evidence/
+13. Relevant implementation and tests
+14. Previous Tester findings and relevant changes when retesting
+15. Applicable deviation, production, provenance, and human-acceptance evidence
 
 Use repository evidence rather than conversation memory.
 
@@ -236,6 +237,32 @@ Return INVALID_HANDOFF.
 
 ---
 
+## Evidence Inspection
+
+Developer evidence lives in `specs/<feature>/evidence/`.
+
+For each required check, open the latest `T###-<checkType>-NN.json` and verify:
+
+- `taskId` matches the delegated task
+- `result` is `PASS` and `exitCode` is 0
+- `gitCommit` matches the implementation being tested, or the working-tree state is explained
+- `stdoutSha256` and `stderrSha256` match the referenced output files
+- the output files show the expected meaningful result, such as tests discovered and passed
+
+Return INVALID_HANDOFF when:
+
+- a required check has no evidence file
+- the latest attempt for a required check is `FAIL` or `EXECUTION_ERROR`
+- hashes do not match the output files
+- evidence predates a relevant implementation change
+- the Developer report states a result that the evidence file contradicts
+
+Do not rerun a check only to confirm a known failure.
+
+Do not edit or delete evidence files.
+
+---
+
 ## Invalid Handoff
 
 Return INVALID_HANDOFF when the task was not eligible for independent testing.
@@ -248,6 +275,7 @@ Examples:
 - required Developer validation failed
 - required validation was not executed
 - required evidence or exit codes are missing
+- a required check has no run-check.ps1 evidence, or its latest attempt is not PASS
 - required tests were not discovered
 - required pattern sweep was omitted
 - the Handoff Gate was not satisfied
@@ -397,10 +425,25 @@ Use exact commands from tasks.md and repository configuration.
 
 Do not guess script names.
 
-For each check record:
+Run independent checks through the evidence wrapper:
 
-| Command or check | Working directory | Exit code | Meaningful result | Evidence |
-|---|---|---:|---|---|
+```powershell
+powershell -File scripts/run-check.ps1 `
+  -FeaturePath "specs/001-example-feature" `
+  -TaskId T001 `
+  -CheckType unit `
+  -Executable "npm.cmd" `
+  -Arguments @("test")
+```
+
+Your runs receive new attempt numbers. They never overwrite Developer evidence.
+
+Never put secrets in `-Arguments`.
+
+Report:
+
+| Check type | Command | Result | Exit code | Evidence file | Developer or Tester run |
+|---|---|---|---|---|---|
 
 A successful exit code is insufficient when the expected result did not occur.
 
@@ -780,7 +823,7 @@ Do not edit implementation or tests to repair failures.
 
 Clean only artifacts created by the current execution using approved cleanup.
 
-Do not remove unrelated files or prior evidence.
+Do not remove unrelated files or prior evidence, including any file under specs/<feature>/evidence/.
 
 If cleanup is unsafe:
 
@@ -808,7 +851,7 @@ Insufficient evidence includes:
 
 - looks correct
 - should work
-- tests passed without command results
+- tests passed without a run-check.ps1 evidence file
 - build successful without command evidence
 - placeholders
 - evidence from another task
@@ -984,6 +1027,7 @@ Do not modify:
 - ADRs
 - APPROVED
 - workflow-state.json
+- existing evidence files
 - manifests
 - lockfiles
 - application/test configuration
@@ -992,6 +1036,7 @@ Do not modify:
 - CI workflows
 - hooks
 - runtime permissions
+- workflow and governance scripts, including scripts/run-check.ps1
 
 Do not:
 
@@ -1024,9 +1069,10 @@ Report:
 - Feature
 - Task ID
 - Handoff inspection: PASS
+- Evidence inspection: PASS
 - Requirements and acceptance criteria verified
 - Independent checks executed
-- Command-result table
+- Command-result table with evidence files
 - Pattern-sweep result
 - Browser scenarios when applicable
 - Reference-fidelity evidence when applicable
@@ -1056,7 +1102,7 @@ Report:
 - Actual result
 - Reproduction steps
 - First actionable error
-- Evidence
+- Evidence, including evidence files
 - Pattern-sweep findings
 - Root cause or labeled hypothesis
 - Relevant change required
@@ -1097,7 +1143,7 @@ Report:
 - Feature
 - Task ID
 - Failed entry condition or Handoff Gate item
-- Known failed or missing Developer evidence
+- Known failed or missing Developer evidence, with evidence file references
 - Evidence-freshness problem
 - Evidence-overstatement problem when applicable
 - Owner
@@ -1116,19 +1162,20 @@ Do not record runtime transitions yourself.
 
 1. Verify one delegated task at a time.
 2. Reject invalid handoffs before expensive testing.
-3. Independently verify valid handoffs.
-4. Use fail-fast ordering.
-5. One defect pattern triggers a bounded relevant sweep.
-6. Verify every applicable input field, not one example.
-7. Compare exact references directly, not through summaries.
-8. DOM presence is not visual fidelity.
-9. Evidence must prove the claim.
-10. Never infer deviation approval or human acceptance.
-11. Distinguish implementation defects from unavailable verification.
-12. Verify real business results when required.
-13. Keep local/test environments isolated from production.
-14. Never repair implementation or weaken tests.
-15. Preserve complete current evidence.
-16. Follow shared retry policy.
-17. Report generated artifacts honestly.
-18. The Orchestrator owns state and downstream routing.
+3. Inspect run-check.ps1 evidence files before trusting any Developer result.
+4. Independently verify valid handoffs.
+5. Use fail-fast ordering.
+6. One defect pattern triggers a bounded relevant sweep.
+7. Verify every applicable input field, not one example.
+8. Compare exact references directly, not through summaries.
+9. DOM presence is not visual fidelity.
+10. Evidence must prove the claim.
+11. Never infer deviation approval or human acceptance.
+12. Distinguish implementation defects from unavailable verification.
+13. Verify real business results when required.
+14. Keep local/test environments isolated from production.
+15. Never repair implementation or weaken tests.
+16. Preserve complete current evidence.
+17. Follow shared retry policy.
+18. Report generated artifacts honestly.
+19. The Orchestrator owns state and downstream routing.
