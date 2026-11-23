@@ -5,8 +5,11 @@ param(
 
     [Parameter(Mandatory = $true)]
     [ValidateSet(
+        "StartBuild",
         "Begin",
+        "ResumeDeveloper",
         "DeveloperImplemented",
+        "InvalidHandoff",
         "TestPass",
         "TestFail",
         "TestBlocked",
@@ -15,14 +18,15 @@ param(
         "ReviewChanges",
         "EnterAwaitingMerge",
         "Complete",
-        "ResumeDeveloper",
-        "Block"
+        "Block",
+        "Unblock"
     )]
     [string]$Action,
 
     [string]$TaskId,
     [string]$NextTask,
     [string]$BlockedReason,
+    [string]$Authorization,
     [string]$Evidence = "N/A"
 )
 
@@ -63,6 +67,25 @@ if (-not (Test-Path -LiteralPath $statePath -PathType Leaf)) {
 function Test-Blank {
     param($Value)
     return ($null -eq $Value) -or ("$Value".Trim().Length -eq 0)
+}
+
+function Assert-RealEvidence {
+    param([Parameter(Mandatory = $true)][string]$Context)
+
+    if ((Test-Blank $Evidence) -or $Evidence.Trim() -eq "N/A") {
+        throw "$Context requires specific -Evidence; Evidence=N/A is not allowed."
+    }
+}
+
+function Assert-Authorization {
+    param(
+        [Parameter(Mandatory = $true)][string]$Expected,
+        [Parameter(Mandatory = $true)][string]$Context
+    )
+
+    if ($Authorization -ne $Expected) {
+        throw "$Context requires -Authorization $Expected."
+    }
 }
 
 function Read-WorkflowState {
@@ -119,6 +142,18 @@ function Assert-Status {
     }
 }
 
+function Assert-State {
+    param(
+        [Parameter(Mandatory = $true)][object]$State,
+        [Parameter(Mandatory = $true)][string[]]$Allowed,
+        [Parameter(Mandatory = $true)][string]$Context
+    )
+
+    if ($Allowed -notcontains [string]$State.state) {
+        throw "$Context requires workflow state [$($Allowed -join ', ')], but found '$($State.state)'."
+    }
+}
+
 function Assert-TaskId {
     param([string]$Id)
 
@@ -141,6 +176,27 @@ function Assert-CurrentTask {
     if ($State.currentTask -ne $Id) {
         throw "$Context TaskId '$Id' does not match currentTask '$($State.currentTask)'."
     }
+}
+
+function Assert-AllReviewed {
+    param(
+        [Parameter(Mandatory = $true)][object]$State,
+        [Parameter(Mandatory = $true)][string]$Context
+    )
+
+    foreach ($taskProperty in $State.tasks.PSObject.Properties) {
+        if ($taskProperty.Value.status -ne "REVIEWED") {
+            throw "$Context requires every task to be REVIEWED. Task '$($taskProperty.Name)' is '$($taskProperty.Value.status)'."
+        }
+    }
+}
+
+function Clear-Outcomes {
+    param([Parameter(Mandatory = $true)][object]$State)
+
+    $State.testerResult = $null
+    $State.reviewerDecision = $null
+    $State.blockedReason = $null
 }
 
 function Assert-WorkflowState {
@@ -223,6 +279,10 @@ function Assert-WorkflowState {
 
     if ($null -ne $State.blockedReason -and (Test-Blank $State.blockedReason)) {
         throw "blockedReason must be null or a non-empty string."
+    }
+
+    if ($State.state -eq "BLOCKED" -and (Test-Blank $State.blockedReason)) {
+        throw "BLOCKED state requires a blockedReason."
     }
 
     if ($State.state -eq "TEST") {
@@ -335,7 +395,6 @@ function Commit-StateAndLogTransaction {
         $preparedState = Read-WorkflowState -Path $stateTemp
         Assert-WorkflowState -State $preparedState
 
-        $existingLog = ""
         if ($logExisted) {
             $existingLog = Get-Content -LiteralPath $LogFile -Raw -Encoding UTF8
             if ($null -eq $existingLog) { $existingLog = "" }
@@ -422,7 +481,15 @@ try {
         $lockAcquired = $true
     }
     catch {
-        throw "Another workflow transition may be running, or a stale lock exists. Lock file: $lockPath"
+        $holder = "unknown"
+        try {
+            $holder = Get-Content -LiteralPath $lockPath -Raw -ErrorAction Stop
+        }
+        catch {
+            $holder = "unreadable"
+        }
+
+        throw "Another workflow transition may be running, or a stale lock exists. Lock file: $lockPath. Holder: $holder. Do not delete it automatically; ask the human."
     }
 
     $lockEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -448,68 +515,115 @@ try {
 
     switch ($Action) {
 
+        # -------------------------------------------------------------------
+        # Entering BUILD
+        # -------------------------------------------------------------------
+
+        "StartBuild" {
+            # Moves a freshly initialized or reconciled feature into BUILD.
+            # The Orchestrator validates approval before calling this.
+            Assert-State -State $state -Allowed @("AWAITING_APPROVAL") -Context "StartBuild"
+
+            if ($null -ne $state.currentTask) {
+                throw "StartBuild requires currentTask = null."
+            }
+
+            $state.state = "BUILD"
+            $state.currentTask = $null
+            Clear-Outcomes -State $state
+            $effectiveTask = "N/A"
+        }
+
         "Begin" {
             Assert-TaskId -Id $TaskId
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("TODO") -Context "Begin"
+            Assert-State -State $state -Allowed @("BUILD") -Context "Begin"
 
-            if (@("BUILD", "AWAITING_APPROVAL") -notcontains $state.state) {
-                throw "Begin requires BUILD or AWAITING_APPROVAL state; found '$($state.state)'."
+            if ($state.state -eq "BUILD" -and $null -ne $state.currentTask -and $state.currentTask -ne $TaskId) {
+                $currentStatus = Get-TaskStatus -State $state -Id ([string]$state.currentTask)
+                if ($currentStatus -ne "TODO" -and $currentStatus -ne "REVIEWED") {
+                    throw "Begin cannot start '$TaskId' while currentTask '$($state.currentTask)' is '$currentStatus'."
+                }
             }
 
             Set-TaskStatus -State $state -Id $TaskId -Status "IN_PROGRESS"
             $state.state = "BUILD"
             $state.currentTask = $TaskId
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            Clear-Outcomes -State $state
         }
+
+        # -------------------------------------------------------------------
+        # Developer
+        # -------------------------------------------------------------------
 
         "ResumeDeveloper" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("BUILD") -Context "ResumeDeveloper"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("TEST_FAILED", "CHANGES_REQUESTED", "IN_PROGRESS") -Context "ResumeDeveloper"
+
+            if ($null -ne $state.currentTask) {
+                Assert-CurrentTask -State $state -Id $TaskId -Context "ResumeDeveloper"
+            }
 
             Set-TaskStatus -State $state -Id $TaskId -Status "IN_PROGRESS"
             $state.state = "BUILD"
             $state.currentTask = $TaskId
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            Clear-Outcomes -State $state
         }
 
         "DeveloperImplemented" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("BUILD") -Context "DeveloperImplemented"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IN_PROGRESS") -Context "DeveloperImplemented"
             Assert-CurrentTask -State $state -Id $TaskId -Context "DeveloperImplemented"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "IMPLEMENTED"
             $state.state = "TEST"
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            Clear-Outcomes -State $state
         }
+
+        "InvalidHandoff" {
+            # Tester returned INVALID_HANDOFF: the task should never have
+            # entered IMPLEMENTED. Return it to the Developer.
+            Assert-TaskId -Id $TaskId
+            Assert-RealEvidence -Context "InvalidHandoff"
+            Assert-State -State $state -Allowed @("TEST") -Context "InvalidHandoff"
+            Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IMPLEMENTED") -Context "InvalidHandoff"
+            Assert-CurrentTask -State $state -Id $TaskId -Context "InvalidHandoff"
+
+            Set-TaskStatus -State $state -Id $TaskId -Status "IN_PROGRESS"
+            $state.state = "BUILD"
+            Clear-Outcomes -State $state
+        }
+
+        # -------------------------------------------------------------------
+        # Tester
+        # -------------------------------------------------------------------
 
         "TestPass" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("TEST") -Context "TestPass"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IMPLEMENTED") -Context "TestPass"
             Assert-CurrentTask -State $state -Id $TaskId -Context "TestPass"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "TEST_PASSED"
             $state.state = "REVIEW"
+            Clear-Outcomes -State $state
             $state.testerResult = "PASS"
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
         }
 
         "TestFail" {
+            # Allowed from TEST_BLOCKED too: a real defect can be found
+            # while part of the verification is blocked.
             Assert-TaskId -Id $TaskId
-            Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IMPLEMENTED") -Context "TestFail"
+            Assert-State -State $state -Allowed @("TEST") -Context "TestFail"
+            Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IMPLEMENTED", "TEST_BLOCKED") -Context "TestFail"
             Assert-CurrentTask -State $state -Id $TaskId -Context "TestFail"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "TEST_FAILED"
             $state.state = "BUILD"
+            Clear-Outcomes -State $state
             $state.testerResult = "FAIL"
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
         }
 
         "TestBlocked" {
@@ -519,43 +633,47 @@ try {
                 throw "TestBlocked requires -BlockedReason."
             }
 
+            Assert-State -State $state -Allowed @("TEST") -Context "TestBlocked"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("IMPLEMENTED") -Context "TestBlocked"
             Assert-CurrentTask -State $state -Id $TaskId -Context "TestBlocked"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "TEST_BLOCKED"
             $state.state = "TEST"
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
+            Clear-Outcomes -State $state
             $state.blockedReason = $BlockedReason
         }
 
         "ResumeTest" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("TEST") -Context "ResumeTest"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("TEST_BLOCKED") -Context "ResumeTest"
             Assert-CurrentTask -State $state -Id $TaskId -Context "ResumeTest"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "IMPLEMENTED"
             $state.state = "TEST"
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            Clear-Outcomes -State $state
         }
+
+        # -------------------------------------------------------------------
+        # Reviewer
+        # -------------------------------------------------------------------
 
         "ReviewChanges" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("REVIEW") -Context "ReviewChanges"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("TEST_PASSED") -Context "ReviewChanges"
             Assert-CurrentTask -State $state -Id $TaskId -Context "ReviewChanges"
 
             Set-TaskStatus -State $state -Id $TaskId -Status "CHANGES_REQUESTED"
             $state.state = "BUILD"
-            $state.testerResult = $null
+            Clear-Outcomes -State $state
             # Reviewer outcome "REQUEST CHANGES" -> schema value REQUEST_CHANGES
             $state.reviewerDecision = "REQUEST_CHANGES"
-            $state.blockedReason = $null
         }
 
         "ReviewApprove" {
             Assert-TaskId -Id $TaskId
+            Assert-State -State $state -Allowed @("REVIEW") -Context "ReviewApprove"
             Assert-Status -Actual (Get-TaskStatus -State $state -Id $TaskId) -Allowed @("TEST_PASSED") -Context "ReviewApprove"
             Assert-CurrentTask -State $state -Id $TaskId -Context "ReviewApprove"
 
@@ -566,9 +684,8 @@ try {
 
             Set-TaskStatus -State $state -Id $TaskId -Status "REVIEWED"
             $state.state = "BUILD"
-            $state.testerResult = $null
+            Clear-Outcomes -State $state
             $state.reviewerDecision = "APPROVE"
-            $state.blockedReason = $null
 
             if (Test-Blank $NextTask) {
                 # Final task approved. Never implies merge readiness.
@@ -579,48 +696,63 @@ try {
             }
         }
 
-        "EnterAwaitingMerge" {
-            if ($state.state -ne "BUILD") {
-                throw "EnterAwaitingMerge requires BUILD state; found '$($state.state)'."
-            }
+        # -------------------------------------------------------------------
+        # Release and completion
+        # -------------------------------------------------------------------
 
-            foreach ($taskProperty in $state.tasks.PSObject.Properties) {
-                if ($taskProperty.Value.status -ne "REVIEWED") {
-                    throw "EnterAwaitingMerge requires every task to be REVIEWED. Task '$($taskProperty.Name)' is '$($taskProperty.Value.status)'."
-                }
-            }
+        "EnterAwaitingMerge" {
+            Assert-Authorization -Expected "RELEASE_GATES_VERIFIED" -Context "EnterAwaitingMerge"
+            Assert-RealEvidence -Context "EnterAwaitingMerge"
+            Assert-State -State $state -Allowed @("BUILD") -Context "EnterAwaitingMerge"
+            Assert-AllReviewed -State $state -Context "EnterAwaitingMerge"
 
             if ($null -ne $state.currentTask) {
                 throw "EnterAwaitingMerge requires currentTask = null."
             }
 
             $state.state = "AWAITING_MERGE"
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            $state.currentTask = $null
+            Clear-Outcomes -State $state
             $effectiveTask = "N/A"
         }
 
         "Complete" {
-            if ($state.state -ne "AWAITING_MERGE") {
-                throw "Complete requires AWAITING_MERGE state; found '$($state.state)'."
+            Assert-Authorization -Expected "HUMAN_MERGE_VERIFIED" -Context "Complete"
+            Assert-RealEvidence -Context "Complete"
+            Assert-State -State $state -Allowed @("AWAITING_MERGE") -Context "Complete"
+            Assert-AllReviewed -State $state -Context "Complete"
+
+            if ($null -ne $state.currentTask) {
+                throw "Complete requires currentTask = null."
             }
 
             $state.state = "COMPLETE"
-            $state.testerResult = $null
-            $state.reviewerDecision = $null
-            $state.blockedReason = $null
+            $state.currentTask = $null
+            Clear-Outcomes -State $state
             $effectiveTask = "N/A"
         }
+
+        # -------------------------------------------------------------------
+        # Blocking and recovery
+        # -------------------------------------------------------------------
 
         "Block" {
             if (Test-Blank $BlockedReason) {
                 throw "Block requires -BlockedReason."
             }
 
+            if ($state.state -eq "COMPLETE") {
+                throw "Block is not allowed on a COMPLETE feature. Start a new workflow context."
+            }
+
             if (-not (Test-Blank $TaskId)) {
                 Assert-TaskId -Id $TaskId
                 Get-TaskStatus -State $state -Id $TaskId | Out-Null
+
+                if ($null -ne $state.currentTask -and $state.currentTask -ne $TaskId) {
+                    throw "Block TaskId '$TaskId' would replace currentTask '$($state.currentTask)'. Block the current task, or omit -TaskId."
+                }
+
                 $state.currentTask = $TaskId
                 $effectiveTask = $TaskId
             }
@@ -631,8 +763,71 @@ try {
                 $effectiveTask = "N/A"
             }
 
+            # Task status, testerResult and reviewerDecision are preserved,
+            # so Unblock can restore the exact stage.
             $state.state = "BLOCKED"
             $state.blockedReason = $BlockedReason
+        }
+
+        "Unblock" {
+            # Exits BLOCKED and restores the stage that matches the current
+            # task status. Never changes any task status.
+            Assert-Authorization -Expected "BLOCKER_RESOLVED" -Context "Unblock"
+            Assert-RealEvidence -Context "Unblock"
+            Assert-State -State $state -Allowed @("BLOCKED") -Context "Unblock"
+
+            if ($null -eq $state.currentTask) {
+                $state.state = "BUILD"
+                Clear-Outcomes -State $state
+                $effectiveTask = "N/A"
+            }
+            else {
+                $currentId = [string]$state.currentTask
+                $status = Get-TaskStatus -State $state -Id $currentId
+                $effectiveTask = $currentId
+
+                switch ($status) {
+                    "TODO" {
+                        $state.state = "BUILD"
+                        $state.currentTask = $null
+                        Clear-Outcomes -State $state
+                    }
+                    "IN_PROGRESS" {
+                        $state.state = "BUILD"
+                        Clear-Outcomes -State $state
+                    }
+                    "TEST_FAILED" {
+                        $state.state = "BUILD"
+                        $state.blockedReason = $null
+                    }
+                    "CHANGES_REQUESTED" {
+                        $state.state = "BUILD"
+                        $state.blockedReason = $null
+                    }
+                    "IMPLEMENTED" {
+                        $state.state = "TEST"
+                        Clear-Outcomes -State $state
+                    }
+                    "TEST_BLOCKED" {
+                        $state.state = "TEST"
+                        Clear-Outcomes -State $state
+                    }
+                    "TEST_PASSED" {
+                        $state.state = "REVIEW"
+                        $state.reviewerDecision = $null
+                        $state.blockedReason = $null
+                        $state.testerResult = "PASS"
+                    }
+                    "REVIEWED" {
+                        $state.state = "BUILD"
+                        $state.currentTask = $null
+                        Clear-Outcomes -State $state
+                    }
+                    default {
+                        throw "Unblock cannot restore a stage for task status '$status'."
+                    }
+                }
+            }
         }
     }
 

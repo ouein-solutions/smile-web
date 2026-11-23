@@ -19,7 +19,8 @@
       "const": 1
     },
     "feature": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "state": {
       "type": "string",
@@ -38,41 +39,27 @@
       ]
     },
     "currentTask": {
-      "type": [
-        "string",
-        "null"
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^T[0-9]{3}$"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "tasks": {
       "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^T[0-9]{3}$"
+      },
       "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "TODO",
-              "IN_PROGRESS",
-              "IMPLEMENTED",
-              "TEST_BLOCKED",
-              "TEST_FAILED",
-              "TEST_PASSED",
-              "CHANGES_REQUESTED",
-              "REVIEWED"
-            ]
-          }
-        }
+        "$ref": "#/$defs/task"
       }
     },
     "testerResult": {
-      "type": [
-        "string",
-        "null"
-      ],
       "enum": [
         null,
         "PASS",
@@ -80,10 +67,6 @@
       ]
     },
     "reviewerDecision": {
-      "type": [
-        "string",
-        "null"
-      ],
       "enum": [
         null,
         "APPROVE",
@@ -91,10 +74,195 @@
       ]
     },
     "blockedReason": {
-      "type": [
-        "string",
-        "null"
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
       ]
     }
-  }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "TODO",
+            "IN_PROGRESS",
+            "IMPLEMENTED",
+            "TEST_BLOCKED",
+            "TEST_FAILED",
+            "TEST_PASSED",
+            "CHANGES_REQUESTED",
+            "REVIEWED"
+          ]
+        }
+      }
+    },
+    "reviewedTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "const": "REVIEWED"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blockedReason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "blockedReason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "AWAITING_APPROVAL"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "currentTask": {
+            "type": "null"
+          },
+          "testerResult": {
+            "type": "null"
+          },
+          "reviewerDecision": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "TEST"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "currentTask": {
+            "type": "string",
+            "pattern": "^T[0-9]{3}$"
+          },
+          "testerResult": {
+            "type": "null"
+          },
+          "reviewerDecision": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "REVIEW"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "currentTask": {
+            "type": "string",
+            "pattern": "^T[0-9]{3}$"
+          },
+          "testerResult": {
+            "const": "PASS"
+          },
+          "reviewerDecision": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "AWAITING_MERGE",
+              "COMPLETE"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "currentTask": {
+            "type": "null"
+          },
+          "testerResult": {
+            "type": "null"
+          },
+          "reviewerDecision": {
+            "type": "null"
+          },
+          "tasks": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^T[0-9]{3}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/reviewedTask"
+            }
+          }
+        }
+      }
+    }
+  ]
 }
