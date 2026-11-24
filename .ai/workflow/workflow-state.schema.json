@@ -19,7 +19,8 @@
       "const": 1
     },
     "feature": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "state": {
       "type": "string",
@@ -38,63 +39,142 @@
       ]
     },
     "currentTask": {
-      "type": [
-        "string",
-        "null"
+      "oneOf": [
+        { "type": "string", "pattern": "^T[0-9]{3}$" },
+        { "type": "null" }
       ]
     },
     "tasks": {
       "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "status"
-        ],
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^T[0-9]{3}$" },
+      "additionalProperties": { "$ref": "#/$defs/task" }
+    },
+    "testerResult": {
+      "enum": [null, "PASS", "FAIL"]
+    },
+    "reviewerDecision": {
+      "enum": [null, "APPROVE", "REQUEST_CHANGES"]
+    },
+    "blockedReason": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "TODO",
+            "IN_PROGRESS",
+            "IMPLEMENTED",
+            "TEST_BLOCKED",
+            "TEST_FAILED",
+            "TEST_PASSED",
+            "CHANGES_REQUESTED",
+            "REVIEWED"
+          ]
+        }
+      }
+    },
+    "reviewedTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "const": "REVIEWED" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "BLOCKED requires a reason. TEST may carry a reason (TEST_BLOCKED). Every other state requires null. The transition script enforces that a TEST reason exists only while the current task is TEST_BLOCKED.",
+      "if": {
+        "properties": { "state": { "const": "BLOCKED" } },
+        "required": ["state"]
+      },
+      "then": {
         "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "TODO",
-              "IN_PROGRESS",
-              "IMPLEMENTED",
-              "TEST_BLOCKED",
-              "TEST_FAILED",
-              "TEST_PASSED",
-              "CHANGES_REQUESTED",
-              "REVIEWED"
-            ]
+          "blockedReason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": { "state": { "const": "TEST" } },
+          "required": ["state"]
+        },
+        "then": true,
+        "else": {
+          "properties": {
+            "blockedReason": { "type": "null" }
           }
         }
       }
     },
-    "testerResult": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "enum": [
-        null,
-        "PASS",
-        "FAIL"
-      ]
+    {
+      "if": {
+        "properties": { "state": { "const": "AWAITING_APPROVAL" } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "currentTask": { "type": "null" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" }
+        }
+      }
     },
-    "reviewerDecision": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "enum": [
-        null,
-        "APPROVE",
-        "REQUEST_CHANGES"
-      ]
+    {
+      "if": {
+        "properties": { "state": { "const": "TEST" } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "currentTask": { "type": "string", "pattern": "^T[0-9]{3}$" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" }
+        }
+      }
     },
-    "blockedReason": {
-      "type": [
-        "string",
-        "null"
-      ]
+    {
+      "if": {
+        "properties": { "state": { "const": "REVIEW" } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "currentTask": { "type": "string", "pattern": "^T[0-9]{3}$" },
+          "testerResult": { "const": "PASS" },
+          "reviewerDecision": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "state": { "enum": ["AWAITING_MERGE", "COMPLETE"] } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "currentTask": { "type": "null" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" },
+          "tasks": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^T[0-9]{3}$" },
+            "additionalProperties": { "$ref": "#/$defs/reviewedTask" }
+          }
+        }
+      }
     }
-  }
+  ]
 }

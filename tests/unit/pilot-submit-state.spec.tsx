@@ -2,16 +2,17 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PilotApplicationForm } from "@/components/form/PilotApplicationForm";
 
-function fillRequiredFields() {
+async function fillRequiredFields() {
   fireEvent.change(screen.getByLabelText(/practice name/i), {
     target: { value: "Smile Clinic" }
   });
   fireEvent.change(screen.getByLabelText(/your name/i), {
     target: { value: "Amina Ali" }
   });
-  fireEvent.change(screen.getByLabelText(/your role/i), {
-    target: { value: "manager" }
-  });
+  const roleSelect = screen.getByRole("combobox", { name: /your role/i });
+  fireEvent.keyDown(roleSelect, { key: "ArrowDown" });
+  fireEvent.click(screen.getByRole("option", { name: "Office or practice manager" }));
+  await waitFor(() => expect(roleSelect).toHaveFocus());
   fireEvent.change(screen.getByLabelText(/work email/i), {
     target: { value: "ops@smileclinic.test" }
   });
@@ -63,13 +64,14 @@ describe("pilot submit state machine", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PilotApplicationForm />);
-    fillRequiredFields();
+    await fillRequiredFields();
     submitForm();
 
     const retryAlert = await screen.findByRole("alert");
     expect(retryAlert).toHaveTextContent(/retry/i);
     expect(screen.getByLabelText(/practice name/i)).toHaveValue("Smile Clinic");
     expect(screen.getByLabelText(/work email/i)).toHaveValue("ops@smileclinic.test");
+    expect(screen.getByRole("combobox", { name: /your role/i })).toHaveTextContent("Office or practice manager");
 
     submitForm();
 
@@ -90,7 +92,7 @@ describe("pilot submit state machine", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PilotApplicationForm />);
-    fillRequiredFields();
+    await fillRequiredFields();
     submitForm();
     submitForm();
 

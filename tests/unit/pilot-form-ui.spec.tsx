@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplySection } from "@/components/sections/ApplySection";
 import { PATIENT_DATA_EXCLUSION_MESSAGE } from "@/lib/domain/pilot-application";
@@ -89,19 +89,22 @@ describe("pilot application form UI", () => {
     fireEvent.change(screen.getByLabelText(/work email/i), {
       target: { value: "owner@brightsmile.example" }
     });
-    fireEvent.change(screen.getByLabelText(/^role/i), {
-      target: { value: "owner" }
-    });
+    const roleSelect = screen.getByRole("combobox", { name: /your role/i });
+    fireEvent.keyDown(roleSelect, { key: "ArrowDown" });
+    fireEvent.click(screen.getByRole("option", { name: "Dentist / practice owner" }));
+    await waitFor(() => expect(roleSelect).toHaveFocus());
 
     const submitButton = screen.getByRole("button", { name: /submit pilot application/i });
     const form = submitButton.closest("form");
     expect(form).not.toBeNull();
     fireEvent.submit(form!);
 
+    await screen.findByText('Field "email" must be a valid email address.');
     const summary = await screen.findByRole("alert");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText(/work email/i)).toHaveValue("owner@brightsmile.example");
+    expect(screen.getByRole("combobox", { name: /your role/i })).toHaveTextContent("Dentist / practice owner");
     expect(screen.getByText('Field "email" must be a valid email address.')).toBeInTheDocument();
     expect(summary).toHaveTextContent(/work email: field "email" must be a valid email address\./i);
   });

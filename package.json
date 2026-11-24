@@ -6,6 +6,7 @@
   "scripts": {
     "setup": "powershell -ExecutionPolicy Bypass -File ./scripts/setup.ps1",
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "db:up": "powershell -ExecutionPolicy Bypass -File ./scripts/db/local-db.ps1 up",
@@ -31,12 +32,18 @@
     "react-dom": "^19.0.0",
     "zod": "^4.6.7"
   },
+  "overrides": {
+  "effect": "3.22.5",
+  "next": {
+    "postcss": "8.5.33"
+  }
+  },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
-    "@types/node": "20.17.6",
+    "@types/node": "^22.20.5",
     "@types/react": "19.3.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.14.0",
@@ -46,6 +53,7 @@
     "prisma": "^7.10.1",
     "tailwindcss": "^3.4.14",
     "typescript": "^5.6.3",
-    "vitest": "^2.1.5"
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   }
 }
