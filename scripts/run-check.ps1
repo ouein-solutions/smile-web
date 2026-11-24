@@ -67,6 +67,8 @@ if (-not (Test-Path -LiteralPath $evidenceDir)) {
     New-Item -ItemType Directory -Path $evidenceDir | Out-Null
 }
 
+$featureName = Split-Path $featureDir -Leaf
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -129,20 +131,109 @@ function Get-Sha256 {
     return $null
 }
 
+function Try-ReserveEvidenceAttempt {
+    param(
+        [Parameter(Mandatory = $true)][string]$ReservationPath,
+        [Parameter(Mandatory = $true)][string]$ReservationContent
+    )
+
+    $stream = $null
+
+    try {
+        # CreateNew fails if the file already exists. This makes the
+        # reservation atomic across concurrent runs.
+        $stream = New-Object System.IO.FileStream($ReservationPath, "CreateNew", "Write", "None")
+
+        $encoding = New-Object System.Text.UTF8Encoding($false)
+        $bytes = $encoding.GetBytes($ReservationContent)
+
+        $stream.Write($bytes, 0, $bytes.Length)
+        $stream.Flush()
+
+        return $true
+    }
+    catch [System.IO.IOException] {
+        return $false
+    }
+    finally {
+        if ($null -ne $stream) {
+            $stream.Dispose()
+        }
+    }
+}
+
 # ---------------------------------------------------------------------------
-# Evidence file names. Never overwrite: each run gets the next number.
+# Atomically reserve an evidence attempt.
+#
+# An attempt is occupied if its JSON, stdout, stderr, or reservation file
+# exists. A reservation left behind by an interrupted run is deliberately
+# never reused, so partial evidence from that run is never overwritten.
 # ---------------------------------------------------------------------------
 
 $attempt = 1
+$baseName = $null
+$jsonPath = $null
+$stdoutPath = $null
+$stderrPath = $null
+$reservationPath = $null
 
-while (Test-Path -LiteralPath (Join-Path $evidenceDir ("{0}-{1}-{2:D2}.json" -f $TaskId, $CheckType, $attempt))) {
-    $attempt++
+while ($true) {
+    $candidateBase        = "{0}-{1}-{2:D2}" -f $TaskId, $CheckType, $attempt
+    $candidateJson        = Join-Path $evidenceDir "$candidateBase.json"
+    $candidateStdout      = Join-Path $evidenceDir "$candidateBase.stdout.txt"
+    $candidateStderr      = Join-Path $evidenceDir "$candidateBase.stderr.txt"
+    $candidateReservation = Join-Path $evidenceDir "$candidateBase.reserve"
+
+    $occupied =
+        (Test-Path -LiteralPath $candidateJson) -or
+        (Test-Path -LiteralPath $candidateStdout) -or
+        (Test-Path -LiteralPath $candidateStderr) -or
+        (Test-Path -LiteralPath $candidateReservation)
+
+    if ($occupied) {
+        $attempt++
+        continue
+    }
+
+    $reservationContent = @(
+        "schemaVersion=1",
+        "feature=$featureName",
+        "taskId=$TaskId",
+        "checkType=$CheckType",
+        "attempt=$attempt",
+        "processId=$PID",
+        "createdAt=$((Get-Date).ToString('o'))"
+    ) -join "`n"
+
+    $reserved = Try-ReserveEvidenceAttempt `
+        -ReservationPath $candidateReservation `
+        -ReservationContent $reservationContent
+
+    if (-not $reserved) {
+        # Another run reserved this attempt after our existence check.
+        $attempt++
+        continue
+    }
+
+    # Recheck after reserving, in case evidence files appeared meanwhile.
+    $collision =
+        (Test-Path -LiteralPath $candidateJson) -or
+        (Test-Path -LiteralPath $candidateStdout) -or
+        (Test-Path -LiteralPath $candidateStderr)
+
+    if ($collision) {
+        Remove-Item -LiteralPath $candidateReservation -Force -ErrorAction SilentlyContinue
+        $attempt++
+        continue
+    }
+
+    $baseName        = $candidateBase
+    $jsonPath        = $candidateJson
+    $stdoutPath      = $candidateStdout
+    $stderrPath      = $candidateStderr
+    $reservationPath = $candidateReservation
+    break
 }
-
-$baseName   = "{0}-{1}-{2:D2}" -f $TaskId, $CheckType, $attempt
-$jsonPath   = Join-Path $evidenceDir "$baseName.json"
-$stdoutPath = Join-Path $evidenceDir "$baseName.stdout.txt"
-$stderrPath = Join-Path $evidenceDir "$baseName.stderr.txt"
 
 # ---------------------------------------------------------------------------
 # Git context (captured before the run)
@@ -225,10 +316,8 @@ if (-not (Test-Path -LiteralPath $stderrPath)) {
 }
 
 # ---------------------------------------------------------------------------
-# Evidence record (written atomically)
+# Evidence record (written atomically, never overwritten)
 # ---------------------------------------------------------------------------
-
-$featureName = Split-Path $featureDir -Leaf
 
 $record = [ordered]@{
     schemaVersion    = 1
@@ -259,6 +348,12 @@ $tempPath = Join-Path $evidenceDir ("$baseName." + (New-Guid).ToString("N") + ".
 
 try {
     Write-Utf8NoBom -Path $tempPath -Content (($record | ConvertTo-Json -Depth 5) + "`n")
+
+    if (Test-Path -LiteralPath $jsonPath) {
+        throw "Evidence collision detected: '$jsonPath' already exists."
+    }
+
+    # No -Force: an existing evidence file is never replaced.
     Move-Item -LiteralPath $tempPath -Destination $jsonPath
 }
 finally {
@@ -266,6 +361,22 @@ finally {
         Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
     }
 }
+
+# ---------------------------------------------------------------------------
+# Release the reservation only when all three evidence files exist.
+# If anything is missing, the reservation stays so the attempt is not reused.
+# ---------------------------------------------------------------------------
+
+$evidenceComplete =
+    (Test-Path -LiteralPath $jsonPath -PathType Leaf) -and
+    (Test-Path -LiteralPath $stdoutPath -PathType Leaf) -and
+    (Test-Path -LiteralPath $stderrPath -PathType Leaf)
+
+if (-not $evidenceComplete) {
+    throw "Evidence attempt '$baseName' is incomplete. The reservation is kept to prevent reuse."
+}
+
+Remove-Item -LiteralPath $reservationPath -Force
 
 # ---------------------------------------------------------------------------
 # Result. The exit code always reflects the real outcome.
