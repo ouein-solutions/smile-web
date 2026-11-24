@@ -6,6 +6,7 @@
   "scripts": {
     "setup": "powershell -ExecutionPolicy Bypass -File ./scripts/setup.ps1",
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "db:up": "powershell -ExecutionPolicy Bypass -File ./scripts/db/local-db.ps1 up",

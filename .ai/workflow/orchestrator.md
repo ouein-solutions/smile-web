@@ -965,6 +965,14 @@ Before IN_PROGRESS → IMPLEMENTED verify:
 - scope integrity
 - required files/behavior
 - validation evidence
+- every required executable check has deterministic evidence under `specs/<feature>/evidence/`
+- for each required check, inspect the latest `T###-<checkType>-NN.json`
+- the evidence `taskId` matches the current task
+- the latest required result is `PASS`
+- `exitCode` is `0`
+- referenced stdout/stderr files exist
+- `stdoutSha256` and `stderrSha256` match the referenced files
+- evidence applies to the current implementation revision, or the working-tree difference is explicitly accounted for
 - required command exit codes
 - meaningful results
 - required tests discovered/passed
@@ -976,11 +984,15 @@ Before IN_PROGRESS → IMPLEMENTED verify:
 - Handoff Gate passed
 - evidence applies to current implementation
 
-Do not rerun every Developer command only to verify the report.
+Do not accept the Developer's reported result as proof of a machine check.
 
-Inspect evidence first.
+Inspect the deterministic `run-check.ps1` evidence first.
 
-Execute additional checks only for missing facts or material conflict.
+Do not rerun a command merely to confirm a deterministic evidence file that is
+current, complete, hash-valid, and consistent with the expected meaningful result.
+
+Execute an additional check only for missing evidence, stale evidence, a material
+conflict, or an independently required Orchestrator gate.
 
 ### Failed Gate
 
