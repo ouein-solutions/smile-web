@@ -40,48 +40,26 @@
     },
     "currentTask": {
       "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^T[0-9]{3}$"
-        },
-        {
-          "type": "null"
-        }
+        { "type": "string", "pattern": "^T[0-9]{3}$" },
+        { "type": "null" }
       ]
     },
     "tasks": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": {
-        "pattern": "^T[0-9]{3}$"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/task"
-      }
+      "propertyNames": { "pattern": "^T[0-9]{3}$" },
+      "additionalProperties": { "$ref": "#/$defs/task" }
     },
     "testerResult": {
-      "enum": [
-        null,
-        "PASS",
-        "FAIL"
-      ]
+      "enum": [null, "PASS", "FAIL"]
     },
     "reviewerDecision": {
-      "enum": [
-        null,
-        "APPROVE",
-        "REQUEST_CHANGES"
-      ]
+      "enum": [null, "APPROVE", "REQUEST_CHANGES"]
     },
     "blockedReason": {
       "oneOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
       ]
     }
   },
@@ -89,9 +67,7 @@
     "task": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "status"
-      ],
+      "required": ["status"],
       "properties": {
         "status": {
           "type": "string",
@@ -111,155 +87,91 @@
     "reviewedTask": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "status"
-      ],
+      "required": ["status"],
       "properties": {
-        "status": {
-          "const": "REVIEWED"
-        }
+        "status": { "const": "REVIEWED" }
       }
     }
   },
   "allOf": [
     {
+      "$comment": "BLOCKED requires a reason. TEST may carry a reason (TEST_BLOCKED). Every other state requires null. The transition script enforces that a TEST reason exists only while the current task is TEST_BLOCKED.",
       "if": {
-        "properties": {
-          "state": {
-            "const": "BLOCKED"
-          }
-        },
-        "required": [
-          "state"
-        ]
+        "properties": { "state": { "const": "BLOCKED" } },
+        "required": ["state"]
       },
       "then": {
         "properties": {
-          "blockedReason": {
-            "type": "string",
-            "minLength": 1
-          }
+          "blockedReason": { "type": "string", "minLength": 1 }
         }
       },
       "else": {
-        "properties": {
-          "blockedReason": {
-            "type": "null"
+        "if": {
+          "properties": { "state": { "const": "TEST" } },
+          "required": ["state"]
+        },
+        "then": true,
+        "else": {
+          "properties": {
+            "blockedReason": { "type": "null" }
           }
         }
       }
     },
     {
       "if": {
-        "properties": {
-          "state": {
-            "const": "AWAITING_APPROVAL"
-          }
-        },
-        "required": [
-          "state"
-        ]
+        "properties": { "state": { "const": "AWAITING_APPROVAL" } },
+        "required": ["state"]
       },
       "then": {
         "properties": {
-          "currentTask": {
-            "type": "null"
-          },
-          "testerResult": {
-            "type": "null"
-          },
-          "reviewerDecision": {
-            "type": "null"
-          }
+          "currentTask": { "type": "null" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" }
         }
       }
     },
     {
       "if": {
-        "properties": {
-          "state": {
-            "const": "TEST"
-          }
-        },
-        "required": [
-          "state"
-        ]
+        "properties": { "state": { "const": "TEST" } },
+        "required": ["state"]
       },
       "then": {
         "properties": {
-          "currentTask": {
-            "type": "string",
-            "pattern": "^T[0-9]{3}$"
-          },
-          "testerResult": {
-            "type": "null"
-          },
-          "reviewerDecision": {
-            "type": "null"
-          }
+          "currentTask": { "type": "string", "pattern": "^T[0-9]{3}$" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" }
         }
       }
     },
     {
       "if": {
-        "properties": {
-          "state": {
-            "const": "REVIEW"
-          }
-        },
-        "required": [
-          "state"
-        ]
+        "properties": { "state": { "const": "REVIEW" } },
+        "required": ["state"]
       },
       "then": {
         "properties": {
-          "currentTask": {
-            "type": "string",
-            "pattern": "^T[0-9]{3}$"
-          },
-          "testerResult": {
-            "const": "PASS"
-          },
-          "reviewerDecision": {
-            "type": "null"
-          }
+          "currentTask": { "type": "string", "pattern": "^T[0-9]{3}$" },
+          "testerResult": { "const": "PASS" },
+          "reviewerDecision": { "type": "null" }
         }
       }
     },
     {
       "if": {
-        "properties": {
-          "state": {
-            "enum": [
-              "AWAITING_MERGE",
-              "COMPLETE"
-            ]
-          }
-        },
-        "required": [
-          "state"
-        ]
+        "properties": { "state": { "enum": ["AWAITING_MERGE", "COMPLETE"] } },
+        "required": ["state"]
       },
       "then": {
         "properties": {
-          "currentTask": {
-            "type": "null"
-          },
-          "testerResult": {
-            "type": "null"
-          },
-          "reviewerDecision": {
-            "type": "null"
-          },
+          "currentTask": { "type": "null" },
+          "testerResult": { "type": "null" },
+          "reviewerDecision": { "type": "null" },
           "tasks": {
             "type": "object",
             "minProperties": 1,
-            "propertyNames": {
-              "pattern": "^T[0-9]{3}$"
-            },
-            "additionalProperties": {
-              "$ref": "#/$defs/reviewedTask"
-            }
+            "propertyNames": { "pattern": "^T[0-9]{3}$" },
+            "additionalProperties": { "$ref": "#/$defs/reviewedTask" }
           }
         }
       }
