@@ -8,7 +8,7 @@ param(
 
     [Parameter(Mandatory = $true)]
     [ValidateSet("sanity", "lint", "static", "security", "typecheck",
-                 "unit", "integration", "e2e", "visual", "build", "other")]
+        "unit", "integration", "e2e", "visual", "build", "other")]
     [string]$CheckType,
 
     [Parameter(Mandatory = $true)]
@@ -178,17 +178,17 @@ $stderrPath = $null
 $reservationPath = $null
 
 while ($true) {
-    $candidateBase        = "{0}-{1}-{2:D2}" -f $TaskId, $CheckType, $attempt
-    $candidateJson        = Join-Path $evidenceDir "$candidateBase.json"
-    $candidateStdout      = Join-Path $evidenceDir "$candidateBase.stdout.txt"
-    $candidateStderr      = Join-Path $evidenceDir "$candidateBase.stderr.txt"
+    $candidateBase = "{0}-{1}-{2:D2}" -f $TaskId, $CheckType, $attempt
+    $candidateJson = Join-Path $evidenceDir "$candidateBase.json"
+    $candidateStdout = Join-Path $evidenceDir "$candidateBase.stdout.txt"
+    $candidateStderr = Join-Path $evidenceDir "$candidateBase.stderr.txt"
     $candidateReservation = Join-Path $evidenceDir "$candidateBase.reserve"
 
     $occupied =
-        (Test-Path -LiteralPath $candidateJson) -or
-        (Test-Path -LiteralPath $candidateStdout) -or
-        (Test-Path -LiteralPath $candidateStderr) -or
-        (Test-Path -LiteralPath $candidateReservation)
+    (Test-Path -LiteralPath $candidateJson) -or
+    (Test-Path -LiteralPath $candidateStdout) -or
+    (Test-Path -LiteralPath $candidateStderr) -or
+    (Test-Path -LiteralPath $candidateReservation)
 
     if ($occupied) {
         $attempt++
@@ -217,9 +217,9 @@ while ($true) {
 
     # Recheck after reserving, in case evidence files appeared meanwhile.
     $collision =
-        (Test-Path -LiteralPath $candidateJson) -or
-        (Test-Path -LiteralPath $candidateStdout) -or
-        (Test-Path -LiteralPath $candidateStderr)
+    (Test-Path -LiteralPath $candidateJson) -or
+    (Test-Path -LiteralPath $candidateStdout) -or
+    (Test-Path -LiteralPath $candidateStderr)
 
     if ($collision) {
         Remove-Item -LiteralPath $candidateReservation -Force -ErrorAction SilentlyContinue
@@ -227,10 +227,10 @@ while ($true) {
         continue
     }
 
-    $baseName        = $candidateBase
-    $jsonPath        = $candidateJson
-    $stdoutPath      = $candidateStdout
-    $stderrPath      = $candidateStderr
+    $baseName = $candidateBase
+    $jsonPath = $candidateJson
+    $stdoutPath = $candidateStdout
+    $stderrPath = $candidateStderr
     $reservationPath = $candidateReservation
     break
 }
@@ -251,7 +251,12 @@ else {
 }
 
 # ---------------------------------------------------------------------------
-# Run the check
+# Run the check.
+#
+# Uses System.Diagnostics.Process directly instead of Start-Process.
+# Output is read in memory and written to files only after the process
+# exits, so no file is held open and the exit code is always available.
+# This works for .exe, .cmd (such as npm.cmd), and cmd.exe commands.
 # ---------------------------------------------------------------------------
 
 $argumentString = ConvertTo-ArgumentString -Items $Arguments
@@ -261,28 +266,41 @@ $startedAt = Get-Date
 $exitCode = $null
 $result = $null
 $executionError = $null
+$stdoutText = ""
+$stderrText = ""
 
 try {
-    $startParams = @{
-        FilePath               = $Executable
-        WorkingDirectory       = $wd
-        RedirectStandardOutput = $stdoutPath
-        RedirectStandardError  = $stderrPath
-        NoNewWindow            = $true
-        PassThru               = $true
-    }
+    # Resolve the program on PATH, including .cmd files such as npm.cmd.
+    $resolved = Get-Command -Name $Executable -CommandType Application -ErrorAction Stop |
+        Select-Object -First 1
 
-    if ($Arguments.Count -gt 0) {
-        $startParams.ArgumentList = $argumentString
-    }
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-    $process = Start-Process @startParams
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $resolved.Source
+    $psi.Arguments = $argumentString
+    $psi.WorkingDirectory = $wd
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.StandardOutputEncoding = $utf8
+    $psi.StandardErrorEncoding = $utf8
+    $psi.CreateNoWindow = $true
 
-    # Touch the handle so ExitCode is reliable in Windows PowerShell 5.1.
-    $null = $process.Handle
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $psi
+    $null = $process.Start()
+
+    # Read both streams asynchronously so a full pipe can never deadlock.
+    $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+    $stderrTask = $process.StandardError.ReadToEndAsync()
+
     $process.WaitForExit()
 
+    $stdoutText = $stdoutTask.Result
+    $stderrText = $stderrTask.Result
     $exitCode = $process.ExitCode
+    $process.Dispose()
 
     if ($null -eq $exitCode) {
         $result = "EXECUTION_ERROR"
@@ -302,18 +320,16 @@ catch {
 
 $finishedAt = Get-Date
 
-# Make sure both output files exist even when the process never started.
-if (-not (Test-Path -LiteralPath $stdoutPath)) {
-    Write-Utf8NoBom -Path $stdoutPath -Content ""
+# Write output files only after the process has exited. Nothing holds them open.
+if ($null -eq $stdoutText) { $stdoutText = "" }
+if ($null -eq $stderrText) { $stderrText = "" }
+
+if ($null -ne $executionError -and $stderrText.Length -eq 0) {
+    $stderrText = $executionError
 }
 
-if (-not (Test-Path -LiteralPath $stderrPath)) {
-    $errorText = ""
-    if ($null -ne $executionError) {
-        $errorText = $executionError
-    }
-    Write-Utf8NoBom -Path $stderrPath -Content $errorText
-}
+Write-Utf8NoBom -Path $stdoutPath -Content $stdoutText
+Write-Utf8NoBom -Path $stderrPath -Content $stderrText
 
 # ---------------------------------------------------------------------------
 # Evidence record (written atomically, never overwritten)
@@ -368,9 +384,9 @@ finally {
 # ---------------------------------------------------------------------------
 
 $evidenceComplete =
-    (Test-Path -LiteralPath $jsonPath -PathType Leaf) -and
-    (Test-Path -LiteralPath $stdoutPath -PathType Leaf) -and
-    (Test-Path -LiteralPath $stderrPath -PathType Leaf)
+(Test-Path -LiteralPath $jsonPath -PathType Leaf) -and
+(Test-Path -LiteralPath $stdoutPath -PathType Leaf) -and
+(Test-Path -LiteralPath $stderrPath -PathType Leaf)
 
 if (-not $evidenceComplete) {
     throw "Evidence attempt '$baseName' is incomplete. The reservation is kept to prevent reuse."
