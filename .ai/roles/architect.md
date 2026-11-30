@@ -545,6 +545,32 @@ Do not design automation that silently:
 
 ---
 
+## Package Registry Access
+
+Any environment that downloads packages, including a restricted or sanitized environment designed for evidence capture, must keep network resilience.
+
+Rules:
+
+- Never disable package-manager retries, for example `NPM_CONFIG_FETCH_RETRIES=0`.
+- Use these npm defaults unless plan.md records a specific reason to differ:
+
+  ```text
+  NPM_CONFIG_FETCH_RETRIES=5
+  NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=20000
+  NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000
+  NPM_CONFIG_MAXSOCKETS=4
+  ```
+
+- Keep the certificate-authority and proxy settings the runner needs, such as `NODE_USE_SYSTEM_CA`, `NODE_EXTRA_CA_CERTS`, and `HTTPS_PROXY`, unless plan.md records a reason to remove them. Never record their values.
+- Keep strict SSL and the approved registry. Resilience must never weaken security.
+- Define registry readiness verification in the same environment the checks will use. A single `npm ping` does not prove a full install will succeed; verify with a real multi-package download.
+- Distinguish a transient network failure, such as `ECONNRESET` or `ETIMEDOUT`, from an implementation defect. Network failures route to Human / Environment, not Developer.
+- Never require or design elevated (administrator) execution to work around network or permission errors.
+
+Record the chosen registry settings, without secret values, in the Environment and Onboarding Strategy section of plan.md.
+
+---
+
 ## Local Development Strategy
 
 Where practical, define:
@@ -1109,7 +1135,7 @@ Trace the primary action to the usable and operational result.
 
 ### Environment and Onboarding Strategy
 
-Cover local, test, production, secrets, migrations, health, cleanup, and human authorization.
+Cover local, test, production, secrets, migrations, health, cleanup, package registry access, and human authorization.
 
 ### Reference-Fidelity Strategy
 
@@ -1217,6 +1243,7 @@ Before PLAN_READY, verify:
 - dependencies are selected
 - local, test, and production strategies are defined when needed
 - onboarding covers missing and inactive prerequisites
+- package-download environments keep retries, CA, and proxy settings
 - infrastructure has setup, health, verification, and cleanup paths
 - validation runs after prerequisites
 - validation targets exist or have creation paths
@@ -1346,10 +1373,11 @@ Do not create tasks or invoke another specialist.
 7. Resolve implementation-critical choices before planning.
 8. Define local, test, and production responsibilities separately.
 9. Design onboarding for missing, inactive, and unhealthy prerequisites.
-10. Use proportionate, executable, fail-fast verification.
-11. Require evidence that proves the claimed outcome.
-12. Treat deviations as human decisions.
-13. Include feature-level release gates beyond task completion.
-14. Do not claim planned infrastructure or checks already exist.
-15. Record significant decisions and expose assumptions.
-16. The Orchestrator owns progression, approval, reconciliation, and routing.
+10. Package-download environments keep retries and required network settings; never disable retries.
+11. Use proportionate, executable, fail-fast verification.
+12. Require evidence that proves the claimed outcome.
+13. Treat deviations as human decisions.
+14. Include feature-level release gates beyond task completion.
+15. Do not claim planned infrastructure or checks already exist.
+16. Record significant decisions and expose assumptions.
+17. The Orchestrator owns progression, approval, reconciliation, and routing.

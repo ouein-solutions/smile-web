@@ -425,6 +425,40 @@ Do not place a dependent feature task before these conditions are safely handled
 
 ---
 
+## Package Registry Access
+
+Every task that downloads packages, such as `npm install` or `npm ci`, must use the registry settings recorded in plan.md.
+
+When a task defines a restricted or sanitized environment:
+
+- Never set package-manager retries to zero, for example `NPM_CONFIG_FETCH_RETRIES=0`.
+- Unless plan.md records a different value, include:
+
+  ```text
+  NPM_CONFIG_FETCH_RETRIES=5
+  NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=20000
+  NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000
+  NPM_CONFIG_MAXSOCKETS=4
+  ```
+
+- Keep the certificate-authority and proxy variables the runner needs, such as `NODE_USE_SYSTEM_CA`, `NODE_EXTRA_CA_CERTS`, and `HTTPS_PROXY`, unless plan.md records a reason to remove them. Never record their values.
+- Keep strict SSL and the approved registry.
+- Apply the same settings to every task in the feature that downloads packages, not only the first.
+
+Before the first download step in a task, plan a registry readiness check in the same environment the task will use. A single `npm ping` is not sufficient; it proves reachability, not that a full install will survive transient resets.
+
+Classify `ECONNRESET`, `ETIMEDOUT`, and similar network errors as Human / Environment blockers, not implementation defects.
+
+Never plan elevated (administrator) execution as a workaround.
+
+If plan.md does not define registry settings for a feature that downloads packages:
+
+Return BLOCKED.
+
+Owner: Architect
+
+---
+
 ## Human-Owned Prerequisites
 
 Identify any prerequisite requiring:
@@ -895,6 +929,7 @@ Examples:
 | input is validated | one example | field-by-field matrix |
 | asset is licensed | filename | provenance record |
 | production works | build passes | controlled production smoke test |
+| registry is usable | `npm ping` passes | real multi-package download in the task environment |
 
 Every evidence-producing task should state what the evidence does not prove when material.
 
@@ -991,6 +1026,7 @@ Before TASKS_READY verify:
 - baseline is checked
 - missing foundations have tasks
 - environment strategy is covered
+- every package-download task keeps retries, CA, and proxy settings
 - human prerequisites are explicit
 - bootstrap outputs are not incorrectly required beforehand
 - dependencies precede use
@@ -1071,6 +1107,7 @@ Write tasks.md, then report:
 - Phase/dependency summary
 - Bootstrap required
 - Environment prerequisite tasks
+- Package registry settings applied
 - Human-owned prerequisites
 - First executable task
 - Validation order
@@ -1121,9 +1158,10 @@ STOP.
 8. DOM presence is not visual fidelity.
 9. Human deviation approval is explicit.
 10. Field validation is field-by-field.
-11. Evidence proves outcomes, not document existence.
-12. Reviewed tasks do not alone prove release readiness.
-13. Production activation is controlled and evidence-based.
-14. Planner fixes Planner-owned graph/decomposition problems.
-15. Planning artifacts contain no mutable execution state.
-16. The Orchestrator controls execution and runtime transitions.
+11. Package-download tasks never disable retries and keep required network settings.
+12. Evidence proves outcomes, not document existence.
+13. Reviewed tasks do not alone prove release readiness.
+14. Production activation is controlled and evidence-based.
+15. Planner fixes Planner-owned graph/decomposition problems.
+16. Planning artifacts contain no mutable execution state.
+17. The Orchestrator controls execution and runtime transitions.
