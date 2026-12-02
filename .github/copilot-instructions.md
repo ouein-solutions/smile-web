@@ -1,7 +1,7 @@
 ﻿Read AGENTS.md and .specify/memory/constitution.md before any change.
 
 ## Agents must never
-- Create or edit any file named APPROVED. Only a human approves a spec.
+- Create or edit any file named APPROVED directly. Only a human approves a spec, by typing the exact approval phrase in chat. After that phrase, the Orchestrator runs scripts/approve-feature.ps1 itself to record it, and must not ask the human to run anything.
 - Edit .specify/memory/constitution.md.
 - Edit anything in .github/, .githooks/ or .claude/settings.json.
 - Read or print .env files.
