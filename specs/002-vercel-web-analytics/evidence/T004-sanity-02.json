@@ -1,0 +1,27 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "checkType":  "sanity",
+    "attempt":  2,
+    "executable":  "node",
+    "arguments":  [
+                      "-e",
+                      "require(\u0027node:assert/strict\u0027).equal(require(\u0027./package.json\u0027).dependencies[\u0027@vercel/analytics\u0027],\u00272.0.1\u0027)"
+                  ],
+    "command":  "node -e require(\u0027node:assert/strict\u0027).equal(require(\u0027./package.json\u0027).dependencies[\u0027@vercel/analytics\u0027],\u00272.0.1\u0027)",
+    "workingDirectory":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout",
+    "startedAt":  "2026-11-29T23:46:59.6672567+02:00",
+    "finishedAt":  "2026-11-29T23:46:59.9516535+02:00",
+    "durationMs":  284,
+    "exitCode":  0,
+    "result":  "PASS",
+    "executionError":  null,
+    "gitCommit":  "9ac7ee8793aee21cc4a4b7cf481af0f9961387bf",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T004-sanity-02.stdout.txt",
+    "stderrFile":  "T004-sanity-02.stderr.txt",
+    "stdoutSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "stderrSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

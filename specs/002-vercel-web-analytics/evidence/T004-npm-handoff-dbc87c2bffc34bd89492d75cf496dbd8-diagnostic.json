@@ -1,0 +1,37 @@
+{
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "runId":  "dbc87c2bffc34bd89492d75cf496dbd8",
+    "capturedAt":  "2026-11-30T00:31:13.3703409+02:00",
+    "result":  "BLOCKED",
+    "failedPhase":  "clean credential-free baseline and stage manifest",
+    "baseReceipt":  "T004-npm-handoff-dbc87c2bffc34bd89492d75cf496dbd8.json",
+    "baseReceiptSha256":  "B60C7F71279359FC312D96CDAF7168921C51C4E9730304C6CB5A6ED8CC875D5A",
+    "firstActionableError":  "error: unable to create file test-results/parity-desktop/us1-prototype-parity-US1-p-8c938-prototype-vs-implementation-parity-desktop/attachments/us1-visual-diff-metrics-parity-desktop-json-b16854415cd292e7a2023e462c2586f6f9a6137b.json: Filename too long",
+    "gitExit":  128,
+    "gitCheckoutError":  "fatal: unable to checkout working tree",
+    "trackedBaselinePathConfirmed":  true,
+    "fullStagePathCharacters":  266,
+    "rootCause":  "Windows checkout failed on tracked paths under the chosen temporary directory; not an npm, registry, Prisma or SDK failure.",
+    "owner":  "Developer for choosing a path within the checkout length budget; runner owner if no suitably short owned scratch path is available.",
+    "requiredNextAction":  "After separate authorization, preflight the longest tracked path against a shorter owned stage location; retain the exact baseline, syntax check, and original npm commands. No restart attempted.",
+    "observedInputSha256":  {
+                                "package.json":  "C845B42E7AE65B1B75125A1B3B410D553D680B5C0B9B0012ABC1EB36820121A7",
+                                "package-lock.json":  "39A2B1B27D3D42435ED07F139F135CC9806C411930058682F2A882D9B9565C6E",
+                                "pnpm-lock.yaml":  "B30B578693C426FF06A985BD8F489F86D44717468985590D2A9C1E953CB6F877",
+                                "pnpm-workspace.yaml":  "D293BE9794123C3183B64222D30DBFBFD00C3424F4777C815743C27E60BB3BC9"
+                            },
+    "authorizedInputHashesUnchanged":  true,
+    "existingPnpmDirectoryMarkersUnchanged":  true,
+    "ownedScratchRemoved":  true,
+    "existingWrappedCheckIds":  [
+                                    "T004-sanity-01.json",
+                                    "T004-sanity-02.json",
+                                    "T004-sanity-03.json"
+                                ],
+    "newWrappedChecks":  0,
+    "npmInvoked":  false,
+    "observedWorkflow":  "BUILD",
+    "observedActiveTask":  "T004",
+    "observedTaskStatus":  "IN_PROGRESS"
+}

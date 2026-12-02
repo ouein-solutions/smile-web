@@ -1,0 +1,29 @@
+{
+    "version":  1,
+    "feature":  "002-vercel-web-analytics",
+    "state":  "BLOCKED",
+    "currentTask":  "T004",
+    "tasks":  {
+                  "T004":  {
+                               "status":  "TODO"
+                           },
+                  "T005":  {
+                               "status":  "TODO"
+                           },
+                  "T006":  {
+                               "status":  "TODO"
+                           },
+                  "T007":  {
+                               "status":  "TODO"
+                           },
+                  "T008":  {
+                               "status":  "TODO"
+                           },
+                  "T009":  {
+                               "status":  "TODO"
+                           }
+              },
+    "testerResult":  null,
+    "reviewerDecision":  null,
+    "blockedReason":  "T004 preflight needs Node 22.x at 22.22.2 or newer. Active Node is v26.13.1 and no compatible toolchain was found in the checked locations."
+}

@@ -1,0 +1,96 @@
+{
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "runId":  "7e5a8adf6848433da6c88e4e43f34771",
+    "retryNumber":  1,
+    "startedAt":  "2026-11-29T23:59:56.4298158+02:00",
+    "authorization":  "execution-log.md: 2026-11-29T23:53:57+02:00 | T004 | Orchestrator | ResumeDeveloper",
+    "priorEvidence":  [
+                          "T004-sanity-01.json",
+                          "T004-sanity-02.json",
+                          "T004-sanity-03.json"
+                      ],
+    "previousFailure":  "Locked @humanwhocodes/module-importer@1.0.1 tarball: read ECONNRESET; logged subsequent HTTPS response: HTTP 200 / 7090 bytes.",
+    "relevantChange":  "Verified tarball recovery in the Orchestrator log; one fresh restore with lower npm socket concurrency.",
+    "baselineCommit":  "9ac7ee8793aee21cc4a4b7cf481af0f9961387bf",
+    "expectedBranch":  "feat/2-vercel-web-analytics",
+    "stage":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004r-7e5a8adf6848433d\\repo",
+    "scratchRoot":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004r-7e5a8adf6848433d",
+    "registryEnvironment":  {
+                                "npm_config_maxsockets":  "4",
+                                "npm_config_registry":  "https://registry.npmjs.org/",
+                                "npm_config_strict_ssl":  "true",
+                                "npm_config_ignore_scripts":  "false",
+                                "npmConfigFiles":  "owned empty user and global configs",
+                                "npmCache":  "owned empty at start",
+                                "processEnvironment":  "explicit allowlist; no inherited credentials, TLS overrides, Node options, proxies, or service settings",
+                                "gitTransport":  "local file only"
+                            },
+    "baselineSha256":  {
+                           "package.json":  "78E796EBE2C25DE8905209663F3AF7D00F92B71DCF1A6DD1C2E58D074869A6EB",
+                           "package-lock.json":  "39A2B1B27D3D42435ED07F139F135CC9806C411930058682F2A882D9B9565C6E"
+                       },
+    "afterInstallSha256":  {
+
+                           },
+    "checkedEvidence":  [
+
+                        ],
+    "approval":  "APPROVAL_VALID",
+    "runtimePreflight":  "BUILD / T004 IN_PROGRESS; no predecessor; matching authorized ResumeDeveloper; prior evidence hashes verified",
+    "pinnedPublicTarballCount":  797,
+    "expectedLauncher":  {
+                             "node":  "C:\\Program Files\\nodejs\\node.exe",
+                             "npmCmd":  "C:\\Program Files\\nodejs\\npm.cmd",
+                             "cmd":  "C:\\Windows\\system32\\cmd.exe"
+                         },
+    "allowlistedVariableNames":  [
+                                     "SystemRoot",
+                                     "windir",
+                                     "SystemDrive",
+                                     "ComSpec",
+                                     "OS",
+                                     "PROCESSOR_ARCHITECTURE",
+                                     "PATHEXT",
+                                     "PATH",
+                                     "HOME",
+                                     "USERPROFILE",
+                                     "APPDATA",
+                                     "LOCALAPPDATA",
+                                     "TEMP",
+                                     "TMP",
+                                     "npm_config_registry",
+                                     "npm_config_strict_ssl",
+                                     "npm_config_ignore_scripts",
+                                     "npm_config_maxsockets",
+                                     "npm_config_cache",
+                                     "npm_config_userconfig",
+                                     "npm_config_globalconfig",
+                                     "GIT_ALLOW_PROTOCOL",
+                                     "GIT_TERMINAL_PROMPT",
+                                     "T004_SOURCE",
+                                     "T004_STAGE",
+                                     "T004_BASELINE",
+                                     "T004_BRANCH",
+                                     "T004_NODE",
+                                     "T004_NPM",
+                                     "T004_CMD",
+                                     "T004_MANIFEST_BASE",
+                                     "T004_LOCK_BASE"
+                                 ],
+    "sanitizedPath":  "C:\\Program Files\\nodejs;C:\\Users\\fm385001\\AppData\\Local\\Programs\\Git\\cmd;C:\\Windows\\system32;C:\\Windows\\System32\\WindowsPowerShell\\v1.0;C:\\Windows",
+    "ownedNpmPaths":  {
+                          "cache":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004r-7e5a8adf6848433d\\cache",
+                          "userconfig":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004r-7e5a8adf6848433d\\user.npmrc",
+                          "globalconfig":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004r-7e5a8adf6848433d\\global.npmrc"
+                      },
+    "progress":  [
+
+                 ],
+    "earliestGateError":  "#\u003c CLIXML",
+    "gate":  "sanitized checkout and ordered checks",
+    "principalError":  "#\u003c CLIXML",
+    "result":  "BLOCKED",
+    "scratchDisposition":  "removed owned stage, cache and scratch only",
+    "finishedAt":  "2026-11-30T00:00:00.4950884+02:00"
+}

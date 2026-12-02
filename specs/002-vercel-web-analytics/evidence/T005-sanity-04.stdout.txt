@@ -1,0 +1,2 @@
+local Node v26.13.1; win32/x64; process.execPath=C:\Program Files\nodejs\node.exe
+local npm.cmd 11.20.0; launcher=C:\Program Files\nodejs\npm.cmd; cmd.exe=C:\Windows\system32\cmd.exe

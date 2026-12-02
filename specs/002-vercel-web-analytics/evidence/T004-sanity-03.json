@@ -1,0 +1,31 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "checkType":  "sanity",
+    "attempt":  3,
+    "executable":  "cmd.exe",
+    "arguments":  [
+                      "/d",
+                      "/c",
+                      "npm.cmd",
+                      "install",
+                      "--save-exact",
+                      "@vercel/analytics@2.0.1"
+                  ],
+    "command":  "cmd.exe /d /c npm.cmd install --save-exact @vercel/analytics@2.0.1",
+    "workingDirectory":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout",
+    "startedAt":  "2026-11-29T23:47:00.8808775+02:00",
+    "finishedAt":  "2026-11-29T23:51:13.0138632+02:00",
+    "durationMs":  252133,
+    "exitCode":  1,
+    "result":  "FAIL",
+    "executionError":  null,
+    "gitCommit":  "9ac7ee8793aee21cc4a4b7cf481af0f9961387bf",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T004-sanity-03.stdout.txt",
+    "stderrFile":  "T004-sanity-03.stderr.txt",
+    "stdoutSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "stderrSha256":  "C895FA815E3BCC5B0E8490590AB4997A1F204C52249167A18162D3B436E07FEA"
+}

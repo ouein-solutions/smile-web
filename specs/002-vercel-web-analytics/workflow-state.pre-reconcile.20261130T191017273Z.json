@@ -1,0 +1,29 @@
+{
+    "version":  1,
+    "feature":  "002-vercel-web-analytics",
+    "state":  "BLOCKED",
+    "currentTask":  "T004",
+    "tasks":  {
+                  "T004":  {
+                               "status":  "IN_PROGRESS"
+                           },
+                  "T005":  {
+                               "status":  "TODO"
+                           },
+                  "T006":  {
+                               "status":  "TODO"
+                           },
+                  "T007":  {
+                               "status":  "TODO"
+                           },
+                  "T008":  {
+                               "status":  "TODO"
+                           },
+                  "T009":  {
+                               "status":  "TODO"
+                           }
+              },
+    "testerResult":  null,
+    "reviewerDecision":  null,
+    "blockedReason":  "The single approved wrapped npm install in the credential-free T004 checkout failed again with ECONNRESET (exit -4077). Runner owner must restore stable HTTPS access for the approved npm install. No retry; npm ci was not reached."
+}

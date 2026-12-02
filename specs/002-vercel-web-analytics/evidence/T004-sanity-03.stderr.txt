@@ -1,0 +1,68 @@
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated fstream@1.0.12: This package is no longer supported.
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+npm warn cleanup Failed to remove some directories [
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\@types\\node',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\checkout\node_modules\@types\node'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\@types\\node'
+npm warn cleanup     }
+npm warn cleanup   ],
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\@babel\\runtime',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\checkout\node_modules\@babel\runtime'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\@babel\\runtime'
+npm warn cleanup     }
+npm warn cleanup   ],
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\typescript',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\checkout\node_modules\typescript'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\typescript'
+npm warn cleanup     }
+npm warn cleanup   ],
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\checkout\node_modules\@babel'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\@babel'
+npm warn cleanup     }
+npm warn cleanup   ],
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\next',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\checkout\node_modules\next\dist\next-devtools\dev-overlay\components\errors\error-overlay-layout'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\\checkout\\node_modules\\next\\dist\\next-devtools\\dev-overlay\\components\\errors\\error-overlay-layout'
+npm warn cleanup     }
+npm warn cleanup   ]
+npm warn cleanup ]
+npm error code ECONNRESET
+npm error syscall read
+npm error errno ECONNRESET
+npm error network request to https://registry.npmjs.org/@humanwhocodes/module-importer/-/module-importer-1.0.1.tgz failed, reason: read ECONNRESET
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'
+npm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: C:\Users\fm385001\AppData\Local\Temp\T004-002-vercel-web-analytics-895feff9659e485b8eb36f07f0015d9b\cache\_logs\2026-11-29T21_47_01_944Z-debug-0.log

@@ -1,0 +1,29 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "checkType":  "sanity",
+    "attempt":  17,
+    "executable":  "cmd.exe",
+    "arguments":  [
+                      "/d",
+                      "/c",
+                      "npm.cmd",
+                      "ci"
+                  ],
+    "command":  "cmd.exe /d /c npm.cmd ci",
+    "workingDirectory":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\f2544fc0",
+    "startedAt":  "2026-11-30T21:26:46.6535346+02:00",
+    "finishedAt":  "2026-11-30T21:27:30.1045844+02:00",
+    "durationMs":  43451,
+    "exitCode":  0,
+    "result":  "PASS",
+    "executionError":  null,
+    "gitCommit":  "d9782efb56abffe51a5179f701e803748d78b277",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T004-sanity-17.stdout.txt",
+    "stderrFile":  "T004-sanity-17.stderr.txt",
+    "stdoutSha256":  "3BBD06B75C1D63BC4A244824B10E83D7DAD666585AC7FE62C0339E01983EF19E",
+    "stderrSha256":  "1701D22651D433BC5FCAD58383B68F3DAE18E02EE36856FECA43DD426268DB95"
+}

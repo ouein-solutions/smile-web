@@ -1,0 +1,96 @@
+{
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "runId":  "dbc87c2bffc34bd89492d75cf496dbd8",
+    "authorizedBy":  "execution-log.md: 2026-11-30T00:24:28+02:00 | T004 | Orchestrator | ResumeDeveloper",
+    "startedAt":  "2026-11-30T00:30:32.1759420+02:00",
+    "baseline":  "9ac7ee8793aee21cc4a4b7cf481af0f9961387bf",
+    "branch":  "feat/2-vercel-web-analytics",
+    "stage":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\repo",
+    "priorInstall":  "T004-sanity-03.json",
+    "priorSyntaxDiagnostic":  "T004-registry-recovery-7e5a8adf6848433da6c88e4e43f34771-diagnostic.json",
+    "correction":  "Rebuilt the launcher without -cjoin; parsed the complete launcher and each subscript before invocation. Human selected keep_npm.",
+    "environment":  {
+                        "runner":  "local Windows x64, separate from Node 22 CI",
+                        "node":  "C:\\Program Files\\nodejs\\node.exe",
+                        "npmCmd":  "C:\\Program Files\\nodejs\\npm.cmd",
+                        "path":  "C:\\Program Files\\nodejs;C:\\Users\\fm385001\\AppData\\Local\\Programs\\Git\\cmd;C:\\Windows\\system32;C:\\Windows\\System32\\WindowsPowerShell\\v1.0;C:\\Windows",
+                        "registry":  "https://registry.npmjs.org/",
+                        "strictSsl":  "true",
+                        "npm_config_maxsockets":  "4",
+                        "ignoreScripts":  "false",
+                        "cache":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\cache",
+                        "userConfig":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\user.npmrc",
+                        "globalConfig":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\global.npmrc",
+                        "boundary":  "Explicit allowlist only; scratch profiles/config/cache; no live dotenv, inherited credentials, real service inputs, or Git network transport."
+                    },
+    "syntaxPreflight":  {
+                            "mode":  "ParseFile only, no launcher or subscript invoked",
+                            "time":  "2026-11-30T00:30:04.9105035+02:00",
+                            "psVersion":  "5.1.26100.9711",
+                            "files":  [
+                                          {
+                                              "path":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\run.ps1",
+                                              "sha256":  "AB9DFBD812107DFF4F4C66039433739F129C6B24BC515D703051F885C9AE9DB6",
+                                              "lines":  392,
+                                              "tokens":  4027,
+                                              "parseErrors":  [
+
+                                                              ]
+                                          },
+                                          {
+                                              "path":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\toolchain.ps1",
+                                              "sha256":  "C97DBDC76823006BF2F7BCABD6363FA9937CA3BA7E6E57BE9151BCCE472B40D7",
+                                              "lines":  39,
+                                              "tokens":  272,
+                                              "parseErrors":  [
+
+                                                              ]
+                                          },
+                                          {
+                                              "path":  "C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\ordered.ps1",
+                                              "sha256":  "18030A64A2AD04B85AB0A856B6E1D57350E9116C899B5E60E5F0058A8412D5E5",
+                                              "lines":  12,
+                                              "tokens":  124,
+                                              "parseErrors":  [
+
+                                                              ]
+                                          },
+                                          {
+                                              "path":  "R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web\\scripts\\run-check.ps1",
+                                              "sha256":  "645BC6F312C1D64619960FD2A7A31BC455F163546A4E0953808383985AA2C800",
+                                              "lines":  415,
+                                              "tokens":  1758,
+                                              "parseErrors":  [
+
+                                                              ]
+                                          },
+                                          {
+                                              "path":  "R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web\\scripts\\validate-approval.ps1",
+                                              "sha256":  "EB5E917F2C096693F4D6CE284C0CC004CBAD9689752F726F411F1F4E42C2E53A",
+                                              "lines":  54,
+                                              "tokens":  336,
+                                              "parseErrors":  [
+
+                                                              ]
+                                          }
+                                      ]
+                        },
+    "approval":  "APPROVAL_VALID",
+    "runtimePreflight":  "BUILD / T004 IN_PROGRESS, no predecessors, initial attempt and syntax failure retained",
+    "inputSha256":  {
+                        "package.json":  "C845B42E7AE65B1B75125A1B3B410D553D680B5C0B9B0012ABC1EB36820121A7",
+                        "package-lock.json":  "39A2B1B27D3D42435ED07F139F135CC9806C411930058682F2A882D9B9565C6E",
+                        "pnpm-lock.yaml":  "B30B578693C426FF06A985BD8F489F86D44717468985590D2A9C1E953CB6F877",
+                        "pnpm-workspace.yaml":  "D293BE9794123C3183B64222D30DBFBFD00C3424F4777C815743C27E60BB3BC9"
+                    },
+    "failedPhase":  "clean credential-free baseline and stage manifest",
+    "failure":  "Git exited 128 for clone --quiet --no-local --depth 1 --no-tags --single-branch --branch feat/2-vercel-web-analytics -- R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\repo.",
+    "firstActionableError":  "Git exited 128 for clone --quiet --no-local --depth 1 --no-tags --single-branch --branch feat/2-vercel-web-analytics -- R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web C:\\Users\\fm385001\\AppData\\Local\\Temp\\T004n-dbc87c2bffc3\\repo.",
+    "result":  "BLOCKED",
+    "orderedChecks":  [
+
+                      ],
+    "cleanup":  "Removed owned stage, cache, temporary launchers and profiles only.",
+    "finishedAt":  "2026-11-30T00:30:49.5338684+02:00"
+}

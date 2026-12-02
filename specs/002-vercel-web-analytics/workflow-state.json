@@ -1,0 +1,29 @@
+{
+    "version":  1,
+    "feature":  "002-vercel-web-analytics",
+    "state":  "BLOCKED",
+    "currentTask":  "T005",
+    "tasks":  {
+                  "T004":  {
+                               "status":  "REVIEWED"
+                           },
+                  "T005":  {
+                               "status":  "IN_PROGRESS"
+                           },
+                  "T006":  {
+                               "status":  "TODO"
+                           },
+                  "T007":  {
+                               "status":  "TODO"
+                           },
+                  "T008":  {
+                               "status":  "TODO"
+                           },
+                  "T009":  {
+                               "status":  "TODO"
+                           }
+              },
+    "testerResult":  null,
+    "reviewerDecision":  null,
+    "blockedReason":  "T005 pinned homepage preflight repeatedly returned HTTP 500. The verified Next diagnostic reports ENOENT, module resolution failure, and missing generated .next output; identify the missing artifact and its producer before another run."
+}
