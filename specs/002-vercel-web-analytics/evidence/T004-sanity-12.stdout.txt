@@ -1,0 +1,5 @@
+Registry pack evidence: R:\FADI\Startup\OUEIN\Projects\smile-web\specs\002-vercel-web-analytics\evidence\T004-sanity-13.json
+GET 200 (cache miss) https://registry.npmjs.org/@vercel/analytics/-/analytics-2.0.1.tgz; vercel-analytics-2.0.1.tgz 48433 bytes
+GET 200 (cache miss) https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz; typescript-5.9.3.tgz 4377468 bytes
+TypeScript matches the baseline SRI: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==
+Owned probe directory, cache and archives removed; unchanged manifest and lock SHA-256 in order: AD4CC839DAC66306F772EF2D29107F5200B8EAC14487986D9297A493906B4715,A1E639DA4347110BBA2A8CB646E52FA8B2A32C959D2519CD3D11D044F45D7585

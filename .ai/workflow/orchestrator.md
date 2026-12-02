@@ -540,7 +540,10 @@ It does not automatically approve:
 After valid trigger:
 
 1. Use previously shown hashes.
-2. Run approve-feature.ps1 using supported arguments.
+2. Run approve-feature.ps1 yourself, using supported arguments and the shown
+   hashes. This is authorized by the Narrow Scripted Exception in AGENTS.md.
+   Never ask the human to run it. If the runtime blocks the command, report the
+   exact permission setting that blocked it and STOP.
 3. Never write APPROVED manually.
 4. Validate resulting approval.
 5. If workflow-state.json does not exist, run Runtime Initialization.

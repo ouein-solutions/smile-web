@@ -23,6 +23,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@radix-ui/react-select": "^2.4.1",
+    "@vercel/analytics": "2.0.1",
     "csv-stringify": "^6.5.2",
     "exceljs": "^4.4.0",
     "next": "^15.0.0",

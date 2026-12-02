@@ -1,0 +1,7 @@
+Exact raw SDK-only deltas vs 9ac7ee8793aee21cc4a4b7cf481af0f9961387bf: manifest pin, lock root pin, one official SDK stanza.
+Restore manifest SHA-256: AD4CC839DAC66306F772EF2D29107F5200B8EAC14487986D9297A493906B4715
+Current manifest SHA-256: 2A1C0C3C803766A17BAD4D3584B49795BF3374CE64E06ECD01021F0AEE5441BA
+Unchanged lock SHA-256: A1E639DA4347110BBA2A8CB646E52FA8B2A32C959D2519CD3D11D044F45D7585
+Only four indentation lines differ from restore inputs; parsed manifest and Prisma lifecycle script are identical.
+Archived readiness links these inputs and the baseline TypeScript integrity.
+No app/Prisma/test/protected execution input delta, SDK source reference, or Vercel activation config. No live verification.

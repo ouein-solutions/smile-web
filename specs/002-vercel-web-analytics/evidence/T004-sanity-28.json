@@ -1,0 +1,27 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "checkType":  "sanity",
+    "attempt":  28,
+    "executable":  "C:\\Program Files\\nodejs\\node.exe",
+    "arguments":  [
+                      "-e",
+                      "const a=require(\u0027node:assert/strict\u0027), git=require(\u0027node:child_process\u0027).execFileSync; const original=f=\u003eJSON.parse(git(\u0027git\u0027,[\u0027--no-pager\u0027,\u0027show\u0027,\u00279ac7ee8793aee21cc4a4b7cf481af0f9961387bf:\u0027+f],{encoding:\u0027utf8\u0027})); const n=\u0027@vercel/analytics\u0027, k=\u0027node_modules/\u0027+n, m=require(\u0027./package.json\u0027), l=require(\u0027./package-lock.json\u0027), r=l.packages[\u0027\u0027].dependencies, e=l.packages[k]; a.equal(m.dependencies[n],\u00272.0.1\u0027); a.equal(r[n],\u00272.0.1\u0027); a.equal(e.version,\u00272.0.1\u0027); a.equal(e.resolved,\u0027https://registry.npmjs.org/@vercel/analytics/-/analytics-2.0.1.tgz\u0027); a.match(e.integrity,/^sha512-[A-Za-z0-9+/]{86}==$/); delete m.dependencies[n]; delete r[n]; delete l.packages[k]; a.deepStrictEqual(m,original(\u0027package.json\u0027)); a.deepStrictEqual(l,original(\u0027package-lock.json\u0027)); console.log(\u0027Only official 2.0.1 dependency entries changed\u0027);"
+                  ],
+    "command":  "C:\\Program Files\\nodejs\\node.exe -e \"const a=require(\u0027node:assert/strict\u0027), git=require(\u0027node:child_process\u0027).execFileSync; const original=f=\u003eJSON.parse(git(\u0027git\u0027,[\u0027--no-pager\u0027,\u0027show\u0027,\u00279ac7ee8793aee21cc4a4b7cf481af0f9961387bf:\u0027+f],{encoding:\u0027utf8\u0027})); const n=\u0027@vercel/analytics\u0027, k=\u0027node_modules/\u0027+n, m=require(\u0027./package.json\u0027), l=require(\u0027./package-lock.json\u0027), r=l.packages[\u0027\u0027].dependencies, e=l.packages[k]; a.equal(m.dependencies[n],\u00272.0.1\u0027); a.equal(r[n],\u00272.0.1\u0027); a.equal(e.version,\u00272.0.1\u0027); a.equal(e.resolved,\u0027https://registry.npmjs.org/@vercel/analytics/-/analytics-2.0.1.tgz\u0027); a.match(e.integrity,/^sha512-[A-Za-z0-9+/]{86}==$/); delete m.dependencies[n]; delete r[n]; delete l.packages[k]; a.deepStrictEqual(m,original(\u0027package.json\u0027)); a.deepStrictEqual(l,original(\u0027package-lock.json\u0027)); console.log(\u0027Only official 2.0.1 dependency entries changed\u0027);\"",
+    "workingDirectory":  "R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web\\.",
+    "startedAt":  "2026-12-01T12:58:56.3207117+02:00",
+    "finishedAt":  "2026-12-01T12:58:57.0414696+02:00",
+    "durationMs":  721,
+    "exitCode":  0,
+    "result":  "PASS",
+    "executionError":  null,
+    "gitCommit":  "d9782efb56abffe51a5179f701e803748d78b277",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T004-sanity-28.stdout.txt",
+    "stderrFile":  "T004-sanity-28.stderr.txt",
+    "stdoutSha256":  "89F8CC17DA54FD96D0818C759DEA95354D2E7B9E93AD8E97EA6B720C589E405F",
+    "stderrSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

@@ -1,0 +1,27 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T005",
+    "checkType":  "sanity",
+    "attempt":  7,
+    "executable":  "node",
+    "arguments":  [
+                      "tests/e2e/analytics/run.mjs",
+                      "preflight"
+                  ],
+    "command":  "node tests/e2e/analytics/run.mjs preflight",
+    "workingDirectory":  "R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web\\.",
+    "startedAt":  "2026-12-01T17:59:23.2352021+02:00",
+    "finishedAt":  "2026-12-01T17:59:37.3553115+02:00",
+    "durationMs":  14120,
+    "exitCode":  1,
+    "result":  "FAIL",
+    "executionError":  null,
+    "gitCommit":  "d9782efb56abffe51a5179f701e803748d78b277",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T005-sanity-07.stdout.txt",
+    "stderrFile":  "T005-sanity-07.stderr.txt",
+    "stdoutSha256":  "91CB15A231A47DBC9E00C73DCC51FBFE409F40F9F5E9697072CF634B54FF25A9",
+    "stderrSha256":  "FA446BE7A5AC999E5443EDBCA3CBFA8DD2FA71EA687F37402F4C1091B7B9DD69"
+}

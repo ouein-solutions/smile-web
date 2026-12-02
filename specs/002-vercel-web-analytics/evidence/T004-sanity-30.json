@@ -1,0 +1,32 @@
+{
+    "schemaVersion":  1,
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "checkType":  "sanity",
+    "attempt":  30,
+    "executable":  "git",
+    "arguments":  [
+                      "--no-pager",
+                      "diff",
+                      "--check",
+                      "9ac7ee8793aee21cc4a4b7cf481af0f9961387bf",
+                      "--",
+                      "package.json",
+                      "package-lock.json"
+                  ],
+    "command":  "git --no-pager diff --check 9ac7ee8793aee21cc4a4b7cf481af0f9961387bf -- package.json package-lock.json",
+    "workingDirectory":  "R:\\FADI\\Startup\\OUEIN\\Projects\\smile-web\\.",
+    "startedAt":  "2026-12-01T13:00:51.7768595+02:00",
+    "finishedAt":  "2026-12-01T13:00:52.0786203+02:00",
+    "durationMs":  302,
+    "exitCode":  0,
+    "result":  "PASS",
+    "executionError":  null,
+    "gitCommit":  "d9782efb56abffe51a5179f701e803748d78b277",
+    "gitBranch":  "feat/2-vercel-web-analytics",
+    "workingTreeDirty":  true,
+    "stdoutFile":  "T004-sanity-30.stdout.txt",
+    "stderrFile":  "T004-sanity-30.stderr.txt",
+    "stdoutSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "stderrSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

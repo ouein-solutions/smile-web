@@ -1,0 +1,5 @@
+local Node v26.13.1; win32/x64; process.execPath=C:\Program Files\nodejs\node.exe
+Exact reviewed lock, installed tool versions, SDK export and generated Prisma declarations verified.
+Stage=baseline 9ac7ee8793aee21cc4a4b7cf481af0f9961387bf; 58 files; source SHA-256=73808212a3e7af99b677ecd76c435d55049127370f4b8851434d5861bf445577; lock SHA-256=3e19784d16a39f62008783911812cbe883333536044297dc8475fd4728b88beb
+Managed full Chromium 158.0.8127.18; executable=C:\Users\fm385001\AppData\Local\ms-playwright\chromium-1254\chrome-win64\chrome.exe; PID=33256
+Owned stage, browser scratch and server tree removed; loopback port released.

@@ -1,0 +1,10 @@
+(node:9364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///R:/FADI/Startup/OUEIN/Projects/smile-web/tests/e2e/analytics/playwright.config.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\R:\FADI\Startup\OUEIN\Projects\smile-web\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Archived blob differs: eslint.config.mjs
++ actual - expected
+
++ '3dcc18e781e093b18e21a305718e9779dc305b17'
+- '50dff113b9be947fb1d9e249d83e4c9a5b87ad11'
+

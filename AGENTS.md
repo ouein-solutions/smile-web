@@ -539,8 +539,9 @@ The Orchestrator may run:
 
 only after the exact human Approval Trigger defined by the shared workflow.
 
-This exception permits the script to create/refresh APPROVED for the reviewed
-artifact versions.
+This exception is an explicit permission. After a valid Approval Trigger, the
+Orchestrator must run the script itself. It must not ask the human to run the
+script, paste a command, or perform any manual step to record approval.
 
 It does not permit:
 
@@ -647,8 +648,22 @@ Protected workflow/governance scripts include:
 - `scripts/transition-task.ps1`
 - `scripts/run-check.ps1`
 
-These scripts are human-owned workflow infrastructure unless a separate approved
-workflow-hardening change explicitly authorizes modification.
+"Protected" means agents must not **modify, replace, or delete** these scripts.
+Changing them requires a separate approved workflow-hardening change.
+
+Protection does **not** restrict **running** them. Agents run them as their
+contracts require:
+
+| Script | Who runs it | When |
+|---|---|---|
+| `approve-feature.ps1` | Orchestrator | Only after the human's exact Approval Trigger in chat |
+| `validate-approval.ps1` | Orchestrator, Developer, Tester | Before state changes and task work |
+| `init-workflow-state.ps1` | Orchestrator | After valid approval, when no runtime state exists |
+| `transition-task.ps1` | Orchestrator | For every runtime state transition |
+| `run-check.ps1` | Developer, Tester | For every required executable check |
+
+Never ask the human to run these scripts manually when the contract assigns
+them to an agent.
 
 ### Project Automation Scripts
 

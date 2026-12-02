@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-page-custom-font -- Round 6 requires verbatim head font wiring from prototype lines 9-12. */
 import type { Metadata, Viewport } from "next";
+import { HomepageAnalytics } from "@/components/analytics/HomepageAnalytics";
 import "./globals.css";
 
 // Mechanical port source: ouein-landing-page-prototype/index.html lines 1-12
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <HomepageAnalytics />
+      </body>
     </html>
   );
 }

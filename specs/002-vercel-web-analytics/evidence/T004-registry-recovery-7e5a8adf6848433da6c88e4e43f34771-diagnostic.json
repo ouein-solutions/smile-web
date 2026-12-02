@@ -1,0 +1,40 @@
+{
+    "feature":  "002-vercel-web-analytics",
+    "taskId":  "T004",
+    "runId":  "7e5a8adf6848433da6c88e4e43f34771",
+    "capturedAt":  "2026-11-30T00:00:31.4981528+02:00",
+    "recoveryRecord":  "T004-registry-recovery-7e5a8adf6848433da6c88e4e43f34771.json",
+    "recoveryRecordSha256":  "479F26541C7477AC742884573F46D630EEBE0CAF250A0DD5E4FAC22949B1D7F1",
+    "diagnosisMethod":  "Windows PowerShell Parser.ParseInput of the exact submitted comparison line, not execution; the initial record captured the CLIXML stderr envelope only.",
+    "failedGate":  "start the sanitized recovery driver (PowerShell parse), before stage checkout or any wrapped check",
+    "firstActionableError":  "Unexpected token \u0027-cjoin\u0027 in expression or statement.",
+    "errorId":  "UnexpectedToken",
+    "token":  "-cjoin",
+    "rootCause":  "Developer-owned recovery launcher used unsupported -cjoin syntax.",
+    "owner":  "Developer for launcher correction; Orchestrator for restart authorization",
+    "result":  "BLOCKED",
+    "newWrappedArtifacts":  [
+
+                            ],
+    "priorWrapperOutputHashes":  [
+                                     {
+                                         "evidence":  "T004-sanity-01.json",
+                                         "stdoutMatches":  true,
+                                         "stderrMatches":  true
+                                     },
+                                     {
+                                         "evidence":  "T004-sanity-02.json",
+                                         "stdoutMatches":  true,
+                                         "stderrMatches":  true
+                                     },
+                                     {
+                                         "evidence":  "T004-sanity-03.json",
+                                         "stdoutMatches":  true,
+                                         "stderrMatches":  true
+                                     }
+                                 ],
+    "owningManifestsMatchBaseline":  true,
+    "ownedScratchRemoved":  true,
+    "npmInstallRetried":  false,
+    "nextAction":  "Stop. No further attempt authorized in this execution. Correct the launcher syntax and syntax-check it before any separately authorized resumption of T004."
+}
