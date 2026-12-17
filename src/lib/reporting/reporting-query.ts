@@ -1,28 +1,12 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { NormalizedOpsFilter, PilotApplicationRecord } from "@/lib/domain/pilot-application";
+import { toPilotApplicationRecord } from "@/lib/persistence/pilot-application-repository";
 import { prisma } from "@/lib/persistence/prisma-client";
 
 const DAY_START_SUFFIX = "T00:00:00.000Z";
 const DAY_END_SUFFIX = "T23:59:59.999Z";
 
 export type ReportingRepository = Pick<PrismaClient, "pilotApplication">;
-
-const toPilotApplicationRecord = (
-  row: Prisma.PilotApplicationGetPayload<Record<string, never>>
-): PilotApplicationRecord => ({
-  id: row.id,
-  submittedAt: row.submittedAt.toISOString(),
-  status: row.status,
-  clinicName: row.clinicName,
-  contactName: row.contactName,
-  contactRole: row.contactRole,
-  email: row.email,
-  volume: row.phone.length > 0 ? row.phone : undefined,
-  website: row.website ?? undefined,
-  location: row.city ?? undefined,
-  country: row.country ?? undefined,
-  notes: row.notes ?? undefined
-});
 
 export function buildReportingWhereInput(filter: NormalizedOpsFilter): Prisma.PilotApplicationWhereInput {
   const where: Prisma.PilotApplicationWhereInput = {};

@@ -29,6 +29,8 @@ const buildValidPayload = (
   practice: "Bright Smile Clinic",
   role: "owner",
   email: "owner@brightsmile.example",
+  city: "Austin",
+  state: "TX",
   ...overrides
 });
 
@@ -86,18 +88,21 @@ describe("US2 intake failure/retry integration", () => {
     expect(json.issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
-        expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" })
+        expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" })
       ])
     );
   });
 
-  it("persists a valid submit durably before reporting success", async () => {
+  it.each([undefined, "   "])("persists a valid submit with optional phone %j before reporting success", async (phone) => {
     const response = await POST(
       createRequest(
         withTimingMetadata(
           buildValidPayload({
             practice: "Durable Submit Clinic",
-            email: "durable-submit@clinic.example"
+            email: "durable-submit@clinic.example",
+            phone
           })
         )
       )
@@ -119,7 +124,8 @@ describe("US2 intake failure/retry integration", () => {
       clinicName: "Durable Submit Clinic",
       contactName: "Dr. Sara Ahmed",
       contactRole: "owner",
-      email: "durable-submit@clinic.example"
+      email: "durable-submit@clinic.example",
+      contactPhone: null
     });
   });
 

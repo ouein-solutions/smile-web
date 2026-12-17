@@ -1,0 +1,43 @@
+# npm audit report
+
+glob  <=14.0.5
+Severity: moderate
+Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces - https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+fix available via `npm audit fix --force`
+Will install exceljs@3.4.0, which is a breaking change
+node_modules/glob
+  archiver-utils  >=0.2.0
+  Depends on vulnerable versions of glob
+  node_modules/archiver-utils
+  node_modules/zip-stream/node_modules/archiver-utils
+    archiver  0.20.0 - 7.0.1
+    Depends on vulnerable versions of archiver-utils
+    Depends on vulnerable versions of zip-stream
+    node_modules/archiver
+      exceljs  >=0.3.1
+      Depends on vulnerable versions of archiver
+      Depends on vulnerable versions of uuid
+      node_modules/exceljs
+    zip-stream  0.8.0 - 6.0.1
+    Depends on vulnerable versions of archiver-utils
+    node_modules/zip-stream
+
+minimatch  11.0.6 - 11.0.9
+minimatch: Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache - https://github.com/advisories/GHSA-3924-r96c-gp9w
+fix available via `npm audit fix`
+node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch
+
+uuid  <11.1.1
+Severity: moderate
+uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided - https://github.com/advisories/GHSA-w5hq-g745-h8pq
+fix available via `npm audit fix --force`
+Will install exceljs@3.4.0, which is a breaking change
+node_modules/uuid
+
+7 vulnerabilities (1 low, 6 moderate)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

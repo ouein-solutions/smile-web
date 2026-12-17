@@ -1,0 +1,121 @@
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/ops/applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/ops/applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }
+[WebServer]  ⨯ Error: DATABASE_URL must be set to initialize PrismaClient.
+[WebServer]     at eval (src\lib\persistence\prisma-client.ts:11:9)
+[WebServer]    9 |
+[WebServer]   10 | if (!runtimeDatasourceUrl) {
+[WebServer] > 11 |   throw new Error("DATABASE_URL must be set to initialize PrismaClient.");
+[WebServer]      |         ^
+[WebServer]   12 | }
+[WebServer]   13 |
+[WebServer]   14 | const adapter = new PrismaPg({ {
+[WebServer]   page: '/api/pilot-applications'
+[WebServer] }

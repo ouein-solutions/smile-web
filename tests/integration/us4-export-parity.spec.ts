@@ -141,6 +141,7 @@ const parseCsvExport = async (response: Response): Promise<{ metadata: Map<strin
 
   const headerIndex = rows.findIndex((row) => row[0] === "id");
   expect(headerIndex).toBeGreaterThan(0);
+  expect(rows[headerIndex]).toEqual([...RECORD_COLUMN_KEYS, "city", "state", "contactPhone"]);
 
   const metadataRows = rows.slice(1, headerIndex);
   const metadata = new Map<string, string>();
@@ -269,7 +270,8 @@ async function expectExportParity(
   expect(response.status).toBe(200);
 
   const parsed = await parseExportFile(response, format);
-  const expectedRows = await buildExpectedRows(filter);
+  const legacyRows = await buildExpectedRows(filter);
+  const expectedRows = format === "csv" ? legacyRows.map((row) => [...row, "", "", ""]) : legacyRows;
   const expectedFilterContext = toExpectedFilterContext(filter);
   const expectedMetadataRows = toExpectedMetadataRows(filter);
 

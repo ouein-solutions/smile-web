@@ -16,6 +16,11 @@ async function fillRequiredFields() {
   fireEvent.change(screen.getByLabelText(/work email/i), {
     target: { value: "ops@smileclinic.test" }
   });
+  fireEvent.change(screen.getByLabelText(/^city$/i), { target: { value: "Austin" } });
+  const state = screen.getByRole("combobox", { name: /^state$/i });
+  fireEvent.keyDown(state, { key: "ArrowDown" });
+  fireEvent.click(screen.getByRole("option", { name: "Texas" }));
+  await waitFor(() => expect(state).toHaveFocus());
 }
 
 function submitForm() {
@@ -65,6 +70,7 @@ describe("pilot submit state machine", () => {
 
     render(<PilotApplicationForm />);
     await fillRequiredFields();
+    fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: "(202) 555-0123" } });
     submitForm();
 
     const retryAlert = await screen.findByRole("alert");
@@ -72,6 +78,9 @@ describe("pilot submit state machine", () => {
     expect(screen.getByLabelText(/practice name/i)).toHaveValue("Smile Clinic");
     expect(screen.getByLabelText(/work email/i)).toHaveValue("ops@smileclinic.test");
     expect(screen.getByRole("combobox", { name: /your role/i })).toHaveTextContent("Office or practice manager");
+    expect(screen.getByLabelText(/^city$/i)).toHaveValue("Austin");
+    expect(screen.getByRole("combobox", { name: /^state$/i })).toHaveTextContent("Texas");
+    expect(screen.getByLabelText(/phone number/i)).toHaveValue("(202) 555-0123");
 
     submitForm();
 

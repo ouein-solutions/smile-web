@@ -1,0 +1,10 @@
+
+> smile-web@0.1.0 postinstall
+> prisma generate
+
+
+✔ Generated Prisma Client (v7.10.1) to .\node_modules\@prisma\client in 69ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+

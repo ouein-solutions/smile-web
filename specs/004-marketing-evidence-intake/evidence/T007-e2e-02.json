@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "e2e",
+  "attempt": 2,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test:e2e",
+    "--",
+    "--workers=2",
+    "--output",
+    ".temp/feature-004-browser/20261217-225845910",
+    "--grep",
+    "submits canonical payload values"
+  ],
+  "command": "npm.cmd run test:e2e -- --workers=2 --output .temp/feature-004-browser/20261217-225845910 --grep \"submits canonical payload values\"",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:58:47.0281617+02:00",
+  "finishedAt": "2026-12-17T22:59:16.6457355+02:00",
+  "durationMs": 29618,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-e2e-02.stdout.txt",
+  "stderrFile": "T007-e2e-02.stderr.txt",
+  "stdoutSha256": "5AEB5A235ADCBEEC9290C10E9312ED9D5E5D4FE475D61A05D5E1124A01B41CA8",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

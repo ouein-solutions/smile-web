@@ -34,6 +34,8 @@ const buildValidPayload = (
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  city: "Austin",
+  state: "TX",
   role: "owner",
   ...overrides
 });
@@ -113,7 +115,7 @@ describe("POST /api/pilot-applications", () => {
       createRequest(
         withTransportMetadata({
           ...buildValidPayload(),
-          phone: "+201001112223",
+          location: "Austin, TX",
           roleTitle: "Founder",
           consent: true,
           consentGiven: true,
@@ -128,7 +130,7 @@ describe("POST /api/pilot-applications", () => {
     expect(json.code).toBe("UNSUPPORTED_FIELD");
     expect(json.issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "phone", code: "UNSUPPORTED_FIELD" }),
+        expect.objectContaining({ field: "location", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "roleTitle", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consent", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consentGiven", code: "UNSUPPORTED_FIELD" }),
@@ -157,6 +159,8 @@ describe("POST /api/pilot-applications", () => {
       expect.arrayContaining([
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "practice", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" })
       ])
     );
@@ -343,7 +347,9 @@ describe("POST /api/pilot-applications", () => {
       name: "  Dr.   Sara   Ahmed  ",
       practice: "  Durable   Clinic  ",
       email: "  Owner@Durable.EXAMPLE  ",
-      location: "  Cairo   Egypt  ",
+      city: "  San   Antonio  ",
+      state: " tx ",
+      phone: " (202) 555-0123 ",
       role: " owner ",
       volume: "6-15",
       notes: "  Interested in pilot launch timing.\nPlease follow up next week.  ",
@@ -362,6 +368,7 @@ describe("POST /api/pilot-applications", () => {
     expect(response.status).toBe(201);
     expect(json.ok).toBe(true);
     expect(json.state).toBe("submitted");
+    expect(Object.keys(json).sort()).toEqual(["ok", "state", "submissionId", "submittedAt"]);
 
     const persisted = await prisma.pilotApplication.findUnique({
       where: { id: json.submissionId }
@@ -375,7 +382,10 @@ describe("POST /api/pilot-applications", () => {
       contactRole: "owner",
       email: "Owner@durable.example",
       phone: "6-15",
-      city: "Cairo Egypt",
+      city: "San Antonio, TX",
+      practiceCity: "San Antonio",
+      state: "TX",
+      contactPhone: "+12025550123",
       notes: "Interested in pilot launch timing.\nPlease follow up next week."
     });
   });

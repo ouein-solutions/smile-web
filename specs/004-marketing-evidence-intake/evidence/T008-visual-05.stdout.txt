@@ -1,0 +1,36 @@
+
+> smile-web@0.1.0 test:readiness:prototype
+> node -e "const required='ACCEPT VISUAL 001-ouein-marketing-website';const actual=process.env.VISUAL_ACCEPTANCE_PHRASE||'';if(actual!==required){console.error('Prototype readiness gate blocked: set VISUAL_ACCEPTANCE_PHRASE to exact phrase: '+required);process.exit(1);}" && npm run test -- tests/integration/prototype-readme-dispositions.spec.ts && npm run test:e2e:parity-gate -- --output .temp/feature-004-browser/20261218-000741292-readiness --workers=2
+
+
+> smile-web@0.1.0 test
+> vitest run tests/integration/prototype-readme-dispositions.spec.ts
+
+
+ RUN  v5.1.1 R:/ev/marketing
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  00:07:45
+   Duration  5.47s (environment 84%, setup 12%, tests 1%, transform 1%, worker 1%, import 1%)
+
+
+> smile-web@0.1.0 test:e2e:parity-gate
+> playwright test --project=parity-desktop --project=parity-mobile tests/e2e/us1-prototype-parity.spec.ts --output .temp/feature-004-browser/20261218-000741292-readiness --workers=2
+
+
+Running 10 tests using 2 workers
+
+  ✓   1 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:754:3 › US1 prototype parity audit › verifies required section, navigation-intent, interaction, and apply-form parity baseline (10.6s)
+  ✓   2 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:621:3 › US1 prototype parity audit › produces objective visual-difference evidence artifacts for prototype vs implementation (11.2s)
+  ✓   4 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1095:3 › US1 prototype parity audit › keeps motion behavior reduced-motion-safe (1.6s)
+  ✓   3 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (2.9s)
+  ✓   5 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (3.8s)
+  ✓   6 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:621:3 › US1 prototype parity audit › produces objective visual-difference evidence artifacts for prototype vs implementation (8.2s)
+  ✓   8 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (2.6s)
+  ✓   7 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:754:3 › US1 prototype parity audit › verifies required section, navigation-intent, interaction, and apply-form parity baseline (8.4s)
+  ✓   9 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1095:3 › US1 prototype parity audit › keeps motion behavior reduced-motion-safe (1.5s)
+  ✓  10 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (3.8s)
+
+  10 passed (41.3s)

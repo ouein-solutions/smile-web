@@ -56,6 +56,9 @@ function normalizeApplication(value: unknown): PilotApplicationRecord | null {
     volume: typeof value.volume === "string" ? value.volume : undefined,
     website: typeof value.website === "string" ? value.website : undefined,
     location: typeof value.location === "string" ? value.location : undefined,
+    city: typeof value.city === "string" ? value.city : undefined,
+    state: typeof value.state === "string" ? value.state : undefined,
+    contactPhone: typeof value.contactPhone === "string" ? value.contactPhone : undefined,
     country: typeof value.country === "string" ? value.country : undefined,
     notes: typeof value.notes === "string" ? value.notes : undefined
   };
@@ -95,7 +98,13 @@ function formatSubmittedAt(value: string): string {
 function formatContactDetails(application: PilotApplicationRecord): string {
   const details = [`${application.contactName} (${application.contactRole})`, application.email];
 
-  if (application.location) {
+  if (application.contactPhone) {
+    details.push(`Phone: ${application.contactPhone}`);
+  }
+
+  if (application.city && application.state) {
+    details.push(`City: ${application.city}`, `State: ${application.state}`);
+  } else if (application.location) {
     details.push(`Location: ${application.location}`);
   }
 

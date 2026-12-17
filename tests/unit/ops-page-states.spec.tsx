@@ -41,6 +41,15 @@ describe("ops applications page states", () => {
     expect(screen.getByText("submitted")).toBeInTheDocument();
   });
 
+  it("renders separate city, state, and phone for a new application", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(createApplicationsResponse([{
+      ...sampleApplication, location: "Austin, TX", city: "Austin", state: "TX", contactPhone: "+12025550123"
+    }])));
+    render(<OpsApplicationsPage />);
+
+    expect(await screen.findByText(/phone: \+12025550123.*city: austin.*state: tx.*volume: 16-30/i)).toBeInTheDocument();
+  });
+
   it("renders the explicit empty state", async () => {
     const fetchMock = vi.fn().mockResolvedValue(createApplicationsResponse([]));
     vi.stubGlobal("fetch", fetchMock);

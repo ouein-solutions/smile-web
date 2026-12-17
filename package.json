@@ -26,6 +26,7 @@
     "@vercel/analytics": "2.0.1",
     "csv-stringify": "^6.5.2",
     "exceljs": "^4.4.0",
+    "libphonenumber-js": "1.13.19",
     "next": "^15.0.0",
     "next-auth": "^5.0.0-beta.32",
     "pg": "^8.13.0",
@@ -35,6 +36,9 @@
   },
   "overrides": {
   "effect": "3.22.5",
+  "exceljs": {
+    "unzipper": "0.12.5"
+  },
   "next": {
     "postcss": "8.5.33"
   }

@@ -30,6 +30,9 @@ model PilotApplication {
   phone       String
   website     String?
   city        String?
+  practiceCity String?
+  state        String?
+  contactPhone String?
   country     String?
   notes       String?
   createdAt   DateTime          @default(now())

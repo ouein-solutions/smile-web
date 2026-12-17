@@ -11,7 +11,7 @@ const DAY_END_SUFFIX = "T23:59:59.999Z";
 
 export type PilotApplicationRepository = Pick<PrismaClient, "pilotApplication">;
 
-const toPilotApplicationRecord = (
+export const toPilotApplicationRecord = (
   row: Prisma.PilotApplicationGetPayload<Record<string, never>>
 ): PilotApplicationRecord => ({
   id: row.id,
@@ -24,6 +24,9 @@ const toPilotApplicationRecord = (
   volume: row.phone.length > 0 ? row.phone : undefined,
   website: row.website ?? undefined,
   location: row.city ?? undefined,
+  city: row.practiceCity ?? undefined,
+  state: row.state ?? undefined,
+  contactPhone: row.contactPhone ?? undefined,
   country: row.country ?? undefined,
   notes: row.notes ?? undefined
 });
@@ -75,7 +78,10 @@ export async function createPilotApplication(
       email: input.email,
       phone: input.volume ?? "",
       website: input.website,
-      city: input.location,
+      city: `${input.city}, ${input.state}`,
+      practiceCity: input.city,
+      state: input.state,
+      contactPhone: input.phone,
       country: null,
       notes: input.notes
     }

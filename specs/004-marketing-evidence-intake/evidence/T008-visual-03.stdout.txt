@@ -1,0 +1,2 @@
+desktop PASS: initial and validation states; bottom gaps 20,20,20 / 20,20,20 CSS px
+mobile PASS: initial and validation states; bottom gaps 20,20,20 / 20,20,20 CSS px

@@ -11,3 +11,4 @@ export {
 export { HowItWorksSection } from "./HowItWorksSection";
 export { FaqSection } from "./FaqSection";
 export { ApplySection } from "./ApplySection";
+export { EvidenceSection } from "./EvidenceSection";

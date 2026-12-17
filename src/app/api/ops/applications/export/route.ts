@@ -50,6 +50,12 @@ const EXPORT_COLUMNS: readonly ExportColumn[] = [
   { key: "notes", label: "notes" }
 ];
 
+const CSV_CONTACT_COLUMNS = [
+  { key: "city", label: "city" },
+  { key: "state", label: "state" },
+  { key: "contactPhone", label: "contactPhone" }
+] as const satisfies readonly ExportColumn[];
+
 const normalizeCellValue = (value: string | undefined): string => value ?? "";
 
 const buildQueryPayload = (request: NextRequest): Record<string, string | string[]> => {
@@ -126,10 +132,13 @@ const buildMetadataRows = (metadata: ReturnType<typeof buildReportGenerationMeta
   ["filter.noFiltersApplied", metadata.filterContext.noFiltersApplied ? "true" : "false"]
 ];
 
-const buildDataRows = (applications: PilotApplicationRecord[]): string[][] =>
-  applications.map((application) =>
-    EXPORT_COLUMNS.map((column) => normalizeCellValue(application[column.key]))
-  );
+const buildRecordRow = (application: PilotApplicationRecord): string[] =>
+  EXPORT_COLUMNS.map((column) => normalizeCellValue(application[column.key]));
+
+const toCsvContactCell = (value: string | undefined): string => {
+  const cell = normalizeCellValue(value);
+  return /^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/u.test(cell) ? `'${cell}` : cell;
+};
 
 const buildCsvExport = (
   applications: PilotApplicationRecord[],
@@ -139,8 +148,11 @@ const buildCsvExport = (
     METADATA_HEADER_ROW,
     ...buildMetadataRows(metadata),
     [],
-    EXPORT_COLUMNS.map((column) => column.label),
-    ...buildDataRows(applications)
+    [...EXPORT_COLUMNS, ...CSV_CONTACT_COLUMNS].map((column) => column.label),
+    ...applications.map((application) => [
+      ...buildRecordRow(application),
+      ...CSV_CONTACT_COLUMNS.map(({ key }) => toCsvContactCell(application[key]))
+    ])
   ];
 
   return stringify(rows, { record_delimiter: "\r\n" });
@@ -161,8 +173,8 @@ const buildXlsxExport = async (
   worksheet.addRow([]);
   worksheet.addRow(EXPORT_COLUMNS.map((column) => column.label));
 
-  for (const row of buildDataRows(applications)) {
-    worksheet.addRow(row);
+  for (const application of applications) {
+    worksheet.addRow(buildRecordRow(application));
   }
 
   const buffer = await workbook.xlsx.writeBuffer();

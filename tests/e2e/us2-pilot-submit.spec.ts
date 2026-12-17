@@ -20,7 +20,7 @@ const chooseLabeledOption = async (
   value: string,
   optionLabel: RegExp
 ): Promise<void> => {
-  const field = form.getByLabel(label);
+  const field = form.getByRole("combobox", { name: label });
   const tagName = await field.evaluate((element) => element.tagName.toLowerCase());
 
   if (tagName === "select") {
@@ -38,7 +38,7 @@ const expectLabeledSelection = async (
   value: string,
   optionLabel: RegExp
 ): Promise<void> => {
-  const field = form.getByLabel(label);
+  const field = form.getByRole("combobox", { name: label });
   const tagName = await field.evaluate((element) => element.tagName.toLowerCase());
 
   if (tagName === "select") {
@@ -49,11 +49,13 @@ const expectLabeledSelection = async (
   await expect(field).toHaveText(optionLabel);
 };
 
-const fillRequiredFields = async (suffix: string, form: Locator) => {
+const fillRequiredFields = async (suffix: string, form: Locator, omit?: "city" | "state") => {
   await form.getByLabel(/contact person name/i).fill("Amina Ali");
   await form.getByLabel(/clinic\/practice name/i).fill(`Retry Clinic ${suffix}`);
   await chooseLabeledOption(form, /^role/i, "manager", ROLE_LABEL_BY_VALUE.manager);
   await form.getByLabel(/work email/i).fill(`ops+${suffix}@clinic.example`);
+  if (omit !== "city") await form.getByRole("textbox", { name: /^city$/i }).fill("Austin");
+  if (omit !== "state") await chooseLabeledOption(form, /^state$/i, "TX", /^texas$/i);
 };
 
 test.describe("US2 pilot application submit flow", () => {
@@ -73,7 +75,20 @@ test.describe("US2 pilot application submit flow", () => {
     await expect(form.getByRole("status")).toHaveCount(0);
   });
 
-  test("handles transient failure then retries successfully with retained input", async ({ page }) => {
+  for (const field of ["city", "state"] as const) {
+    test(`blocks an empty ${field} and focuses the invalid control`, async ({ page }, testInfo) => {
+      await page.goto("/#apply");
+      const form = page.locator("section#apply form");
+      await fillRequiredFields(`${Date.now()}-${testInfo.workerIndex}`, form, field);
+      const control = form.getByRole(field === "city" ? "textbox" : "combobox", { name: new RegExp(`^${field}$`, "i") });
+      await form.getByRole("button", { name: /submit pilot application/i }).click();
+      await expect(control).toBeFocused();
+      await expect(control).toHaveAccessibleDescription(`Field "${field}" cannot be empty.`);
+      await expect(form.getByRole("status")).toHaveCount(0);
+    });
+  }
+
+  test("handles transient failure then retries successfully with retained input", async ({ page }, testInfo) => {
     let attempt = 0;
     await page.route("**/api/pilot-applications", async (route, request) => {
       attempt += 1;
@@ -107,7 +122,7 @@ test.describe("US2 pilot application submit flow", () => {
     await page.goto("/#apply");
     const form = page.locator("section#apply form");
 
-    const uniqueSuffix = `${Date.now()}`;
+    const uniqueSuffix = `${Date.now()}-${testInfo.workerIndex}`;
     await fillRequiredFields(uniqueSuffix, form);
 
     await form.getByRole("button", { name: /submit pilot application/i }).click();
@@ -116,6 +131,9 @@ test.describe("US2 pilot application submit flow", () => {
     await expect(form.getByLabel(/clinic\/practice name/i)).toHaveValue(`Retry Clinic ${uniqueSuffix}`);
     await expectLabeledSelection(form, /^role/i, "manager", ROLE_LABEL_BY_VALUE.manager);
     await expect(form.getByLabel(/work email/i)).toHaveValue(`ops+${uniqueSuffix}@clinic.example`);
+    await expect(form.getByRole("textbox", { name: /^city$/i })).toHaveValue("Austin");
+    await expectLabeledSelection(form, /^state$/i, "TX", /^texas$/i);
+    await expect(form.getByLabel(/phone number/i)).toHaveValue("");
 
     await form.getByRole("button", { name: /submit pilot application/i }).click();
 
@@ -148,7 +166,16 @@ test.describe("US2 pilot application submit flow", () => {
     await form.getByLabel(/contact person name/i).fill("  Dr.   Sara   Ahmed  ");
     await form.getByLabel(/clinic\/practice name/i).fill("  Bright   Smile Clinic  ");
     await form.getByLabel(/work email/i).fill("  Owner@BrightSmile.EXAMPLE  ");
-    await form.getByLabel(/location/i).fill("  Cairo   Egypt  ");
+    await form.getByRole("textbox", { name: /^city$/i }).fill("  San   Antonio  ");
+    await chooseLabeledOption(form, /^state$/i, "TX", /^texas$/i);
+    const phone = form.getByLabel(/phone number/i);
+    await phone.fill("555");
+    await form.getByRole("button", { name: /submit pilot application/i }).click();
+    await expect(phone).toBeFocused();
+    await expect(phone).toHaveAccessibleDescription(/valid US phone number/i);
+    await expect(form.getByRole("alert")).toContainText(/phone number:/i);
+    expect(capturedPayload).toBeNull();
+    await phone.fill("(202) 555-0123");
     await chooseLabeledOption(form, /^role/i, "owner", ROLE_LABEL_BY_VALUE.owner);
     await chooseLabeledOption(form, /monthly consult volume/i, "6-15", VOLUME_LABEL_BY_VALUE["6-15"]);
     await form.getByLabel(/notes/i).fill("  Interested in pilot launch timing.\nPlease follow up next week.  ");
@@ -172,7 +199,10 @@ test.describe("US2 pilot application submit flow", () => {
     expect(typeof payload.practice).toBe("string");
     expect((payload.practice as string).trim()).toBe("Bright   Smile Clinic");
     expect(payload.email).toBe("Owner@BrightSmile.EXAMPLE");
-    expect(payload.location).toBe("Cairo   Egypt");
+    expect((payload.city as string).trim()).toBe("San   Antonio");
+    expect(payload.state).toBe("TX");
+    expect(payload.phone).toBe("(202) 555-0123");
+    expect(payload).not.toHaveProperty("location");
     expect(payload.notes).toBe("Interested in pilot launch timing.\nPlease follow up next week.");
     expect((payload.submittedAt as number) - (payload.startedAt as number)).toBeGreaterThanOrEqual(0);
   });

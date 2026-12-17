@@ -39,7 +39,9 @@ const seedPilotApplication = async (
     role: string;
     email: string;
     volume: string;
-    location?: string;
+    city: string;
+    state: string;
+    phone?: string;
   }
 ) => {
   const now = Date.now();
@@ -82,7 +84,9 @@ test.describe("US3 ops retrieval flow", () => {
       role: "manager",
       email: `ops-alpha-${uniqueSuffix}@clinic.example`,
       volume: "1-5",
-      location: "Cairo"
+      city: "Austin",
+      state: "TX",
+      phone: "(202) 555-0123"
     });
     await seedPilotApplication(request, {
       practice: `Beta ${uniqueSuffix}`,
@@ -90,7 +94,8 @@ test.describe("US3 ops retrieval flow", () => {
       role: "owner",
       email: `ops-beta-${uniqueSuffix}@clinic.example`,
       volume: "6-15",
-      location: "Alexandria"
+      city: "Albany",
+      state: "NY"
     });
 
     const today = new Date().toISOString().slice(0, 10);
@@ -103,7 +108,7 @@ test.describe("US3 ops retrieval flow", () => {
     await expect(alphaRow).toBeVisible();
     await expect(
       alphaRow.getByText(
-        `Mina Fares (manager) • ops-alpha-${uniqueSuffix}@clinic.example • Location: Cairo • Volume: 1-5`
+        `Mina Fares (manager) • ops-alpha-${uniqueSuffix}@clinic.example • Phone: +12025550123 • City: Austin • State: TX • Volume: 1-5`
       )
     ).toBeVisible();
     await expect(alphaRow.getByText("submitted")).toBeVisible();
@@ -121,7 +126,8 @@ test.describe("US3 ops retrieval flow", () => {
       role: "other",
       email: `ops-has-data-${uniqueSuffix}@clinic.example`,
       volume: "30+",
-      location: "Giza"
+      city: "Austin",
+      state: "TX"
     });
 
     await page.goto(`/ops/applications?q=no-match-${uniqueSuffix}`);

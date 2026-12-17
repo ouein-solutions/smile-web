@@ -5,13 +5,13 @@ import {
   PROHIBITED_PATIENT_FIELDS
 } from "@/lib/domain/pilot-application";
 import {
-  PILOT_APPLICATION_CANONICAL_V1_KEYS,
+  PILOT_APPLICATION_CANONICAL_V2_KEYS,
   pilotApplicationContractSchema,
   type PilotApplicationContractInput
 } from "@/lib/validation/pilot-application-contract";
 import { type ZodIssue } from "zod";
 
-const ALLOWED_FIELDS = new Set<string>(PILOT_APPLICATION_CANONICAL_V1_KEYS);
+const ALLOWED_FIELDS = new Set<string>(PILOT_APPLICATION_CANONICAL_V2_KEYS);
 const PROHIBITED_PATIENT_FIELD_SET = new Set<string>(PROHIBITED_PATIENT_FIELDS);
 
 function mapZodIssue(issue: ZodIssue): ValidationIssue[] {

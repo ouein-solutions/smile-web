@@ -6,6 +6,8 @@ const buildValidPayload = (overrides: Record<string, unknown> = {}) => ({
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  city: "Austin",
+  state: "TX",
   role: "owner",
   ...overrides
 });
@@ -23,7 +25,9 @@ describe("validatePilotApplicationPayload", () => {
       name: "  Dr.   Sara   Ahmed  ",
       practice: "  Bright   Smile Clinic  ",
       email: "  Owner@BrightSmile.EXAMPLE  ",
-      location: "  Cairo   Egypt  ",
+      city: "  San   Antonio  ",
+      state: " tx ",
+      phone: " +1 (202) 555-0123 ",
       role: " owner ",
       volume: "6-15",
       notes: "  Interested in pilot launch timing.\nPlease follow up next week.  ",
@@ -37,7 +41,9 @@ describe("validatePilotApplicationPayload", () => {
       name: "Dr. Sara Ahmed",
       practice: "Bright Smile Clinic",
       email: "Owner@brightsmile.example",
-      location: "Cairo Egypt",
+      city: "San Antonio",
+      state: "TX",
+      phone: "+12025550123",
       role: "owner",
       volume: "6-15",
       notes: "Interested in pilot launch timing.\nPlease follow up next week.",
@@ -50,6 +56,8 @@ describe("validatePilotApplicationPayload", () => {
       buildValidPayload({
         name: undefined,
         practice: undefined,
+        city: undefined,
+        state: undefined,
         role: undefined
       })
     );
@@ -59,15 +67,17 @@ describe("validatePilotApplicationPayload", () => {
       expect.arrayContaining([
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "practice", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" })
       ])
     );
   });
 
-  it("rejects unsupported v1 payload keys, including consent/ack variants", () => {
+  it("rejects the legacy location key and unsupported consent/ack variants", () => {
     const result = validatePilotApplicationPayload(
       buildValidPayload({
-        phone: "+201001112223",
+        location: "Austin, TX",
         roleTitle: "Founder",
         consent: true,
         consentGiven: true,
@@ -79,7 +89,7 @@ describe("validatePilotApplicationPayload", () => {
     expect(result.ok).toBe(false);
     expect(result.issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "phone", code: "UNSUPPORTED_FIELD" }),
+        expect.objectContaining({ field: "location", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "roleTitle", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consent", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consentGiven", code: "UNSUPPORTED_FIELD" }),
@@ -140,23 +150,44 @@ describe("validatePilotApplicationPayload", () => {
     );
   });
 
-  it("enforces location optional boundaries (2..120 when provided)", () => {
-    const emptyOptional = validatePilotApplicationPayload(buildValidPayload({ location: "   " }));
-    const minValid = validatePilotApplicationPayload(buildValidPayload({ location: "CA" }));
-    const maxValid = validatePilotApplicationPayload(buildValidPayload({ location: "C".repeat(120) }));
-    const tooShort = validatePilotApplicationPayload(buildValidPayload({ location: "C" }));
-    const tooLong = validatePilotApplicationPayload(buildValidPayload({ location: "C".repeat(121) }));
+  it("requires a city with the existing place-name boundaries", () => {
+    expect(validatePilotApplicationPayload(buildValidPayload({ city: "Ab" })).ok).toBe(true);
+    expect(validatePilotApplicationPayload(buildValidPayload({ city: "C".repeat(120) })).ok).toBe(true);
+    for (const city of ["   ", "C", "C".repeat(121), "New\u000bYork", "<Austin>"]) {
+      expect(validatePilotApplicationPayload(buildValidPayload({ city })).issues).toContainEqual(
+        expect.objectContaining({ field: "city", code: "INVALID_FIELD_VALUE" })
+      );
+    }
+  });
 
-    expect(emptyOptional.ok).toBe(true);
-    expect(emptyOptional.data?.location).toBeUndefined();
-    expect(minValid.ok).toBe(true);
-    expect(maxValid.ok).toBe(true);
-    expect(tooShort.issues).toEqual(
-      expect.arrayContaining([expect.objectContaining({ field: "location", code: "INVALID_FIELD_VALUE" })])
-    );
-    expect(tooLong.issues).toEqual(
-      expect.arrayContaining([expect.objectContaining({ field: "location", code: "INVALID_FIELD_VALUE" })])
-    );
+  it("accepts US state and territory codes only", () => {
+    for (const state of ["tx", " DC ", "GU", "PR", "VI", "AS", "MP"]) {
+      expect(validatePilotApplicationPayload(buildValidPayload({ state })).data?.state).toBe(state.trim().toUpperCase());
+    }
+    for (const state of ["", "ON", "Texas", "template"]) {
+      expect(validatePilotApplicationPayload(buildValidPayload({ state })).issues).toContainEqual(
+        expect.objectContaining({ field: "state", code: "INVALID_FIELD_VALUE" })
+      );
+    }
+  });
+
+  it("omits blank phone and normalizes domestic and +1 phone formats", () => {
+    for (const phone of [undefined, "", "  "]) {
+      const result = validatePilotApplicationPayload(buildValidPayload({ phone }));
+      expect(result.ok).toBe(true);
+      expect(result.data?.phone).toBeUndefined();
+    }
+    for (const phone of ["2025550123", "(202) 555-0123", "1.202.555.0123", "+1 202 555 0123"]) {
+      expect(validatePilotApplicationPayload(buildValidPayload({ phone })).data?.phone).toBe("+12025550123");
+    }
+  });
+
+  it("rejects malformed, extended, and non-US numbers, including other +1 regions", () => {
+    for (const phone of ["123", "+1 (416) 555-0123", "+44 7400 123456", "202-555-0123 x1", "<2025550123>", "0".repeat(33)]) {
+      expect(validatePilotApplicationPayload(buildValidPayload({ phone })).issues).toContainEqual(
+        expect.objectContaining({ field: "phone", code: "INVALID_FIELD_VALUE", message: expect.stringMatching(/valid US phone number/) })
+      );
+    }
   });
 
   it("enforces role enum values with trim normalization", () => {

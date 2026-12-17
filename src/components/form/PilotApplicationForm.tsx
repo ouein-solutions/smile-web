@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PATIENT_DATA_EXCLUSION_MESSAGE, type ValidationIssue } from "@/lib/domain/pilot-application";
 import { PROTOTYPE_COPY } from "@/lib/content/prototype-copy";
 import {
+  PILOT_APPLICATION_PHONE_MAX_LENGTH,
   PILOT_APPLICATION_ROLE_OPTIONS,
   PILOT_APPLICATION_VOLUME_OPTIONS,
   type PilotApplicationContractInput,
@@ -23,13 +24,16 @@ import {
 } from "@/lib/validation/pilot-application-contract";
 import { mapIssueToFeedback, summarizeIssueFeedback } from "@/lib/validation/issue-taxonomy";
 import { validatePilotApplicationPayload } from "@/lib/validation/pilot-application-schema";
+import { US_STATE_LABELS } from "@/lib/validation/us-state-options";
 import { usePilotSubmit } from "./usePilotSubmit";
 
 type PilotFormValues = {
   name: string;
   practice: string;
   email: string;
-  location: string;
+  city: string;
+  state: string;
+  phone: string;
   role: PilotApplicationRole | "";
   volume: PilotApplicationVolume | "";
   notes: string;
@@ -40,12 +44,11 @@ type FieldName = keyof PilotFormValues;
 type FieldElement = HTMLElement;
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-type TextFieldName = "name" | "practice" | "email" | "location";
+type TextFieldName = "name" | "practice" | "email" | "city" | "phone";
 type TextFieldConfig = Readonly<{
   id: string;
   name: TextFieldName;
   label: string;
-  legacyPrefix?: string;
   required?: boolean;
   type?: HTMLInputTypeAttribute;
   autoComplete?: string;
@@ -61,7 +64,9 @@ const EMPTY_FORM_VALUES: PilotFormValues = {
   name: "",
   practice: "",
   email: "",
-  location: "",
+  city: "",
+  state: "",
+  phone: "",
   role: "",
   volume: "",
   notes: "",
@@ -97,14 +102,21 @@ const TEXT_FIELDS: readonly TextFieldConfig[] = [
     maxLength: 254
   },
   {
-    id: "f-location",
-    name: "location",
-    label: "City and state",
-    legacyPrefix: "Location",
+    id: "f-city",
+    name: "city",
+    label: "City",
+    required: true,
     autoComplete: "address-level2",
     maxLength: 120,
-    placeholder: "e.g. Austin, TX",
-    legacyLabel: "Location"
+    placeholder: "e.g. Austin"
+  },
+  {
+    id: "f-phone",
+    name: "phone",
+    label: "Phone number",
+    type: "tel",
+    autoComplete: "tel",
+    maxLength: PILOT_APPLICATION_PHONE_MAX_LENGTH
   }
 ];
 
@@ -162,6 +174,19 @@ const mapFieldErrors = (issues: readonly ValidationIssue[]): FieldErrors => {
   return nextErrors;
 };
 
+function FieldIndicator({ required }: Readonly<{ required?: boolean }>) {
+  return (
+    <>
+      {" "}
+      {required ? (
+        <span aria-hidden="true" className="text-[#7c2430] before:content-['*']" />
+      ) : (
+        <span className="font-normal text-[#4b5b62]">(optional)</span>
+      )}
+    </>
+  );
+}
+
 function InputField({
   field,
   value,
@@ -183,8 +208,8 @@ function InputField({
   return (
     <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
       <label htmlFor={field.id} className="text-sm font-medium text-[#16232b]">
-        {field.legacyPrefix ? <span className="sr-only">{`${field.legacyPrefix} `}</span> : null}
         {field.label}
+        <FieldIndicator required={field.required} />
         {field.legacyLabel ? <span className="sr-only">{` (${field.legacyLabel})`}</span> : null}
       </label>
       <Input
@@ -218,6 +243,7 @@ export function PilotApplicationForm() {
   const startedAtRef = useRef<number>(Date.now());
   const summaryRef = useRef<HTMLDivElement | null>(null);
   const sentTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const submitButtonRef = useRef<HTMLButtonElement | null>(null);
   const fieldRefs = useRef<Partial<Record<FieldName, FieldElement | null>>>({});
   const { submitState, submitError, submitApplication, resetSubmitState } = usePilotSubmit();
 
@@ -229,7 +255,9 @@ export function PilotApplicationForm() {
     practice: formValues.practice,
     email: formValues.email,
     role: formValues.role as PilotApplicationRole,
-    location: toOptionalValue(formValues.location),
+    city: formValues.city,
+    state: formValues.state,
+    phone: toOptionalValue(formValues.phone),
     volume: formValues.volume === "" ? undefined : (formValues.volume as PilotApplicationVolume),
     notes: toOptionalValue(formValues.notes),
     website: formValues.website
@@ -267,7 +295,11 @@ export function PilotApplicationForm() {
     focusFeedbackTarget(firstInvalidField ?? null);
   };
 
-  const validateField = (fieldName: FieldName) => {
+  const validateBlurredField = (fieldName: FieldName, event: FocusEvent<HTMLElement>) => {
+    if (submitButtonRef.current && event.relatedTarget === submitButtonRef.current) {
+      return;
+    }
+
     const validationResult = validatePilotApplicationPayload(buildPayload());
     if (validationResult.ok) {
       clearFieldError(fieldName);
@@ -363,11 +395,10 @@ export function PilotApplicationForm() {
       id="pilot-form"
       action="/api/pilot-applications"
       method="post"
-      className="flex flex-col gap-5"
       onSubmit={handleSubmit}
       noValidate
     >
-      <div id="apply-form-wrap" hidden={isSent}>
+      <div id="apply-form-wrap" hidden={isSent} className={isSent ? undefined : "flex flex-col gap-5"}>
         <div className="sr-only" aria-hidden="true">
           <p>Required fields are marked with *.</p>
           <p>Optional fields can be left blank.</p>
@@ -397,7 +428,7 @@ export function PilotApplicationForm() {
             value={formValues.name}
             error={fieldErrors.name}
             onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateField(event.currentTarget.name as FieldName)}
+            onBlur={(event) => validateBlurredField("name", event)}
             inputRef={registerFieldRef("name")}
           />
 
@@ -405,6 +436,7 @@ export function PilotApplicationForm() {
             <label htmlFor="f-role" className="text-sm font-medium text-[#16232b]">
               <span className="sr-only">Role</span>
               Your role
+              <FieldIndicator required />
             </label>
             <Select
               name="role"
@@ -422,7 +454,7 @@ export function PilotApplicationForm() {
                 id="f-role"
                 aria-invalid={Boolean(fieldErrors.role) || undefined}
                 aria-describedby={fieldErrors.role ? "f-role-error" : undefined}
-                onBlur={() => validateField("role")}
+                onBlur={(event) => validateBlurredField("role", event)}
                 ref={registerFieldRef("role") as (element: HTMLButtonElement | null) => void}
               >
                 <SelectValue placeholder="Select one" />
@@ -447,7 +479,7 @@ export function PilotApplicationForm() {
             value={formValues.practice}
             error={fieldErrors.practice}
             onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateField(event.currentTarget.name as FieldName)}
+            onBlur={(event) => validateBlurredField("practice", event)}
             inputRef={registerFieldRef("practice")}
           />
 
@@ -456,22 +488,67 @@ export function PilotApplicationForm() {
             value={formValues.email}
             error={fieldErrors.email}
             onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateField(event.currentTarget.name as FieldName)}
+            onBlur={(event) => validateBlurredField("email", event)}
             inputRef={registerFieldRef("email")}
           />
 
           <InputField
             field={TEXT_FIELDS[3]}
-            value={formValues.location}
-            error={fieldErrors.location}
+            value={formValues.city}
+            error={fieldErrors.city}
             onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateField(event.currentTarget.name as FieldName)}
-            inputRef={registerFieldRef("location")}
+            onBlur={(event) => validateBlurredField("city", event)}
+            inputRef={registerFieldRef("city")}
+          />
+
+          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
+            <label htmlFor="f-state" className="text-sm font-medium text-[#16232b]">
+              State
+              <FieldIndicator required />
+            </label>
+            <Select
+              name="state"
+              autoComplete="address-level1"
+              required
+              value={formValues.state}
+              onValueChange={(state) => {
+                setFormValues((current) => ({ ...current, state }));
+                clearFieldError("state");
+              }}
+            >
+              <SelectTrigger
+                id="f-state"
+                aria-invalid={Boolean(fieldErrors.state) || undefined}
+                aria-describedby={fieldErrors.state ? "f-state-error" : undefined}
+                onBlur={(event) => validateBlurredField("state", event)}
+                ref={registerFieldRef("state") as (element: HTMLButtonElement | null) => void}
+              >
+                <SelectValue placeholder="Select a state" />
+              </SelectTrigger>
+              <SelectContent className="flex max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] flex-col">
+                {Object.entries(US_STATE_LABELS).map(([code, label]) => (
+                  <SelectItem key={code} value={code}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldErrors.state ? (
+              <p id="f-state-error" className="text-sm font-medium text-[#7c2430]">{fieldErrors.state}</p>
+            ) : null}
+          </div>
+
+          <InputField
+            field={TEXT_FIELDS[4]}
+            value={formValues.phone}
+            error={fieldErrors.phone}
+            onChange={(event) => handleInputChange(event)}
+            onBlur={(event) => validateBlurredField("phone", event)}
+            inputRef={registerFieldRef("phone")}
           />
 
           <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
             <label htmlFor="f-volume" className="text-sm font-medium text-[#16232b]">
               Cosmetic consults per month
+              <FieldIndicator />
               <span className="sr-only"> (Monthly consult volume)</span>
             </label>
             <Select
@@ -489,7 +566,7 @@ export function PilotApplicationForm() {
                 id="f-volume"
                 aria-invalid={Boolean(fieldErrors.volume) || undefined}
                 aria-describedby={fieldErrors.volume ? "f-volume-error" : undefined}
-                onBlur={() => validateField("volume")}
+                onBlur={(event) => validateBlurredField("volume", event)}
                 ref={registerFieldRef("volume") as (element: HTMLButtonElement | null) => void}
               >
                 <SelectValue placeholder="Select a range" />
@@ -512,8 +589,8 @@ export function PilotApplicationForm() {
 
         <div className="flex flex-col gap-[6px]">
           <label htmlFor="f-notes" className="text-sm font-medium text-[#16232b]">
-            What would make chairside simulation useful for you?{" "}
-            <span className="font-normal text-[#4b5b62]">(optional)</span>
+            What would make chairside simulation useful for you?
+            <FieldIndicator />
             <span className="sr-only"> (Notes)</span>
           </label>
           <Textarea
@@ -525,7 +602,7 @@ export function PilotApplicationForm() {
             aria-describedby={fieldErrors.notes ? "f-notes-error" : undefined}
             value={formValues.notes}
             onChange={handleInputChange}
-            onBlur={() => validateField("notes")}
+            onBlur={(event) => validateBlurredField("notes", event)}
             ref={registerFieldRef("notes")}
           />
           {fieldErrors.notes ? (
@@ -567,7 +644,7 @@ export function PilotApplicationForm() {
             autoComplete="off"
             value={formValues.website}
             onChange={handleInputChange}
-            onBlur={() => validateField("website")}
+            onBlur={(event) => validateBlurredField("website", event)}
             ref={registerFieldRef("website")}
           />
         </div>
@@ -585,9 +662,10 @@ export function PilotApplicationForm() {
         <button
           id="apply-submit"
           type="submit"
+          ref={submitButtonRef}
           disabled={submitState === "submitting"}
           aria-busy={submitState === "submitting"}
-          className="mt-4 inline-flex min-h-[52px] items-center gap-[10px] self-start rounded-full border-0 bg-[#3f6455] px-7 text-base font-semibold text-white transition-colors duration-200 hover:text-[#e3eee8] disabled:opacity-70"
+          className="inline-flex min-h-[52px] items-center gap-[10px] self-start rounded-full border-0 bg-[#3f6455] px-7 text-base font-semibold text-white transition-colors duration-200 hover:text-[#e3eee8] disabled:opacity-70"
         >
           {submitState === "submitting" ? "Submitting..." : "Apply for the pilot"}
           <span className="sr-only"> Submit pilot application</span>

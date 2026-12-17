@@ -19,6 +19,9 @@ interface OpsRetrievalSuccessResponse {
     email: string;
     volume?: string;
     location?: string;
+    city?: string;
+    state?: string;
+    contactPhone?: string;
   }>;
 }
 
@@ -48,7 +51,10 @@ const seedPilotApplications = async (): Promise<void> => {
         contactRole: "Owner",
         email: "laila@beta.example",
         phone: "6-15",
-        city: "Alexandria",
+        city: "Austin, TX",
+        practiceCity: "Austin",
+        state: "TX",
+        contactPhone: "+12025550123",
         status: "accepted",
         submittedAt: new Date("2026-01-15T08:00:00.000Z")
       },
@@ -179,5 +185,19 @@ describe("GET /api/ops/applications", () => {
       location: "Cairo",
       submittedAt: "2026-01-10T08:00:00.000Z"
     });
+    expect(json.applications[0]).not.toHaveProperty("contactPhone");
+    expect(json.applications[0]).not.toHaveProperty("city");
+    expect(json.applications[0]).not.toHaveProperty("state");
+  });
+
+  it("returns the stored contact phone and structured location to authorized ops users", async () => {
+    const authorization = await createAuthHeader({ sub: "ops-reader", roles: ["ops_reader"] });
+    const response = await GET(createRequest("?q=beta", authorization));
+    const json = await readJson<OpsRetrievalSuccessResponse>(response);
+    expect(response.status).toBe(200);
+    expect(json.applications).toMatchObject([{
+      clinicName: "Beta Dental", city: "Austin", state: "TX", location: "Austin, TX",
+      contactPhone: "+12025550123", volume: "6-15"
+    }]);
   });
 });

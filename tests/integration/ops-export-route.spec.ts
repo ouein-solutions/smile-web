@@ -25,6 +25,8 @@ const RECORD_COLUMN_KEYS = [
   "notes"
 ] as const;
 
+const CSV_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "city", "state", "contactPhone"];
+
 interface OpsExportValidationFailureResponse {
   ok: false;
   code: "VALIDATION_FAILED";
@@ -52,8 +54,10 @@ const seedPilotApplications = async (): Promise<void> => {
         contactRole: "Owner",
         email: "laila@beta.example",
         phone: "6-15",
-        city: "Alexandria",
-        country: "Egypt",
+        city: "Austin, TX",
+        practiceCity: "Austin",
+        state: "TX",
+        contactPhone: "+12025550123",
         status: "accepted",
         submittedAt: new Date("2026-01-15T08:00:00.000Z")
       },
@@ -277,10 +281,11 @@ describe("POST /api/ops/applications/export", () => {
       ])
     );
     expect(headerIndex).toBeGreaterThan(0);
+    expect(rows[headerIndex]).toEqual(CSV_COLUMN_KEYS);
 
     const dataRows = rows.slice(headerIndex + 1);
     const expectedRows = await buildExpectedRecordRows(filter);
-    expect(dataRows).toEqual(expectedRows);
+    expect(dataRows).toEqual(expectedRows.map((row) => [...row, "", "", ""]));
 
     const events = await listExportEvents({}, prisma);
     expect(events).toHaveLength(1);
@@ -296,6 +301,21 @@ describe("POST /api/ops/applications/export", () => {
         noFiltersApplied: false
       }
     });
+  });
+
+  it("exports separate contact values as CSV text without changing legacy columns", async () => {
+    const authorization = await createAuthHeader({ sub: "ops-reader", roles: ["ops_reader"] });
+    const response = await POST(createRequest("?format=csv", authorization));
+    expect(response.status).toBe(200);
+    const rows = (await response.text()).split(/\r?\n/).map(parseCsvLine);
+    const legacy = rows.find((row) => row[3] === "Alpha Dental");
+    expect(legacy?.[7]).toBe("1-5");
+    expect(legacy?.[9]).toBe("Cairo");
+    expect(legacy?.slice(-3)).toEqual(["", "", ""]);
+    const current = rows.find((row) => row[3] === "Beta Dental");
+    expect(current?.[7]).toBe("6-15");
+    expect(current?.[9]).toBe("Austin, TX");
+    expect(current?.slice(-3)).toEqual(["Austin", "TX", "'+12025550123"]);
   });
 
   it("returns metadata-complete XLSX export with retrieval parity and audit event", async () => {

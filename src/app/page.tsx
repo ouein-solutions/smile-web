@@ -1,5 +1,6 @@
 import {
   ApplySection,
+  EvidenceSection,
   ExampleSection,
   FaqSection,
   HeaderSection,
@@ -17,6 +18,7 @@ export default function HomePage() {
       <HeaderSection />
       <HeroSection />
       <ValueGapSection />
+      <EvidenceSection />
       <HowItWorksSection />
       <ExampleSection />
       <WhySection />

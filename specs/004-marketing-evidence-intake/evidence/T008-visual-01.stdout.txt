@@ -1,0 +1,154 @@
+
+> smile-web@0.1.0 test:e2e
+> playwright test --project=parity-desktop --project=parity-mobile --workers=2 --output .temp/feature-004-browser/20261217-224935693 --grep verifies evidence charts|preserves apply-flow behavior parity
+
+
+Running 4 tests using 2 workers
+
+  ✓  2 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (3.6s)
+  ✓  3 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (3.6s)
+  ✘  1 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (30.6s)
+  ✘  4 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (30.5s)
+
+
+  1) [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Users\fm385001\AppData\Local\ms-playwright\chromium_headless_shell-1254\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\fm385001\AppData\Local\Temp\playwright_chromiumdev_profile-oojyrr --remote-debugging-pipe --no-startup-window
+    <launched> pid=33912
+    [pid=33912][err] [1217/224953.741:INFO:CONSOLE:25631] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.development.js (25631)
+    [pid=33912] <gracefully close start>
+    Call log:
+      - waiting for getByRole('option', { name: /^texas$/i })
+        - locator resolved to <div role="option" tabindex="-1" aria-selected="false" data-state="unchecked" data-radix-collection-item="" aria-labelledby="radix-_r_3n_" class="relative flex min-h-10 cursor-default select-none items-center rounded-[2px] px-[12px] py-2 text-sm text-[#16232b] outline-none data-[highlighted]:bg-[#f1f3ef] data-[state=checked]:font-medium">…</div>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        51 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - element is outside of the viewport
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      235 |
+      236 |   await field.click();
+    > 237 |   await field.page().getByRole("option", { name: optionLabel }).click();
+          |                                                                 ^
+      238 | };
+      239 |
+      240 | const expectLabeledSelection = async (
+        at chooseLabeledOption (R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:237:65)
+        at fillRequiredFields (R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:275:3)
+        at R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:1151:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Users\fm385001\AppData\Local\ms-playwright\chromium_headless_shell-1254\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\fm385001\AppData\Local\Temp\playwright_chromiumdev_profile-t2Nr76 --remote-debugging-pipe --no-startup-window
+    <launched> pid=26940
+    [pid=26940][err] [1217/224958.507:INFO:CONSOLE:25631] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.development.js (25631)
+    [pid=26940][err] [1217/225002.133:INFO:CONSOLE:25631] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.development.js (25631)
+    [pid=26940] <gracefully close start>
+    Call log:
+      - waiting for getByRole('option', { name: /^texas$/i })
+        - locator resolved to <div role="option" tabindex="-1" aria-selected="false" data-state="unchecked" data-radix-collection-item="" aria-labelledby="radix-_r_3n_" class="relative flex min-h-10 cursor-default select-none items-center rounded-[2px] px-[12px] py-2 text-sm text-[#16232b] outline-none data-[highlighted]:bg-[#f1f3ef] data-[state=checked]:font-medium">…</div>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        50 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - element is outside of the viewport
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      235 |
+      236 |   await field.click();
+    > 237 |   await field.page().getByRole("option", { name: optionLabel }).click();
+          |                                                                 ^
+      238 | };
+      239 |
+      240 | const expectLabeledSelection = async (
+        at chooseLabeledOption (R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:237:65)
+        at fillRequiredFields (R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:275:3)
+        at R:\ev\marketing\tests\e2e\us1-prototype-parity.spec.ts:1151:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-224935693\us1-prototype-parity-US1-p-cedb9--error-success-reset-states-parity-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states 
+    [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states 
+  2 passed (1.0m)

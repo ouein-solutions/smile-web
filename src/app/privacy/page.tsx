@@ -31,8 +31,8 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-2xl font-semibold">What we collect</h2>
           <p>
             We collect practice and contact information submitted through the pilot application flow
-            (for example contact name, practice name, role, work email, location, consult volume, and
-            optional notes).
+            (for example contact name, practice name, role, work email, practice city and state,
+            consult volume, optional business phone number, and optional notes).
           </p>
           <p>
             We do <strong>not</strong> request patient photos or patient clinical data on this site.
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-3">
           <h2 className="text-2xl font-semibold">How we use information</h2>
           <ul className="list-disc space-y-2 pl-5">
-            <li>Review pilot fit and contact practices about next steps.</li>
+            <li>Review pilot fit and follow up with practices using the business contact details they provide.</li>
             <li>Operate internal pilot-intake reporting for authorized OUEIN operations users.</li>
             <li>Maintain security and anti-spam protections for the application flow.</li>
           </ul>

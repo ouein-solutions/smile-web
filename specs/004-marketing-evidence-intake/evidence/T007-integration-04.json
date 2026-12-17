@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "integration",
+  "attempt": 4,
+  "executable": "node.exe",
+  "arguments": [
+    "node_modules/prisma/build/index.js",
+    "migrate",
+    "deploy"
+  ],
+  "command": "node.exe node_modules/prisma/build/index.js migrate deploy",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T23:01:23.7790021+02:00",
+  "finishedAt": "2026-12-17T23:01:25.1932063+02:00",
+  "durationMs": 1414,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-integration-04.stdout.txt",
+  "stderrFile": "T007-integration-04.stderr.txt",
+  "stdoutSha256": "564B9292355190BAA317A722566C909C4E931DD97B8D2749434EC0FBFBB5F888",
+  "stderrSha256": "75066079154E16278B8BBB61E3A8FED567403E1667EDA92AD7C8EEAB0CDA5879"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "e2e",
+  "attempt": 3,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test:e2e",
+    "--",
+    "--workers=2",
+    "--output",
+    ".temp/feature-004-browser/20261217-230120816"
+  ],
+  "command": "npm.cmd run test:e2e -- --workers=2 --output .temp/feature-004-browser/20261217-230120816",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T23:01:27.4029253+02:00",
+  "finishedAt": "2026-12-17T23:03:24.4837895+02:00",
+  "durationMs": 117081,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-e2e-03.stdout.txt",
+  "stderrFile": "T007-e2e-03.stderr.txt",
+  "stdoutSha256": "EE71FA472F83BDD09447C1FEF41524B9D2573269F113122E89671366935AA9A5",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

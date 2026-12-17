@@ -1,0 +1,17 @@
+
+> smile-web@0.1.0 test:e2e
+> playwright test --project=parity-desktop --project=parity-mobile --workers=2 --output .temp/feature-004-browser/20261218-000653595-selectors tests/e2e/us1-prototype-parity.spec.ts tests/e2e/us2-pilot-submit.spec.ts --grep preserves apply-flow behavior parity|blocks an empty|submits canonical payload values
+
+
+Running 8 tests using 2 workers
+
+  ✓  1 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty city and focuses the invalid control (3.4s)
+  ✓  2 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (4.2s)
+  ✓  3 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty state and focuses the invalid control (2.9s)
+  ✓  4 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (2.9s)
+  ✓  5 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (4.0s)
+  ✓  6 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty city and focuses the invalid control (3.2s)
+  ✓  7 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty state and focuses the invalid control (3.0s)
+  ✓  8 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (3.5s)
+
+  8 passed (25.6s)

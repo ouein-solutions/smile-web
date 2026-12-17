@@ -1,0 +1,16 @@
+Datasource "db": PostgreSQL database "smile_web_test", schema "public" at "127.0.0.1:58520"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110120308_init_pilot_intake`
+Applying migration `20261217223000_add_pilot_contact_fields`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110120308_init_pilot_intake/
+    └─ migration.sql
+  └─ 20261217223000_add_pilot_contact_fields/
+    └─ migration.sql
+
+All migrations have been successfully applied.

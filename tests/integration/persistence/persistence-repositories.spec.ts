@@ -1,18 +1,22 @@
+import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
+import { Client } from "pg";
 import {
   createPilotApplication,
   getPilotApplicationById,
   listPilotApplications
 } from "@/lib/persistence/pilot-application-repository";
 import { listExportEvents, recordExportEvent } from "@/lib/persistence/export-event-repository";
+import { assertIsolatedTestDatabaseUrl } from "../../../scripts/test-db/lifecycle";
 
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error("DATABASE_URL must be set for persistence integration tests.");
 }
+assertIsolatedTestDatabaseUrl(connectionString);
 
 const client = new PrismaClient({
   adapter: new PrismaPg({ connectionString })
@@ -40,7 +44,9 @@ describe("persistence repositories", () => {
         role: "owner",
         email: "owner@brightsmile.example",
         volume: "6-15",
-        location: "Cairo",
+        city: "Austin",
+        state: "TX",
+        phone: "+12025550123",
         notes: "Interested in pilot launch timing."
       },
       client
@@ -56,9 +62,33 @@ describe("persistence repositories", () => {
       contactRole: "owner",
       email: "owner@brightsmile.example",
       volume: "6-15",
-      location: "Cairo",
+      location: "Austin, TX",
+      city: "Austin",
+      state: "TX",
+      contactPhone: "+12025550123",
       status: "submitted"
     });
+  });
+
+  it("preserves a row inserted before the contact-field migration", async () => {
+    const database = new Client({ connectionString });
+    await database.connect();
+    try {
+      await database.query("BEGIN");
+      await database.query("CREATE SCHEMA feature_004_migration_test");
+      await database.query("SET LOCAL search_path TO feature_004_migration_test");
+      await database.query(await readFile("prisma/migrations/20261110120308_init_pilot_intake/migration.sql", "utf8"));
+      await database.query(
+        'INSERT INTO "PilotApplication" ("id", "clinicName", "contactName", "contactRole", "email", "phone", "city", "updatedAt") ' +
+        'VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)',
+        ["legacy-004", "Synthetic Clinic", "Synthetic Contact", "owner", "legacy@clinic.example", "16-30", "Old location text,  preserved"]
+      );
+      await database.query(await readFile("prisma/migrations/20261217223000_add_pilot_contact_fields/migration.sql", "utf8"));
+      const { rows } = await database.query('SELECT "city", "phone", "practiceCity", "state", "contactPhone" FROM "PilotApplication" WHERE "id" = $1', ["legacy-004"]);
+      expect(rows).toEqual([{ city: "Old location text,  preserved", phone: "16-30", practiceCity: null, state: null, contactPhone: null }]);
+    } finally {
+      await database.end();
+    }
   });
 
   it("filters pilot applications by status, date range, and query", async () => {

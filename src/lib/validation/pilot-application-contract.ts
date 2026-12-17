@@ -1,10 +1,14 @@
+import parsePhoneNumber from "libphonenumber-js/max";
 import { z } from "zod";
+import { US_STATE_LABELS } from "@/lib/validation/us-state-options";
 
-export const PILOT_APPLICATION_CANONICAL_V1_KEYS = [
+export const PILOT_APPLICATION_CANONICAL_V2_KEYS = [
   "name",
   "practice",
   "email",
-  "location",
+  "city",
+  "state",
+  "phone",
   "role",
   "volume",
   "notes",
@@ -13,6 +17,7 @@ export const PILOT_APPLICATION_CANONICAL_V1_KEYS = [
 
 export const PILOT_APPLICATION_ROLE_OPTIONS = ["owner", "associate", "manager", "other"] as const;
 export const PILOT_APPLICATION_VOLUME_OPTIONS = ["1-5", "6-15", "16-30", "30+"] as const;
+export const PILOT_APPLICATION_PHONE_MAX_LENGTH = 32;
 
 export type PilotApplicationRole = (typeof PILOT_APPLICATION_ROLE_OPTIONS)[number];
 export type PilotApplicationVolume = (typeof PILOT_APPLICATION_VOLUME_OPTIONS)[number];
@@ -21,7 +26,9 @@ export interface PilotApplicationContractInput {
   name: string;
   practice: string;
   email: string;
-  location?: string;
+  city: string;
+  state: string;
+  phone?: string;
   role: PilotApplicationRole;
   volume?: PilotApplicationVolume;
   notes?: string;
@@ -37,6 +44,8 @@ const NAME_PATTERN = /^[\p{L}\p{M} .'-]+$/u;
 const PRACTICE_PATTERN = /^[\p{L}\p{M}\p{N} &.'/()\-]+$/u;
 const LOCATION_PATTERN = /^[\p{L}\p{M}\p{N} ,.'/#\-]+$/u;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?[0-9(). -]+$/;
+const US_PHONE_REGIONS = new Set(["US", "AS", "GU", "MP", "PR", "VI"]);
 
 const collapseInternalSpaces = (value: string): string => value.replace(/[^\S\r\n]+/g, " ").trim();
 
@@ -177,41 +186,58 @@ const emailFieldSchema = requiredStringField("email")
     }
   });
 
-const locationFieldSchema = optionalStringField("location")
-  .transform((value) => (value ? collapseInternalSpaces(value) : undefined))
+const cityFieldSchema = requiredStringField("city")
   .superRefine((value, ctx) => {
-    if (value === undefined) {
-      return;
-    }
-
-    if (value.length < 2 || value.length > 120) {
+    const city = collapseInternalSpaces(value);
+    if (city.length < 2 || city.length > 120) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Field "location" must be between 2 and 120 characters when provided.'
+        message: 'Field "city" must be between 2 and 120 characters.'
       });
     }
 
     if (CONTROL_CHARACTER_PATTERN.test(value)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Field "location" contains unsupported control characters.'
+        message: 'Field "city" contains unsupported control characters.'
       });
     }
 
     if (MARKUP_DELIMITER_PATTERN.test(value)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Field "location" contains unsupported markup delimiters.'
+        message: 'Field "city" contains unsupported markup delimiters.'
       });
     }
 
-    if (!LOCATION_PATTERN.test(value)) {
+    if (!LOCATION_PATTERN.test(city)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Field "location" contains unsupported characters.'
+        message: 'Field "city" contains unsupported characters.'
       });
     }
-  });
+  })
+  .transform(collapseInternalSpaces);
+
+const stateFieldSchema = requiredStringField("state")
+  .transform((value) => value.toUpperCase())
+  .refine((value) => Object.hasOwn(US_STATE_LABELS, value), "Select a valid US state or territory.");
+
+const phoneFieldSchema = optionalStringField("phone").transform((value, ctx) => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const phone = value.length <= PILOT_APPLICATION_PHONE_MAX_LENGTH && PHONE_PATTERN.test(value)
+    ? parsePhoneNumber(value, { defaultCountry: "US", extract: false })
+    : undefined;
+  if (!phone?.country || !US_PHONE_REGIONS.has(phone.country) || phone.ext || !phone.isValid()) {
+    ctx.addIssue({ code: "custom", message: "Enter a valid US phone number, such as (202) 555-0123." });
+    return z.NEVER;
+  }
+
+  return phone.number;
+});
 
 const notesFieldSchema = optionalStringField("notes").superRefine((value, ctx) => {
   if (value === undefined) {
@@ -279,7 +305,9 @@ export const pilotApplicationContractSchema: z.ZodType<PilotApplicationContractI
     name: nameFieldSchema,
     practice: practiceFieldSchema,
     email: emailFieldSchema,
-    location: locationFieldSchema,
+    city: cityFieldSchema,
+    state: stateFieldSchema,
+    phone: phoneFieldSchema,
     role: roleFieldSchema,
     volume: volumeFieldSchema,
     notes: notesFieldSchema,

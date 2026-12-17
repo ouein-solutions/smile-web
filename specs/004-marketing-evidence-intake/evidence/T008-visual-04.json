@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T008",
+  "checkType": "visual",
+  "attempt": 4,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test:readiness:prototype",
+    "--",
+    "--",
+    "--output",
+    ".temp/feature-004-browser/20261218-000355057-readiness",
+    "--workers=2"
+  ],
+  "command": "npm.cmd run test:readiness:prototype -- -- --output .temp/feature-004-browser/20261218-000355057-readiness --workers=2",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-18T00:03:56.1376013+02:00",
+  "finishedAt": "2026-12-18T00:05:26.5026228+02:00",
+  "durationMs": 90365,
+  "exitCode": 1,
+  "result": "FAIL",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T008-visual-04.stdout.txt",
+  "stderrFile": "T008-visual-04.stderr.txt",
+  "stdoutSha256": "DA9213C3F7E08EEAAA6B4CB705D5A08BF0204AA8CA860681985503322994A181",
+  "stderrSha256": "0F596599EB84CCA8EAADB00B39D16C1AB366632EB1C99C38E60AE1826BA88C05"
+}
