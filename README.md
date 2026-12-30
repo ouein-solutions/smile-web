@@ -9,13 +9,18 @@ With Node.js, npm, and Docker Desktop running, use these commands from the works
 ```powershell
 npm ci
 npm exec -- prisma generate
-node scripts/prepare-marketing-preview.mjs
 powershell -ExecutionPolicy Bypass -File scripts/test-db/disposable-db.ps1 serve -StateFile .tmp/marketing-preview/manual-db.json -Port 3214
 ```
 
-Open `http://127.0.0.1:3214` and use the language menu to switch to Arabic, Spanish, or German. The optional preparation command accepts a different reference folder as its first argument. It stages six metadata-stripped image pairs in an ignored directory; use the photos only on loopback. Without the photos, the site displays an illustrative comparison. The preview server uses a temporary database and sends no email. Stop the server with Ctrl+C; if interrupted, run the same PowerShell script with `stop -StateFile .tmp/marketing-preview/manual-db.json` to clean up its database.
+Open `http://127.0.0.1:3214` and use the language menu to switch to Arabic, Spanish, or German. The preview server uses a temporary database and sends no email. Stop the server with Ctrl+C; if interrupted, run the same PowerShell script with `stop -StateFile .tmp/marketing-preview/manual-db.json` to clean up its database.
 
 To use your own approved local development database instead, configure the existing database variables locally, apply the migrations only to that database, then run `npm run dev -- --hostname 127.0.0.1`. Set the server-only `MARKETING_UNSUBSCRIBE_SECRET` to a high-entropy secret of at least 32 bytes to enable signed unsubscribe links.
+
+## Approved photos
+
+The six approved dental photo pairs ship with the site as WebP files in [public/images/marketing](public/images/marketing). They load in the Hero and Examples with Next Image in development, Vercel Preview, staging, and production. No local setup or environment flag is needed.
+
+To regenerate these exact approved files, run `node scripts/prepare-marketing-preview.mjs 'R:\ev\marketing-v2-reference'`. The script exports only the six named pairs, strips metadata, and does not crop, stretch, or enlarge the originals. Keep the source files, reference HTML, and unapproved assets outside `public`.
 
 ## Verification
 

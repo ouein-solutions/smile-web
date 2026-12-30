@@ -6,7 +6,6 @@ import { marketingCopy } from "@/lib/content/marketing";
 import { ComparisonGallery, SmileComparison } from "./SmileComparison";
 
 type Localized = { locale?: Locale };
-type Comparisons = Localized & { photos?: boolean };
 
 export function ApplyLink({ label }: { label: string }) {
   return <a className="ou-button ou-button-primary" href="#apply">{label}<ArrowRight className="ou-directional" size={17} aria-hidden="true" /></a>;
@@ -16,7 +15,7 @@ export function HeaderSection({ locale = "en" }: Localized) {
   return <MarketingHeader locale={locale} copy={marketingCopy(locale).nav} />;
 }
 
-export function HeroSection({ locale = "en", photos = false }: Comparisons) {
+export function HeroSection({ locale = "en" }: Localized) {
   const { hero, nav, examples } = marketingCopy(locale);
   return <section id="hero" className="ou-hero ou-band" aria-labelledby="hero-title">
     <BrandMark large />
@@ -30,7 +29,7 @@ export function HeroSection({ locale = "en", photos = false }: Comparisons) {
       </div>
       <div className="ou-hero-showcase">
         <div className="ou-showcase-heading"><span className="ou-kicker">{hero.consultation}</span><span className="ou-ready"><i />{hero.ready}</span></div>
-        <SmileComparison locale={locale} copy={examples} photos={photos} index={5} hero />
+        <SmileComparison locale={locale} copy={examples} index={5} hero />
         <p className="ou-small">{examples.note}</p>
         <p className="ou-showcase-foot"><UsersRound size={17} aria-hidden="true" />{hero.reviewed}</p>
       </div>
@@ -38,12 +37,12 @@ export function HeroSection({ locale = "en", photos = false }: Comparisons) {
   </section>;
 }
 
-export function ExampleSection({ locale = "en", photos = false }: Comparisons) {
+export function ExampleSection({ locale = "en" }: Localized) {
   const { examples, nav } = marketingCopy(locale);
   return <section id="example" className="ou-band ou-band-light" aria-labelledby="example-title">
     <div className="ou-wrap ou-section">
       <div className="ou-heading"><p className="ou-kicker">{nav.example}</p><h2 id="example-title">{examples.title}</h2><p className="ou-lead">{examples.body}</p></div>
-      <ComparisonGallery locale={locale} copy={examples} photos={photos} />
+      <ComparisonGallery locale={locale} copy={examples} />
     </div>
   </section>;
 }

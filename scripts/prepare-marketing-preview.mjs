@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const source = path.resolve(process.argv[2] ?? "../marketing-v2-reference");
-const destination = path.resolve(".tmp/marketing-preview");
+const destination = path.resolve("public/images/marketing");
 const html = await readFile(path.join(source, "Ouein Landing Page - Landing page.html"), "utf8");
 const manifestSource = html.match(/<script type="__bundler\/manifest">\s*([\s\S]*?)<\/script>/)?.[1];
 if (!manifestSource) throw new Error("The reference HTML does not contain its image manifest.");
@@ -21,7 +21,7 @@ const pairs = [
 await mkdir(destination, { recursive: true });
 await Promise.all(pairs.flatMap((pair, index) => pair.map(async (asset, side) => {
   const file = manifest[asset]?.data ? Buffer.from(manifest[asset].data, "base64") : path.join(source, asset);
-  await sharp(file).rotate().resize({ width: 1440, withoutEnlargement: true }).webp({ quality: 87 })
+  await sharp(file).rotate().resize({ width: 1440, withoutEnlargement: true }).toColourspace("srgb").webp({ quality: 87 })
     .toFile(path.join(destination, `case-${index + 1}-${side === 0 ? "before" : "after"}.webp`));
 })));
-console.log(`Prepared ${pairs.length} local-only comparison pairs.`);
+console.log(`Prepared ${pairs.length} approved comparison pairs in public/images/marketing.`);

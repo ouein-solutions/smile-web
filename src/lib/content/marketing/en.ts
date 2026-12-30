@@ -23,8 +23,7 @@ export const en = {
     body: "One consultation photo, and the proposed treatment shown on the patient’s own smile.",
     caseLabel: "Case", choose: "Choose a case", before: "Current smile", after: "Ouein preview",
     slider: "Compare the current smile and Ouein preview", revealed: "Preview visible",
-    note: "Each preview is a simulation, not a treatment result.", previewOnly: "Patient photos are available only in the local preview.",
-    illustration: "Illustrated example of a smile comparison",
+    note: "Each preview is a simulation, not a treatment result.",
     images: [
       { before: "Close-up of the front teeth with one upper front tooth missing.", after: "Simulation filling the gap with a tooth shaped to match its neighbor." },
       { before: "Front view of the teeth with brown and yellow patches on the upper teeth.", after: "Simulation showing a more even shade across the upper and lower teeth." },

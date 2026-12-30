@@ -1,16 +1,39 @@
-import { existsSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { LOCALES, LOCALE_NAMES, localeDirection, localePath } from "../../src/lib/content/locale";
 import { marketingCopy } from "../../src/lib/content/marketing";
 import { COUNTRY_CODES } from "../../src/lib/domain/countries";
 
-const photos = existsSync(".tmp/marketing-preview/case-6-after.webp");
 const pickerCases = {
   en: { width: 1440, query: "Egypt", name: "Egypt", code: "+20" },
   ar: { width: 360, query: "السعودية", name: "المملكة العربية السعودية", code: "+966" },
   es: { width: 390, query: "espana", name: "España", code: "+34" },
   de: { width: 820, query: "Deutschland", name: "Deutschland", code: "+49" }
 };
+
+async function expectPublishedPair(section: Locator, caseNumber: number, labels: { before: string; after: string }) {
+  await expect(section.locator("img")).toHaveCount(2);
+  for (const side of ["before", "after"] as const) {
+    const image = section.getByAltText(labels[side], { exact: true });
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate((element) => {
+      const { currentSrc, naturalWidth } = element as HTMLImageElement;
+      const url = currentSrc && new URL(currentSrc);
+      return naturalWidth > 0 && url && url.pathname === "/_next/image" ? url.searchParams.get("url") : null;
+    })).toBe(`/images/marketing/case-${caseNumber}-${side}.webp`);
+  }
+}
+
+test("serves approved comparison WebPs but not private source assets", async ({ request }) => {
+  for (let caseNumber = 1; caseNumber <= 6; caseNumber += 1) {
+    for (const side of ["before", "after"]) {
+      const response = await request.head(`/images/marketing/case-${caseNumber}-${side}.webp`);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/webp");
+    }
+  }
+  expect((await request.head("/api/marketing-preview/case-6-before.webp")).status()).toBe(404);
+  expect((await request.head("/images/marketing/ouein%202%20.jpeg")).status()).toBe(404);
+});
 
 for (const locale of LOCALES) {
   test(`renders ${locale} across desktop, tablet and phone without console errors`, async ({ page }, testInfo) => {
@@ -31,11 +54,7 @@ for (const locale of LOCALES) {
       await page.setViewportSize({ width, height: 900 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator("#hero-compare")).toBeVisible();
-      if (photos) {
-        const images = page.locator("#hero img");
-        await expect(images).toHaveCount(2);
-        await expect.poll(() => images.evaluateAll((elements) => elements.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
-      }
+      await expectPublishedPair(page.locator("#hero"), 6, copy.examples.images[5]);
       if (locale === "en" || locale === "ar") await page.screenshot({ path: testInfo.outputPath(`${locale}-${width}.png`) });
     }
     expect(errors).toEqual([]);
@@ -58,15 +77,12 @@ for (const locale of LOCALES) {
     await page.locator("#example-title").evaluate((heading) => heading.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect.poll(() => page.locator("#hero").evaluate((hero) => hero.getBoundingClientRect().bottom)).toBeLessThan(60);
     await expect(page.locator(".ou-sticky-apply")).toBeVisible();
-    if (photos) {
-      const numbers = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
-      for (const index of locale === "en" ? [0, 1, 2, 4, 5, 3] : [3]) {
-        await page.getByRole("button", { name: `${copy.examples.caseLabel} ${numbers.format(index + 1)}` }).click();
-        const images = page.locator("#example img");
-        await expect(images).toHaveCount(2);
-        await expect(page.locator("#example").getByAltText(copy.examples.images[index].after)).toBeVisible();
-        await expect.poll(() => images.evaluateAll((elements) => elements.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
-      }
+    const examples = page.locator("#example");
+    const numbers = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
+    await expect(examples.getByRole("group", { name: copy.examples.choose }).getByRole("button")).toHaveCount(6);
+    for (const caseNumber of locale === "en" ? [1, 2, 3, 5, 6, 4] : [4]) {
+      await examples.getByRole("button", { name: `${copy.examples.caseLabel} ${numbers.format(caseNumber)}` }).click();
+      await expectPublishedPair(examples, caseNumber, copy.examples.images[caseNumber - 1]);
     }
     const slider = page.locator("#case-compare");
     await slider.focus();
