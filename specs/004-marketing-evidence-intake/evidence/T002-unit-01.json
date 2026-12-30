@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T002",
+  "checkType": "unit",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test",
+    "--",
+    "tests/unit/sections.spec.tsx"
+  ],
+  "command": "npm.cmd run test -- tests/unit/sections.spec.tsx",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:23:01.9455103+02:00",
+  "finishedAt": "2026-12-17T22:23:22.9025383+02:00",
+  "durationMs": 20957,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T002-unit-01.stdout.txt",
+  "stderrFile": "T002-unit-01.stderr.txt",
+  "stdoutSha256": "4BB08B0EBC6E932C533CCBC64E38667C37914DB62FB0056D054243FC5B40A2ED",
+  "stderrSha256": "0F596599EB84CCA8EAADB00B39D16C1AB366632EB1C99C38E60AE1826BA88C05"
+}

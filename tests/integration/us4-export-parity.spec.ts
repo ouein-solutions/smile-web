@@ -141,6 +141,9 @@ const parseCsvExport = async (response: Response): Promise<{ metadata: Map<strin
 
   const headerIndex = rows.findIndex((row) => row[0] === "id");
   expect(headerIndex).toBeGreaterThan(0);
+  expect(rows[headerIndex]).toEqual([
+    ...RECORD_COLUMN_KEYS, "city", "state", "contactPhone", "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"
+  ]);
 
   const metadataRows = rows.slice(1, headerIndex);
   const metadata = new Map<string, string>();
@@ -178,6 +181,7 @@ const parseXlsxExport = async (response: Response): Promise<{ metadata: Map<stri
     }
   }
   expect(headerRowIndex).toBeGreaterThan(0);
+  expect(worksheet.getRow(headerRowIndex).getCell(RECORD_COLUMN_KEYS.length + 1).value).toBe("contactPhone");
 
   const metadata = new Map<string, string>();
   for (let rowIndex = 2; rowIndex < headerRowIndex; rowIndex += 1) {
@@ -269,7 +273,8 @@ async function expectExportParity(
   expect(response.status).toBe(200);
 
   const parsed = await parseExportFile(response, format);
-  const expectedRows = await buildExpectedRows(filter);
+  const legacyRows = await buildExpectedRows(filter);
+  const expectedRows = format === "csv" ? legacyRows.map((row) => [...row, "", "", "", "not_recorded", "", ""]) : legacyRows;
   const expectedFilterContext = toExpectedFilterContext(filter);
   const expectedMetadataRows = toExpectedMetadataRows(filter);
 

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T003",
+  "checkType": "other",
+  "attempt": 1,
+  "executable": "git.exe",
+  "arguments": [
+    "diff",
+    "--check",
+    "--",
+    "docs/decisions/ADR-006-authoritative-shared-validation-normalization-and-error-semantics.md"
+  ],
+  "command": "git.exe diff --check -- docs/decisions/ADR-006-authoritative-shared-validation-normalization-and-error-semantics.md",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:24:22.7979640+02:00",
+  "finishedAt": "2026-12-17T22:24:23.5534774+02:00",
+  "durationMs": 756,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T003-other-01.stdout.txt",
+  "stderrFile": "T003-other-01.stderr.txt",
+  "stdoutSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

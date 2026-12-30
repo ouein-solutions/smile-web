@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T004",
+  "checkType": "sanity",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "postinstall"
+  ],
+  "command": "npm.cmd run postinstall",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:28:16.5614644+02:00",
+  "finishedAt": "2026-12-17T22:28:18.9485929+02:00",
+  "durationMs": 2387,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T004-sanity-01.stdout.txt",
+  "stderrFile": "T004-sanity-01.stderr.txt",
+  "stdoutSha256": "4AEC5555EA735E303F99E6A8FB5A378AAE06263EAA19D31FDCEE8F4871BBBDC0",
+  "stderrSha256": "75066079154E16278B8BBB61E3A8FED567403E1667EDA92AD7C8EEAB0CDA5879"
+}

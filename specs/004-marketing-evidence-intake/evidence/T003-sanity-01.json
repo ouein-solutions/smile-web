@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T003",
+  "checkType": "sanity",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "install",
+    "--save-exact",
+    "libphonenumber-js",
+    "--no-audit",
+    "--no-fund"
+  ],
+  "command": "npm.cmd install --save-exact libphonenumber-js --no-audit --no-fund",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:24:41.6759076+02:00",
+  "finishedAt": "2026-12-17T22:25:00.0796885+02:00",
+  "durationMs": 18404,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T003-sanity-01.stdout.txt",
+  "stderrFile": "T003-sanity-01.stderr.txt",
+  "stdoutSha256": "D44E2484FF8A7AB0D3C39D4CD93C3D09CF50B1ABDCC1BD6B44EDD93200066BB0",
+  "stderrSha256": "CC2FF88519AD7D5A7CF9FF37A79F400916A7B30795E6C583CEE3CCA1278734FC"
+}

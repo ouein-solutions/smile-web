@@ -1,0 +1,442 @@
+
+> smile-web@0.1.0 test:e2e
+> playwright test --workers=2 --output .temp/feature-004-browser/20261217-225307934
+
+
+Running 53 tests using 2 workers
+
+  ✓   1 [chromium] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (desktop) › shows all required marketing sections and pilot-fit context (2.3s)
+  ✓   2 [chromium] › tests\e2e\bootstrap-smoke.spec.ts:3:1 › homepage bootstraps and shows key marketing shell content (2.4s)
+  ✓   4 [chromium] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (mobile) › shows all required marketing sections and pilot-fit context (2.6s)
+  ✓   3 [chromium] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (desktop) › navigates to same-page sections from primary links (4.1s)
+  -   6 [chromium] › tests\e2e\us1-prototype-parity.spec.ts:621:3 › US1 prototype parity audit › produces objective visual-difference evidence artifacts for prototype vs implementation
+  ✓   5 [chromium] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (mobile) › navigates to same-page sections from primary links (4.3s)
+  ✓   8 [chromium] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (2.6s)
+  ✓   9 [chromium] › tests\e2e\us1-prototype-parity.spec.ts:1095:3 › US1 prototype parity audit › keeps motion behavior reduced-motion-safe (1.4s)
+  ✓   7 [chromium] › tests\e2e\us1-prototype-parity.spec.ts:754:3 › US1 prototype parity audit › verifies required section, navigation-intent, interaction, and apply-form parity baseline (8.7s)
+  ✓  10 [chromium] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (3.1s)
+  ✓  11 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:62:3 › US2 pilot application submit flow › shows patient-data exclusion and invalid-submit guidance (2.8s)
+  ✓  12 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty city and focuses the invalid control (2.6s)
+  ✓  13 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty state and focuses the invalid control (2.2s)
+  ✘  14 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input (7.8s)
+  ✘  15 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (8.1s)
+  ✓  17 [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:64:3 › US3 ops retrieval flow › denies unauthorized retrieval access (682ms)
+  ✘  18 [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:76:3 › US3 ops retrieval flow › shows filtered retrieval rows through the ops retrieval view (473ms)
+  ✘  16 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes (3.2s)
+  ✘  19 [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:119:3 › US3 ops retrieval flow › renders explicit empty state when active retrieval filters match no records (516ms)
+  ✘  21 [chromium] › tests\e2e\us4-ops-export.spec.ts:291:3 › US4 ops export flow › exports full and filtered records in CSV/XLSX with metadata and retrieval parity (819ms)
+  ✓  20 [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:140:3 › US3 ops retrieval flow › supports retry after a simulated retrieval failure (3.4s)
+  ✘  23 [chromium] › tests\e2e\us4-ops-export.spec.ts:420:3 › US4 ops export flow › allows retry after a transient export failure (2.4s)
+  ✓  24 [parity-desktop] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (desktop) › shows all required marketing sections and pilot-fit context (2.2s)
+  ✘  22 [chromium] › tests\e2e\us4-ops-export.spec.ts:386:3 › US4 ops export flow › supports zero-result exports in CSV and XLSX (6.1s)
+  ✓  26 [parity-desktop] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (mobile) › shows all required marketing sections and pilot-fit context (1.8s)
+  ✓  25 [parity-desktop] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (desktop) › navigates to same-page sections from primary links (3.8s)
+  ✓  27 [parity-desktop] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (mobile) › navigates to same-page sections from primary links (4.4s)
+  ✓  28 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:621:3 › US1 prototype parity audit › produces objective visual-difference evidence artifacts for prototype vs implementation (12.0s)
+  ✓  29 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:754:3 › US1 prototype parity audit › verifies required section, navigation-intent, interaction, and apply-form parity baseline (9.5s)
+  ✓  31 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1095:3 › US1 prototype parity audit › keeps motion behavior reduced-motion-safe (1.8s)
+  ✓  30 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (2.9s)
+  ✓  33 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:62:3 › US2 pilot application submit flow › shows patient-data exclusion and invalid-submit guidance (2.5s)
+  ✓  32 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (4.0s)
+  ✓  34 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty city and focuses the invalid control (2.7s)
+  ✓  35 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty state and focuses the invalid control (3.3s)
+  ✘  36 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input (8.0s)
+  ✘  37 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (7.8s)
+  ✓  39 [parity-mobile] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (desktop) › shows all required marketing sections and pilot-fit context (2.3s)
+  ✘  38 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes (3.5s)
+  ✓  41 [parity-mobile] › tests\e2e\us1-marketing-navigation.spec.ts:43:5 › US1 marketing navigation (mobile) › shows all required marketing sections and pilot-fit context (2.1s)
+  ✓  40 [parity-mobile] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (desktop) › navigates to same-page sections from primary links (4.2s)
+  ✓  42 [parity-mobile] › tests\e2e\us1-marketing-navigation.spec.ts:55:5 › US1 marketing navigation (mobile) › navigates to same-page sections from primary links (5.6s)
+  ✓  43 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:621:3 › US1 prototype parity audit › produces objective visual-difference evidence artifacts for prototype vs implementation (10.1s)
+  ✓  45 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (3.8s)
+  ✓  44 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:754:3 › US1 prototype parity audit › verifies required section, navigation-intent, interaction, and apply-form parity baseline (9.3s)
+  ✓  46 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1095:3 › US1 prototype parity audit › keeps motion behavior reduced-motion-safe (4.5s)
+  ✓  47 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (5.8s)
+  ✓  48 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:62:3 › US2 pilot application submit flow › shows patient-data exclusion and invalid-submit guidance (2.9s)
+  ✓  49 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty city and focuses the invalid control (3.4s)
+  ✓  50 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:79:5 › US2 pilot application submit flow › blocks an empty state and focuses the invalid control (3.6s)
+  ✓  52 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (3.9s)
+  ✘  51 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input (8.7s)
+  ✘  53 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes (4.3s)
+
+
+  1) [chromium] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('section#apply form').getByRole('status')
+    Expected pattern: /submitted successfully/i
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('section#apply form').getByRole('status') with timeout 5000ms
+      - waiting for locator('section#apply form').getByRole('status')
+
+
+      138 |     await form.getByRole("button", { name: /submit pilot application/i }).click();
+      139 |
+    > 140 |     await expect(form.getByRole("status")).toHaveText(/submitted successfully/i);
+          |                                            ^
+      141 |     expect(attempt).toBeGreaterThanOrEqual(2);
+      142 |   });
+      143 |
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:140:44
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('section#apply form').getByLabel(/phone number/i)
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('section#apply form').getByLabel(/phone number/i) with timeout 5000ms
+      - waiting for locator('section#apply form').getByLabel(/phone number/i)
+        14 × locator resolved to <input type="tel" value="555" id="f-phone" name="phone" maxlength="32" autocomplete="tel" aria-invalid="true" aria-describedby="f-phone-error" class="min-h-12 rounded-[4px] border border-[#8ea1a9] bg-white px-[14px] text-base text-[#16232b] shadow-[0_1px_2px_rgba(22,35,43,0.12)] transition-all duration-200 placeholder:text-[#6f7d83] hover:border-[#3f6455] hover:shadow-[0_2px_6px_rgba(22,35,43,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6455]"/>
+           - unexpected value "inactive"
+
+
+      172 |     await phone.fill("555");
+      173 |     await form.getByRole("button", { name: /submit pilot application/i }).click();
+    > 174 |     await expect(phone).toBeFocused();
+          |                         ^
+      175 |     await expect(phone).toHaveAccessibleDescription(/valid US phone number/i);
+      176 |     expect(capturedPayload).toBeNull();
+      177 |     await phone.fill("(202) 555-0123");
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:174:25
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-chromium\error-context.md
+
+  3) [chromium] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+
+    SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+
+      237 |
+      238 |     const response = await intakeResponse;
+    > 239 |     const responseBody = await response.json();
+          |                          ^
+      240 |
+      241 |     expect(capturedPayload).toEqual(expect.objectContaining({ website: "https://bot.example" }));
+      242 |     expect(response.status()).toBe(202);
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:239:26
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-chromium\error-context.md
+
+  4) [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:76:3 › US3 ops retrieval flow › shows filtered retrieval rows through the ops retrieval view 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 500
+
+      54 |   });
+      55 |
+    > 56 |   expect(response.status()).toBe(201);
+         |                             ^
+      57 |   await expect(response.json()).resolves.toMatchObject({
+      58 |     ok: true,
+      59 |     state: "submitted"
+        at seedPilotApplication (R:\ev\marketing\tests\e2e\us3-ops-retrieval.spec.ts:56:29)
+        at R:\ev\marketing\tests\e2e\us3-ops-retrieval.spec.ts:81:5
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us3-ops-retrieval-US3-ops--31cb9-ough-the-ops-retrieval-view-chromium\error-context.md
+
+  5) [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:119:3 › US3 ops retrieval flow › renders explicit empty state when active retrieval filters match no records 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 500
+
+      54 |   });
+      55 |
+    > 56 |   expect(response.status()).toBe(201);
+         |                             ^
+      57 |   await expect(response.json()).resolves.toMatchObject({
+      58 |     ok: true,
+      59 |     state: "submitted"
+        at seedPilotApplication (R:\ev\marketing\tests\e2e\us3-ops-retrieval.spec.ts:56:29)
+        at R:\ev\marketing\tests\e2e\us3-ops-retrieval.spec.ts:123:5
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us3-ops-retrieval-US3-ops--f4003-al-filters-match-no-records-chromium\error-context.md
+
+  6) [chromium] › tests\e2e\us4-ops-export.spec.ts:291:3 › US4 ops export flow › exports full and filtered records in CSV/XLSX with metadata and retrieval parity 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 500
+
+      94 |   });
+      95 |
+    > 96 |   expect(response.status()).toBe(201);
+         |                             ^
+      97 |   await expect(response.json()).resolves.toMatchObject({
+      98 |     ok: true,
+      99 |     state: "submitted"
+        at seedPilotApplication (R:\ev\marketing\tests\e2e\us4-ops-export.spec.ts:96:29)
+        at R:\ev\marketing\tests\e2e\us4-ops-export.spec.ts:299:5
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us4-ops-export-US4-ops-exp-8bfc7-tadata-and-retrieval-parity-chromium\error-context.md
+
+  7) [chromium] › tests\e2e\us4-ops-export.spec.ts:386:3 › US4 ops export flow › supports zero-result exports in CSV and XLSX 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/no pilot applications found yet/i)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/no pilot applications found yet/i) with timeout 5000ms
+      - waiting for getByText(/no pilot applications found yet/i)
+
+
+      390 |
+      391 |     await page.goto(`/ops/applications${query}`);
+    > 392 |     await expect(page.getByText(/no pilot applications found yet/i)).toBeVisible();
+          |                                                                      ^
+      393 |
+      394 |     const expectedRows = toExpectedRows(await fetchRetrievalRows(request, authorization, query));
+      395 |     expect(expectedRows).toHaveLength(0);
+        at R:\ev\marketing\tests\e2e\us4-ops-export.spec.ts:392:70
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us4-ops-export-US4-ops-exp-47696-ult-exports-in-CSV-and-XLSX-chromium\error-context.md
+
+  8) [chromium] › tests\e2e\us4-ops-export.spec.ts:420:3 › US4 ops export flow › allows retry after a transient export failure 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('p[role=\'alert\']')
+    Expected pattern: /temporary export failure/i
+    Error: strict mode violation: locator('p[role=\'alert\']') resolved to 2 elements:
+        1) <p role="alert" class="rounded-xl border border-[#f0d5c9] bg-[#fff2ec] px-4 py-3 text-sm text-[#8b2f12]">Temporary export failure. Please try again.</p> aka getByText('Temporary export failure.')
+        2) <p role="alert" class="rounded-xl border border-[#f0d5c9] bg-[#fff2ec] px-4 py-3 text-sm text-[#8b2f12]">We could not load pilot applications. Please try …</p> aka getByText('We could not load pilot')
+
+    Call log:
+      - Expect "toHaveText" locator('p[role=\'alert\']') with timeout 5000ms
+      - waiting for locator('p[role=\'alert\']')
+        - locator resolved to <p role="alert" class="rounded-xl border border-[#f0d5c9] bg-[#fff2ec] px-4 py-3 text-sm text-[#8b2f12]">We could not load pilot applications. Please try …</p>
+        - unexpected value "We could not load pilot applications. Please try again."
+
+
+      442 |     await page.getByRole("button", { name: /export xlsx/i }).click();
+      443 |
+    > 444 |     await expect(page.locator("p[role='alert']")).toHaveText(/temporary export failure/i);
+          |                                                   ^
+      445 |     await page.getByRole("button", { name: /retry export/i }).click();
+      446 |
+      447 |     await expect(page.getByText(/xlsx export is ready/i)).toBeVisible();
+        at R:\ev\marketing\tests\e2e\us4-ops-export.spec.ts:444:51
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us4-ops-export-US4-ops-exp-d5282--a-transient-export-failure-chromium\error-context.md
+
+  9) [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('section#apply form').getByRole('status')
+    Expected pattern: /submitted successfully/i
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('section#apply form').getByRole('status') with timeout 5000ms
+      - waiting for locator('section#apply form').getByRole('status')
+
+
+      138 |     await form.getByRole("button", { name: /submit pilot application/i }).click();
+      139 |
+    > 140 |     await expect(form.getByRole("status")).toHaveText(/submitted successfully/i);
+          |                                            ^
+      141 |     expect(attempt).toBeGreaterThanOrEqual(2);
+      142 |   });
+      143 |
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:140:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('section#apply form').getByLabel(/phone number/i)
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('section#apply form').getByLabel(/phone number/i) with timeout 5000ms
+      - waiting for locator('section#apply form').getByLabel(/phone number/i)
+        14 × locator resolved to <input type="tel" value="555" id="f-phone" name="phone" maxlength="32" autocomplete="tel" aria-invalid="true" aria-describedby="f-phone-error" class="min-h-12 rounded-[4px] border border-[#8ea1a9] bg-white px-[14px] text-base text-[#16232b] shadow-[0_1px_2px_rgba(22,35,43,0.12)] transition-all duration-200 placeholder:text-[#6f7d83] hover:border-[#3f6455] hover:shadow-[0_2px_6px_rgba(22,35,43,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6455]"/>
+           - unexpected value "inactive"
+
+
+      172 |     await phone.fill("555");
+      173 |     await form.getByRole("button", { name: /submit pilot application/i }).click();
+    > 174 |     await expect(phone).toBeFocused();
+          |                         ^
+      175 |     await expect(phone).toHaveAccessibleDescription(/valid US phone number/i);
+      176 |     expect(capturedPayload).toBeNull();
+      177 |     await phone.fill("(202) 555-0123");
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:174:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-parity-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-parity-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-parity-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-parity-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-2b413-ues-for-all-editable-fields-parity-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+
+    SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+
+      237 |
+      238 |     const response = await intakeResponse;
+    > 239 |     const responseBody = await response.json();
+          |                          ^
+      240 |
+      241 |     expect(capturedPayload).toEqual(expect.objectContaining({ website: "https://bot.example" }));
+      242 |     expect(response.status()).toBe(202);
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:239:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('section#apply form').getByRole('status')
+    Expected pattern: /submitted successfully/i
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('section#apply form').getByRole('status') with timeout 5000ms
+      - waiting for locator('section#apply form').getByRole('status')
+
+
+      138 |     await form.getByRole("button", { name: /submit pilot application/i }).click();
+      139 |
+    > 140 |     await expect(form.getByRole("status")).toHaveText(/submitted successfully/i);
+          |                                            ^
+      141 |     expect(attempt).toBeGreaterThanOrEqual(2);
+      142 |   });
+      143 |
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:140:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-a76ef-ssfully-with-retained-input-parity-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+
+    SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+
+      237 |
+      238 |     const response = await intakeResponse;
+    > 239 |     const responseBody = await response.json();
+          |                          ^
+      240 |
+      241 |     expect(capturedPayload).toEqual(expect.objectContaining({ website: "https://bot.example" }));
+      242 |     expect(response.status()).toBe(202);
+        at R:\ev\marketing\tests\e2e\us2-pilot-submit.spec.ts:239:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace .temp\feature-004-browser\20261217-225307934\us2-pilot-submit-US2-pilot-232c6-without-exposing-spam-codes-parity-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13 failed
+    [chromium] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+    [chromium] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields 
+    [chromium] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+    [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:76:3 › US3 ops retrieval flow › shows filtered retrieval rows through the ops retrieval view 
+    [chromium] › tests\e2e\us3-ops-retrieval.spec.ts:119:3 › US3 ops retrieval flow › renders explicit empty state when active retrieval filters match no records 
+    [chromium] › tests\e2e\us4-ops-export.spec.ts:291:3 › US4 ops export flow › exports full and filtered records in CSV/XLSX with metadata and retrieval parity 
+    [chromium] › tests\e2e\us4-ops-export.spec.ts:386:3 › US4 ops export flow › supports zero-result exports in CSV and XLSX 
+    [chromium] › tests\e2e\us4-ops-export.spec.ts:420:3 › US4 ops export flow › allows retry after a transient export failure 
+    [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+    [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields 
+    [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+    [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:91:3 › US2 pilot application submit flow › handles transient failure then retries successfully with retained input 
+    [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:209:3 › US2 pilot application submit flow › routes non-empty website honeypot through generic 202 disposition without exposing spam codes 
+  1 skipped
+  39 passed (2.3m)

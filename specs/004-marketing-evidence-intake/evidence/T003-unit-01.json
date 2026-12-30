@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T003",
+  "checkType": "unit",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test",
+    "--",
+    "tests/unit/validation/pilot-application-schema.spec.ts",
+    "tests/unit/pilot-form-ui.spec.tsx",
+    "tests/unit/pilot-submit-state.spec.tsx"
+  ],
+  "command": "npm.cmd run test -- tests/unit/validation/pilot-application-schema.spec.ts tests/unit/pilot-form-ui.spec.tsx tests/unit/pilot-submit-state.spec.tsx",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:26:33.4899754+02:00",
+  "finishedAt": "2026-12-17T22:26:48.1346709+02:00",
+  "durationMs": 14645,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T003-unit-01.stdout.txt",
+  "stderrFile": "T003-unit-01.stderr.txt",
+  "stdoutSha256": "00DB576564324DC222B4966D35EF8743F4050D047515B9AEFA512A8879F2DBFC",
+  "stderrSha256": "0F596599EB84CCA8EAADB00B39D16C1AB366632EB1C99C38E60AE1826BA88C05"
+}

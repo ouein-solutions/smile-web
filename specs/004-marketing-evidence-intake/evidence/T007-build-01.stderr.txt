@@ -1,0 +1,16 @@
+Failed to compile.
+
+./node_modules/unzipper/lib/Open/index.js
+Module not found: Can't resolve '@aws-sdk/client-s3'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./node_modules/unzipper/unzip.js
+./node_modules/exceljs/lib/stream/xlsx/workbook-reader.js
+./node_modules/exceljs/lib/exceljs.nodejs.js
+./node_modules/exceljs/excel.js
+./src/app/api/ops/applications/export/route.ts
+
+
+> Build failed because of webpack errors

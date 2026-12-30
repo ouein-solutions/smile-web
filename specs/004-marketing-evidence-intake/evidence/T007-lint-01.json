@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "lint",
+  "attempt": 1,
+  "executable": "node.exe",
+  "arguments": [
+    "node_modules/eslint/bin/eslint.js",
+    "--max-warnings=0",
+    "tests/e2e/us1-prototype-parity.spec.ts",
+    "tests/e2e/us2-pilot-submit.spec.ts",
+    "tests/e2e/us3-ops-retrieval.spec.ts",
+    "tests/e2e/us4-ops-export.spec.ts"
+  ],
+  "command": "node.exe node_modules/eslint/bin/eslint.js --max-warnings=0 tests/e2e/us1-prototype-parity.spec.ts tests/e2e/us2-pilot-submit.spec.ts tests/e2e/us3-ops-retrieval.spec.ts tests/e2e/us4-ops-export.spec.ts",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:33:02.9878225+02:00",
+  "finishedAt": "2026-12-17T22:33:13.3561786+02:00",
+  "durationMs": 10368,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-lint-01.stdout.txt",
+  "stderrFile": "T007-lint-01.stderr.txt",
+  "stdoutSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

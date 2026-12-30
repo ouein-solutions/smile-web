@@ -1,0 +1,12 @@
+
+> smile-web@0.1.0 test:e2e
+> playwright test --workers=2 --output .temp/feature-004-browser/20261217-225845910 --grep submits canonical payload values
+
+
+Running 3 tests using 2 workers
+
+  ✓  2 [chromium] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (3.7s)
+  ✓  1 [parity-desktop] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (4.2s)
+  ✓  3 [parity-mobile] › tests\e2e\us2-pilot-submit.spec.ts:144:3 › US2 pilot application submit flow › submits canonical payload values for all editable fields (4.7s)
+
+  3 passed (27.7s)

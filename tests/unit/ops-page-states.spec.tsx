@@ -41,6 +41,18 @@ describe("ops applications page states", () => {
     expect(screen.getByText("submitted")).toBeInTheDocument();
   });
 
+  it("renders separate country, city, region, phone and consent status", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(createApplicationsResponse([{
+      ...sampleApplication, location: "Toronto, Ontario", city: "Toronto", state: "Ontario", country: "CA",
+      contactPhone: "+14165550123", marketingConsent: true, marketingConsentRecordedAt: "2026-11-11T08:00:00.000Z",
+      marketingUnsubscribedAt: "2026-11-12T08:00:00.000Z"
+    }])));
+    render(<OpsApplicationsPage />);
+
+    expect(await screen.findByText(/phone: \+14165550123.*country: canada.*city: toronto.*state \/ region: ontario.*volume: 16-30/i)).toBeInTheDocument();
+    expect(screen.getByText("Withdrawn")).toBeInTheDocument();
+  });
+
   it("renders the explicit empty state", async () => {
     const fetchMock = vi.fn().mockResolvedValue(createApplicationsResponse([]));
     vi.stubGlobal("fetch", fetchMock);

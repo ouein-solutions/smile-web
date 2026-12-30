@@ -29,3 +29,14 @@ This register backs `docs/design/prototype-parity-matrix.md` and is required by 
 - [x] Every retained `APPROVED_DEVIATION` includes evidence links.
 - [x] No `DEFERRED_BY_SPEC` rows remain.
 - [x] No DOM-only/status-only disposition claims remain.
+
+## Feature 004 Deviations
+
+These are scope approvals, not visual acceptance. Fadi Michel adopted [EX-004 v1.0](../../.specify/memory/constitution.md) on 2026-12-17 by the maintainer decision "As maintainer, I approve EX-004 v1.0." The [approved feature specification](../../specs/004-marketing-evidence-intake/spec.md) defines the limits of both deviations.
+
+| Deviation | Status | Approved scope | Verification |
+|---|---|---|---|
+| 004-D1 | `APPROVED_DEVIATION` | Add the evidence cards and expandable citations after Value Gap, using the supplied HTML for the layout and the reviewed research copy for claims. | [Feature 004 parity surfaces](prototype-parity-matrix.md#feature-004-parity-surfaces) |
+| 004-D2 | `APPROVED_DEVIATION` | Replace PM-005's optional combined input with required City and State and optional Phone; keep the other application interactions and layout. | [Feature 004 parity surfaces](prototype-parity-matrix.md#feature-004-parity-surfaces) |
+
+Fresh desktop and mobile visual acceptance is required before the readiness gate can pass for Feature 004.

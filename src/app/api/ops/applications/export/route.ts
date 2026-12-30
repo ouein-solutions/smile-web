@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { ExportFormat } from "@prisma/client";
 import { stringify } from "csv-stringify/sync";
 import ExcelJS from "exceljs";
-import type { PilotApplicationRecord, ValidationIssue } from "@/lib/domain/pilot-application";
+import { getMarketingConsentStatus, type PilotApplicationRecord, type ValidationIssue } from "@/lib/domain/pilot-application";
 import { requireOpsApiAccess } from "@/lib/auth";
 import { recordExportEvent } from "@/lib/persistence";
 import { buildReportGenerationMetadata, listReportingRowsForExport } from "@/lib/reporting";
@@ -50,7 +50,14 @@ const EXPORT_COLUMNS: readonly ExportColumn[] = [
   { key: "notes", label: "notes" }
 ];
 
-const normalizeCellValue = (value: string | undefined): string => value ?? "";
+const PHONE_COLUMN = { key: "contactPhone", label: "contactPhone" } as const satisfies ExportColumn;
+
+const CSV_LOCATION_COLUMNS = [
+  { key: "city", label: "city" },
+  { key: "state", label: "state" }
+] as const satisfies readonly ExportColumn[];
+
+const normalizeCellValue = (value: string | boolean | undefined): string => value === undefined ? "" : String(value);
 
 const buildQueryPayload = (request: NextRequest): Record<string, string | string[]> => {
   const payload: Record<string, string | string[]> = {};
@@ -126,10 +133,13 @@ const buildMetadataRows = (metadata: ReturnType<typeof buildReportGenerationMeta
   ["filter.noFiltersApplied", metadata.filterContext.noFiltersApplied ? "true" : "false"]
 ];
 
-const buildDataRows = (applications: PilotApplicationRecord[]): string[][] =>
-  applications.map((application) =>
-    EXPORT_COLUMNS.map((column) => normalizeCellValue(application[column.key]))
-  );
+const buildRecordRow = (application: PilotApplicationRecord): string[] =>
+  EXPORT_COLUMNS.map((column) => normalizeCellValue(application[column.key]));
+
+const toCsvContactCell = (value: string | undefined): string => {
+  const cell = normalizeCellValue(value);
+  return /^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/u.test(cell) ? `'${cell}` : cell;
+};
 
 const buildCsvExport = (
   applications: PilotApplicationRecord[],
@@ -139,8 +149,18 @@ const buildCsvExport = (
     METADATA_HEADER_ROW,
     ...buildMetadataRows(metadata),
     [],
-    EXPORT_COLUMNS.map((column) => column.label),
-    ...buildDataRows(applications)
+    [
+      ...[...EXPORT_COLUMNS, ...CSV_LOCATION_COLUMNS, PHONE_COLUMN].map((column) => column.label),
+      "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"
+    ],
+    ...applications.map((application) => [
+      ...buildRecordRow(application),
+      ...CSV_LOCATION_COLUMNS.map(({ key }) => toCsvContactCell(application[key])),
+      application.contactPhone ? `'${application.contactPhone}` : "",
+      getMarketingConsentStatus(application),
+      normalizeCellValue(application.marketingConsentRecordedAt),
+      normalizeCellValue(application.marketingUnsubscribedAt)
+    ])
   ];
 
   return stringify(rows, { record_delimiter: "\r\n" });
@@ -159,10 +179,11 @@ const buildXlsxExport = async (
   }
 
   worksheet.addRow([]);
-  worksheet.addRow(EXPORT_COLUMNS.map((column) => column.label));
+  worksheet.addRow([...EXPORT_COLUMNS.map((column) => column.label), PHONE_COLUMN.label]);
+  worksheet.getColumn(EXPORT_COLUMNS.length + 1).numFmt = "@";
 
-  for (const row of buildDataRows(applications)) {
-    worksheet.addRow(row);
+  for (const application of applications) {
+    worksheet.addRow([...buildRecordRow(application), application.contactPhone ?? null]);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();

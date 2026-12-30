@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "sanity",
+  "attempt": 3,
+  "executable": "npm.cmd",
+  "arguments": [
+    "ls",
+    "exceljs",
+    "unzipper"
+  ],
+  "command": "npm.cmd ls exceljs unzipper",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:45:41.7551106+02:00",
+  "finishedAt": "2026-12-17T22:45:43.4873289+02:00",
+  "durationMs": 1732,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-sanity-03.stdout.txt",
+  "stderrFile": "T007-sanity-03.stderr.txt",
+  "stdoutSha256": "6F2D87256C24CBD0167755265648A41C0587676468087D8A438CA1D8C7A79569",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

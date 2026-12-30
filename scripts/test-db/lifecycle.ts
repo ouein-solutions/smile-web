@@ -112,6 +112,7 @@ const applyDisposableDatabaseSchema = (databaseUrl: string): void => {
       NODE_ENV: "test",
       TEST_DATABASE_URL: databaseUrl,
       DATABASE_URL: databaseUrl,
+      DIRECT_URL: databaseUrl,
     },
   });
 

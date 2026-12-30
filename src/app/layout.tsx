@@ -1,13 +1,13 @@
-/* eslint-disable @next/next/no-page-custom-font -- Round 6 requires verbatim head font wiring from prototype lines 9-12. */
+/* eslint-disable @next/next/no-page-custom-font -- Fonts are loaded for the entire public site. */
 import type { Metadata, Viewport } from "next";
 import { HomepageAnalytics } from "@/components/analytics/HomepageAnalytics";
+import { localeDirection } from "@/lib/content/locale";
+import { requestLocale } from "@/lib/content/marketing/request-locale";
 import "./globals.css";
+import "./marketing.css";
 
-// Mechanical port source: ouein-landing-page-prototype/index.html lines 1-12
 export const metadata: Metadata = {
-  title: "Ouein — Chairside smile visualization for dental practices",
-  description:
-    "Ouein shows patients a realistic preview of their cosmetic or restorative treatment in seconds, during the consult. Founding pilot open to US dental practices.",
+  metadataBase: new URL("https://ouein.com"),
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: "/favicon.svg",
@@ -24,14 +24,15 @@ type RootLayoutProps = Readonly<{
   children: React.ReactNode;
 }>;
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  const locale = await requestLocale();
   return (
-    <html lang="en">
+    <html lang={locale} dir={localeDirection(locale)}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>

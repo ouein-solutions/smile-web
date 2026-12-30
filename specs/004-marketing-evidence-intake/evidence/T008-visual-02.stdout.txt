@@ -1,0 +1,13 @@
+
+> smile-web@0.1.0 test:e2e
+> playwright test --project=parity-desktop --project=parity-mobile --workers=2 --output .temp/feature-004-browser/20261217-225200519 --grep verifies evidence charts|preserves apply-flow behavior parity
+
+
+Running 4 tests using 2 workers
+
+  ✓  2 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (5.0s)
+  ✓  1 [parity-desktop] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (5.2s)
+  ✓  3 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1114:3 › US1 prototype parity audit › preserves apply-flow behavior parity for error/success/reset states (4.5s)
+  ✓  4 [parity-mobile] › tests\e2e\us1-prototype-parity.spec.ts:1059:3 › US1 prototype parity audit › verifies evidence charts, source disclosure, and responsive presentation (5.2s)
+
+  4 passed (29.1s)

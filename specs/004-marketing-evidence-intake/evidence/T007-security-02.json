@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "security",
+  "attempt": 2,
+  "executable": "npm.cmd",
+  "arguments": [
+    "audit",
+    "--audit-level=high"
+  ],
+  "command": "npm.cmd audit --audit-level=high",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:45:44.6550563+02:00",
+  "finishedAt": "2026-12-17T22:45:47.6280041+02:00",
+  "durationMs": 2973,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-security-02.stdout.txt",
+  "stderrFile": "T007-security-02.stderr.txt",
+  "stdoutSha256": "0300A77F5E8ACB3C8BDA011E1517474A80F02EE4291937D6A0F09745BB59EEAE",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

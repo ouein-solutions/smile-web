@@ -68,3 +68,9 @@ Adopt one authoritative shared intake contract consumed by both UI and API.
 
 - Human owner confirms v1 exclusion of `phone`, `roleTitle`, and consent/ack payload keys remains approved scope.
 - Future schema additions will be introduced only by approved spec changes and corresponding contract updates.
+
+## Feature 004: Location and Optional Contact Phone
+
+The [approved Feature 004 scope](../../specs/004-marketing-evidence-intake/spec.md) replaces the optional public `location` input with required `city` and `state` and accepts optional business `phone`. The strict shared schema and existing API issue taxonomy remain authoritative. Other legacy or unknown keys remain unsupported.
+
+Use the pinned `libphonenumber-js/max` metadata for client and server validation and E.164 normalization. A digit-count or `+1` check alone cannot distinguish US and territory numbers from other North American numbering regions. This parser needs no lookup service, checks plausibility rather than reachability, and does not send phone data outside the application. Do not accept extensions.

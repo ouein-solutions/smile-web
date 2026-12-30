@@ -66,3 +66,15 @@ Audit breakdown:
 - Required interaction checkpoint evidence includes timeline verification at `0s/5s/10s/15s/20s/25s`, pause/play, sound toggle, audio sync, reduced-motion behavior, FAQ open/close, and form error/success/reset states.
 - DOM presence/element-count assertions are rejected as sole parity proof. Every disposition must be backed by linked baseline/implementation/diff image artifacts and quantitative diff metrics.
 - If a defect pattern is detected, complete a bounded equivalent-instance search across the same section family, related component variants, affected viewport class, and impacted interaction states; disposition all matches before continuation and re-run impacted fail-fast validation stages.
+
+## Feature 004 Parity Surfaces
+
+[004-D1 and 004-D2](prototype-deviations.md#feature-004-deviations) apply only to the evidence section and the changed form controls. The original prototype and Feature 001 snapshot above remain historical baselines. Preserve the existing comparison thresholds and interaction checks outside the scoped deviations.
+
+### Human Visual Acceptance
+
+On 2026-12-18, Fadi Michel entered `ACCEPT VISUAL 001-ouein-marketing-website` in the Feature 004 review chat after reviewing the local site and the desktop and mobile captures. This decision covers the reviewed Feature 004 visuals only, not PR approval, merge, or deployment.
+
+- Evidence section: [desktop](../../.temp/feature-004-visual/20261217-230120816/parity-desktop-artifacts/feature-004-evidence.png) and [mobile](../../.temp/feature-004-visual/20261217-230120816/parity-mobile-artifacts/feature-004-evidence.png).
+- Refined application form: desktop [initial](../../.temp/feature-004-visual/20261217-235845660-form-refinements/desktop-initial.png) and [validation](../../.temp/feature-004-visual/20261217-235845660-form-refinements/desktop-validation.png); mobile [initial](../../.temp/feature-004-visual/20261217-235845660-form-refinements/mobile-initial.png) and [validation](../../.temp/feature-004-visual/20261217-235845660-form-refinements/mobile-validation.png). [Recorded visual check](../../specs/004-marketing-evidence-intake/evidence/T008-visual-03.json).
+- Post-acceptance [readiness result](../../specs/004-marketing-evidence-intake/evidence/T008-visual-05.json) and fresh [desktop](../../.temp/feature-004-visual/20261218-000741292-readiness/parity-desktop-artifacts/us1-desktop-visual-diff-metrics.json) and [mobile](../../.temp/feature-004-visual/20261218-000741292-readiness/parity-mobile-artifacts/us1-mobile-visual-diff-metrics.json) image comparisons.

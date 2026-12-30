@@ -33,6 +33,10 @@ const buildValidPayload = (
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  country: "US",
+  city: "Austin",
+  marketingConsent: false,
+  state: "TX",
   role: "owner",
   ...overrides
 });
@@ -91,7 +95,9 @@ describe("US2 canonical boundary and normalization integration", () => {
             name: "  Dr.   Sara   Ahmed  ",
             practice: "  Bright   Smile Clinic  ",
             email: "  Owner@BrightSmile.EXAMPLE  ",
-            location: "  Cairo   Egypt  ",
+            city: "  San   Antonio  ",
+            state: " tx ",
+            phone: " +1 (202) 555-0123 ",
             role: " manager ",
             volume: "16-30",
             notes: "  Interested in pilot launch timing.\nPlease follow up next week.  ",
@@ -118,7 +124,10 @@ describe("US2 canonical boundary and normalization integration", () => {
       contactName: "Dr. Sara Ahmed",
       contactRole: "manager",
       email: "Owner@brightsmile.example",
-      city: "Cairo Egypt",
+      city: "San Antonio, TX",
+      practiceCity: "San Antonio",
+      state: "TX",
+      contactPhone: "+12025550123",
       phone: "16-30",
       notes: "Interested in pilot launch timing.\nPlease follow up next week."
     });
@@ -132,7 +141,7 @@ describe("US2 canonical boundary and normalization integration", () => {
             name: "N".repeat(120),
             practice: "P".repeat(160),
             email: buildEmailWithLength(254),
-            location: "L".repeat(120),
+            city: "L".repeat(120),
             role: "associate",
             volume: "30+",
             notes: "X".repeat(2000)
@@ -151,7 +160,7 @@ describe("US2 canonical boundary and normalization integration", () => {
     expect(persisted?.contactName.length).toBe(120);
     expect(persisted?.clinicName.length).toBe(160);
     expect(persisted?.email.length).toBe(254);
-    expect(persisted?.city?.length).toBe(120);
+    expect(persisted?.practiceCity?.length).toBe(120);
     expect(persisted?.notes?.length).toBe(2000);
     expect(persisted?.contactRole).toBe("associate");
     expect(persisted?.phone).toBe("30+");
@@ -164,8 +173,12 @@ describe("US2 canonical boundary and normalization integration", () => {
     { field: "practice", payload: { practice: "B".repeat(161) } },
     { field: "email", payload: { email: "a@b.c" } },
     { field: "email", payload: { email: buildEmailWithLength(255) } },
-    { field: "location", payload: { location: "C" } },
-    { field: "location", payload: { location: "C".repeat(121) } },
+    { field: "city", payload: { city: " " } },
+    { field: "city", payload: { city: "C" } },
+    { field: "city", payload: { city: "C".repeat(121) } },
+    { field: "country", payload: { country: "ZZ" } },
+    { field: "state", payload: { state: "A".repeat(121) } },
+    { field: "phone", payload: { phone: "+1 416 555" } },
     { field: "role", payload: { role: "lead-owner" } },
     { field: "volume", payload: { volume: "100+" } },
     { field: "notes", payload: { notes: "N".repeat(2001) } }
@@ -181,12 +194,12 @@ describe("US2 canonical boundary and normalization integration", () => {
     expect(await prisma.pilotApplication.count()).toBe(0);
   });
 
-  it("rejects unsupported v1 keys including phone, roleTitle, and consent/ack variants", async () => {
+  it("rejects the legacy location key, roleTitle, and consent/ack variants", async () => {
     const response = await POST(
       createRequest(
         withTimingMetadata(
           buildValidPayload({
-            phone: "+201001112223",
+            location: "Austin, TX",
             roleTitle: "Founder",
             consent: true,
             consentGiven: true,
@@ -202,7 +215,7 @@ describe("US2 canonical boundary and normalization integration", () => {
     expect(json.code).toBe("UNSUPPORTED_FIELD");
     expect(json.issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "phone", code: "UNSUPPORTED_FIELD" }),
+        expect.objectContaining({ field: "location", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "roleTitle", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consent", code: "UNSUPPORTED_FIELD" }),
         expect.objectContaining({ field: "consentGiven", code: "UNSUPPORTED_FIELD" }),

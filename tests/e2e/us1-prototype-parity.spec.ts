@@ -38,9 +38,10 @@ const PARITY_VIEWPORT_BY_PROJECT = {
   [PARITY_DESKTOP_PROJECT_NAME]: PARITY_DESKTOP_VIEWPORT,
   [PARITY_MOBILE_PROJECT_NAME]: PARITY_MOBILE_VIEWPORT
 } as const;
+const PARITY_ARTIFACT_ROOT = path.resolve(process.cwd(), process.env.PARITY_ARTIFACT_ROOT ?? "test-results");
 const PARITY_ARTIFACT_DIR_BY_PROJECT = {
-  [PARITY_DESKTOP_PROJECT_NAME]: path.resolve(process.cwd(), "test-results", "parity-desktop-artifacts"),
-  [PARITY_MOBILE_PROJECT_NAME]: path.resolve(process.cwd(), "test-results", "parity-mobile-artifacts")
+  [PARITY_DESKTOP_PROJECT_NAME]: path.join(PARITY_ARTIFACT_ROOT, "parity-desktop-artifacts"),
+  [PARITY_MOBILE_PROJECT_NAME]: path.join(PARITY_ARTIFACT_ROOT, "parity-mobile-artifacts")
 } as const;
 const PROTOTYPE_BASE_URL = process.env.PARITY_PROTOTYPE_BASE_URL ?? "http://127.0.0.1:4173";
 const PARITY_PAUSED_FRAME_SECONDS = 10;
@@ -224,7 +225,7 @@ const chooseLabeledOption = async (
   value: string,
   optionLabel: RegExp
 ): Promise<void> => {
-  const field = form.getByLabel(label);
+  const field = form.getByRole("combobox", { name: label });
   const tagName = await field.evaluate((element) => element.tagName.toLowerCase());
 
   if (tagName === "select") {
@@ -242,7 +243,7 @@ const expectLabeledSelection = async (
   value: string,
   optionLabel: RegExp
 ): Promise<void> => {
-  const field = form.getByLabel(label);
+  const field = form.getByRole("combobox", { name: label });
   const tagName = await field.evaluate((element) => element.tagName.toLowerCase());
 
   if (tagName === "select") {
@@ -254,7 +255,7 @@ const expectLabeledSelection = async (
 };
 
 const expectEmptySelection = async (form: Locator, label: RegExp, placeholderLabel: RegExp): Promise<void> => {
-  const field = form.getByLabel(label);
+  const field = form.getByRole("combobox", { name: label });
   const tagName = await field.evaluate((element) => element.tagName.toLowerCase());
 
   if (tagName === "select") {
@@ -270,6 +271,15 @@ const fillRequiredFields = async (form: Locator, suffix: string): Promise<void> 
   await form.getByLabel(/clinic\/practice name/i).fill(`Parity Clinic ${suffix}`);
   await chooseLabeledOption(form, /^role/i, "manager", ROLE_LABEL_BY_VALUE.manager);
   await form.getByLabel(/work email/i).fill(`parity+${suffix}@clinic.example`);
+  await form.getByRole("textbox", { name: /^city$/i }).fill("Austin");
+  await chooseLabeledOption(form, /^state$/i, "TX", /^texas$/i);
+};
+
+const captureFeature004 = async (surface: Locator, testInfo: TestInfo, fileName: string): Promise<void> => {
+  if (!isParityProject(testInfo.project.name)) return;
+  const directory = PARITY_ARTIFACT_DIR_BY_PROJECT[testInfo.project.name];
+  await fs.mkdir(directory, { recursive: true });
+  await surface.screenshot({ path: path.join(directory, fileName), animations: "disabled" });
 };
 
 const readAudioProbe = async (page: Page): Promise<AudioProbe> =>
@@ -1046,6 +1056,42 @@ test.describe("US1 prototype parity audit", () => {
     await expect(form.getByText(/patient-data exclusion:/i)).toBeVisible();
   });
 
+  test("verifies evidence charts, source disclosure, and responsive presentation", async ({ page }, testInfo) => {
+    await page.goto("/#evidence");
+    assertParityViewportClass(page, testInfo);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const section = page.getByRole("region", { name: /what studies show about seeing a preview/i });
+    await expect(section.locator("article")).toHaveCount(3);
+    await expect(section.getByRole("figure", { name: /preferred preview method/i })).toContainText("68.8%");
+    await expect(section.getByRole("figure", { name: /confidence in their likely result/i })).toContainText("8.9");
+    await expect(section.getByRole("figure", { name: /ability to picture the result/i })).toContainText("4.8");
+    await expect(section.getByText(/not in dentistry/i)).toBeVisible();
+    await expect(section.getByText(/not studies of Ouein/i)).toBeVisible();
+    expect(await section.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(await section.evaluate((element) => element.clientWidth));
+
+    const details = section.locator("details");
+    const summary = details.locator("summary");
+    const doiLinks = details.getByRole("link", { name: /^DOI:/i });
+    await expect(summary).toHaveText(/see all sources \(3\)/i);
+    await expect(details).not.toHaveAttribute("open", "");
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    await summary.press("Enter");
+    await expect(details).toHaveAttribute("open", "");
+    await expect(doiLinks).toHaveCount(3);
+    for (const [index, doi] of ["10.2147/CCIDE.S274669", "10.1093/bjs/znab217", "10.7759/cureus.106350"].entries()) {
+      await expect(doiLinks.nth(index)).toBeVisible();
+      await expect(doiLinks.nth(index)).toHaveAttribute("href", `https://doi.org/${doi}`);
+    }
+    await captureFeature004(section, testInfo, "feature-004-evidence.png");
+    await summary.press("Space");
+    await expect(details).not.toHaveAttribute("open", "");
+    await summary.click();
+    await expect(details).toHaveAttribute("open", "");
+    await summary.click();
+    await expect(details).not.toHaveAttribute("open", "");
+  });
+
   test("keeps motion behavior reduced-motion-safe", async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#how");
@@ -1103,6 +1149,7 @@ test.describe("US1 prototype parity audit", () => {
     const suffix = `${Date.now()}`;
 
     await fillRequiredFields(form, suffix);
+    await form.getByLabel(/phone number/i).fill("(202) 555-0123");
     await form.getByRole("button", { name: /submit pilot application/i }).click();
 
     await expect(form.getByRole("alert")).toHaveText(/retry/i);
@@ -1110,12 +1157,17 @@ test.describe("US1 prototype parity audit", () => {
     await expect(form.getByLabel(/clinic\/practice name/i)).toHaveValue(`Parity Clinic ${suffix}`);
     await expectLabeledSelection(form, /^role/i, "manager", ROLE_LABEL_BY_VALUE.manager);
     await expect(form.getByLabel(/work email/i)).toHaveValue(`parity+${suffix}@clinic.example`);
+    await expect(form.getByRole("textbox", { name: /^city$/i })).toHaveValue("Austin");
+    await expectLabeledSelection(form, /^state$/i, "TX", /^texas$/i);
+    await expect(form.getByLabel(/phone number/i)).toHaveValue("(202) 555-0123");
+    await captureFeature004(form, testInfo, "feature-004-form-error.png");
 
     await form.getByRole("button", { name: /submit pilot application/i }).click();
     await expect(form.getByRole("status")).toHaveText(/submitted successfully/i);
     const successHeading = form.locator("#apply-sent-title");
     await expect(successHeading).toHaveText(/thank you (?:-|—) application received\./i);
     await expect(successHeading).toBeFocused();
+    await captureFeature004(form, testInfo, "feature-004-form-success.png");
 
     const resetButton = form.getByRole("button", { name: /submit another response/i });
     await expect(resetButton).toBeVisible();
@@ -1126,7 +1178,9 @@ test.describe("US1 prototype parity audit", () => {
     await expect(form.getByLabel(/clinic\/practice name/i)).toHaveValue("");
     await expectEmptySelection(form, /^role/i, /select one/i);
     await expect(form.getByLabel(/work email/i)).toHaveValue("");
-    await expect(form.locator("#f-location")).toHaveValue("");
+    await expect(form.getByRole("textbox", { name: /^city$/i })).toHaveValue("");
+    await expectEmptySelection(form, /^state$/i, /select a state/i);
+    await expect(form.getByLabel(/phone number/i)).toHaveValue("");
     await expectEmptySelection(form, /monthly consult volume/i, /select a range/i);
     await expect(form.locator("#f-notes")).toHaveValue("");
     await expect(form.getByLabel(/contact person name/i)).toBeFocused();

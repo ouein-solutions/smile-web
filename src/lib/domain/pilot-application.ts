@@ -1,6 +1,6 @@
 import type { ApplicationStatus } from "@/lib/domain/application-status";
 
-export const PILOT_APPLICATION_SCHEMA_VERSION = "1.0.0";
+export const PILOT_APPLICATION_SCHEMA_VERSION = "2.0.0";
 
 export const PATIENT_DATA_EXCLUSION_MESSAGE =
   "Do not submit patient data, patient media, or patient health information in this form.";
@@ -38,6 +38,9 @@ export interface PilotApplicationInput {
   volume?: string;
   website?: string;
   location?: string;
+  city?: string;
+  state?: string;
+  contactPhone?: string;
   country?: string;
   notes?: string;
 }
@@ -46,6 +49,15 @@ export interface PilotApplicationRecord extends PilotApplicationInput {
   id: string;
   submittedAt: string;
   status: ApplicationStatus;
+  marketingConsent: boolean;
+  marketingConsentRecordedAt?: string;
+  marketingUnsubscribedAt?: string;
+}
+
+export function getMarketingConsentStatus(record: PilotApplicationRecord) {
+  if (record.marketingUnsubscribedAt) return "withdrawn";
+  if (record.marketingConsent) return "opted_in";
+  return record.marketingConsentRecordedAt ? "not_opted_in" : "not_recorded";
 }
 
 export interface OpsFilterInput {

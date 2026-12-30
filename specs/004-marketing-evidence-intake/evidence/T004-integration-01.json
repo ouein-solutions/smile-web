@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T004",
+  "checkType": "integration",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test",
+    "--",
+    "tests/integration/persistence/persistence-repositories.spec.ts",
+    "tests/integration/pilot-intake-route.spec.ts",
+    "tests/integration/us2-canonical-boundaries.spec.ts",
+    "tests/integration/us2-intake-failure-retry.spec.ts"
+  ],
+  "command": "npm.cmd run test -- tests/integration/persistence/persistence-repositories.spec.ts tests/integration/pilot-intake-route.spec.ts tests/integration/us2-canonical-boundaries.spec.ts tests/integration/us2-intake-failure-retry.spec.ts",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:28:19.9847730+02:00",
+  "finishedAt": "2026-12-17T22:28:32.5334537+02:00",
+  "durationMs": 12549,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T004-integration-01.stdout.txt",
+  "stderrFile": "T004-integration-01.stderr.txt",
+  "stdoutSha256": "B66A7C3A6503E1CFFDA8E8B8D04C6355835FF14B9A6383B8B2F484440DA1D22E",
+  "stderrSha256": "0F596599EB84CCA8EAADB00B39D16C1AB366632EB1C99C38E60AE1826BA88C05"
+}

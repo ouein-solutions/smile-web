@@ -21,11 +21,14 @@ const RECORD_COLUMN_KEYS = [
   "notes"
 ] as const;
 
+const CSV_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "city", "state", "contactPhone", "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"] as const;
+const XLSX_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "contactPhone"] as const;
+
 type ExportFormat = "csv" | "xlsx";
 
 interface OpsRetrievalSuccessResponse {
   ok: true;
-  applications: Array<Record<(typeof RECORD_COLUMN_KEYS)[number], string | undefined>>;
+  applications: Array<Partial<Record<(typeof CSV_COLUMN_KEYS)[number], string>> & { marketingConsent?: boolean }>;
 }
 
 interface ParsedExportFile {
@@ -77,13 +80,16 @@ const seedPilotApplication = async (
     role: string;
     email: string;
     volume: string;
-    location?: string;
+    city: string;
+    state: string;
+    phone?: string;
   }
 ) => {
   const now = Date.now();
   const response = await request.post("/api/pilot-applications", {
     data: {
       ...input,
+      country: "US",
       startedAt: now - 5_000,
       submittedAt: now
     }
@@ -128,7 +134,7 @@ const parseCsvLine = (line: string): string[] => {
 };
 
 const readWorksheetRows = (worksheet: ExcelJS.Worksheet, rowIndex: number): string[] =>
-  RECORD_COLUMN_KEYS.map((_, columnIndex) => {
+  XLSX_COLUMN_KEYS.map((_, columnIndex) => {
     const value = worksheet.getRow(rowIndex).getCell(columnIndex + 1).value;
     return value === null || value === undefined ? "" : String(value);
   });
@@ -142,6 +148,7 @@ const parseCsvExport = async (response: BrowserResponse): Promise<{ metadata: Ma
 
   const headerIndex = rows.findIndex((row) => row[0] === "id");
   expect(headerIndex).toBeGreaterThan(0);
+  expect(rows[headerIndex]).toEqual([...CSV_COLUMN_KEYS]);
 
   const metadata = new Map<string, string>();
   for (const row of rows.slice(1, headerIndex)) {
@@ -174,6 +181,8 @@ const parseXlsxExport = async (response: BrowserResponse): Promise<{ metadata: M
     }
   }
   expect(headerRowIndex).toBeGreaterThan(0);
+  const phoneColumn = XLSX_COLUMN_KEYS.length;
+  expect(worksheet.getRow(headerRowIndex).getCell(phoneColumn).value).toBe("contactPhone");
 
   const metadata = new Map<string, string>();
   for (let rowIndex = 2; rowIndex < headerRowIndex; rowIndex += 1) {
@@ -193,6 +202,11 @@ const parseXlsxExport = async (response: BrowserResponse): Promise<{ metadata: M
       continue;
     }
 
+    const phone = worksheet.getRow(rowIndex).getCell(phoneColumn);
+    if (phone.value !== null) {
+      expect(phone.type).toBe(ExcelJS.ValueType.String);
+      expect(phone.numFmt).toBe("@");
+    }
     dataRows.push(row);
   }
 
@@ -222,10 +236,17 @@ const parseExportFile = async (response: BrowserResponse, format: ExportFormat):
 };
 
 const toExpectedRows = (
-  applications: OpsRetrievalSuccessResponse["applications"]
+  applications: OpsRetrievalSuccessResponse["applications"], format: ExportFormat = "xlsx"
 ): string[][] =>
   applications.map((application) =>
-    RECORD_COLUMN_KEYS.map((key) => application[key] ?? "")
+    (format === "csv" ? CSV_COLUMN_KEYS : XLSX_COLUMN_KEYS).map((key) => {
+      if (key === "marketingConsentStatus") {
+        if (application.marketingUnsubscribedAt) return "withdrawn";
+        if (application.marketingConsent) return "opted_in";
+        return application.marketingConsentRecordedAt ? "not_opted_in" : "not_recorded";
+      }
+      return format === "csv" && key === "contactPhone" && application[key] ? `'${application[key]}` : application[key] ?? "";
+    })
   );
 
 const EMAIL_COLUMN_INDEX = RECORD_COLUMN_KEYS.indexOf("email");
@@ -295,7 +316,9 @@ test.describe("US4 ops export flow", () => {
       role: "manager",
       email: alphaEmail,
       volume: "1-5",
-      location: "Cairo"
+      city: "Austin",
+      state: "TX",
+      phone: "(202) 555-0123"
     });
     await seedPilotApplication(request, {
       practice: `Beta ${uniqueSuffix}`,
@@ -303,14 +326,15 @@ test.describe("US4 ops export flow", () => {
       role: "owner",
       email: betaEmail,
       volume: "6-15",
-      location: "Alexandria"
+      city: "Albany",
+      state: "NY"
     });
 
     await page.goto("/ops/applications");
     await expect(page.getByRole("table")).toBeVisible();
 
-    const fullExpectedRows = toExpectedRows(await fetchRetrievalRows(request, authorization, ""));
-    const fullExpectedSeededRows = selectRowsByEmails(fullExpectedRows, seededEmails);
+    const fullApplications = await fetchRetrievalRows(request, authorization, "");
+    const fullExpectedSeededRows = selectRowsByEmails(toExpectedRows(fullApplications), seededEmails);
     expect(fullExpectedSeededRows).toHaveLength(2);
 
     const fullCsvResponse = await captureExportResponse(page, "csv");
@@ -322,7 +346,9 @@ test.describe("US4 ops export flow", () => {
       q: null,
       noFiltersApplied: true
     });
-    expect(selectRowsByEmails(fullCsvParsed.dataRows, seededEmails)).toEqual(fullExpectedSeededRows);
+    expect(selectRowsByEmails(fullCsvParsed.dataRows, seededEmails)).toEqual(
+      selectRowsByEmails(toExpectedRows(fullApplications, "csv"), seededEmails)
+    );
     await expect(page.getByRole("status")).toHaveText(/csv export is ready/i);
 
     const fullXlsxResponse = await captureExportResponse(page, "xlsx");
@@ -343,9 +369,8 @@ test.describe("US4 ops export flow", () => {
     await expect(page.getByText(`Alpha ${filterNeedle}`)).toBeVisible();
     await expect(page.getByText(`Beta ${uniqueSuffix}`)).toHaveCount(0);
 
-    const filteredExpectedRows = toExpectedRows(
-      await fetchRetrievalRows(request, authorization, filteredQuery)
-    );
+    const filteredApplications = await fetchRetrievalRows(request, authorization, filteredQuery);
+    const filteredExpectedRows = toExpectedRows(filteredApplications);
 
     const filteredCsvResponse = await captureExportResponse(page, "csv");
     const filteredCsvParsed = await parseExportFile(filteredCsvResponse, "csv");
@@ -356,7 +381,7 @@ test.describe("US4 ops export flow", () => {
       q: filterNeedle,
       noFiltersApplied: false
     });
-    expect(filteredCsvParsed.dataRows).toEqual(filteredExpectedRows);
+    expect(filteredCsvParsed.dataRows).toEqual(toExpectedRows(filteredApplications, "csv"));
     await expect(page.getByRole("status")).toHaveText(/csv export is ready/i);
 
     const filteredXlsxResponse = await captureExportResponse(page, "xlsx");

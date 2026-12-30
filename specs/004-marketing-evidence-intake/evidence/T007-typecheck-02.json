@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "typecheck",
+  "attempt": 2,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "typecheck"
+  ],
+  "command": "npm.cmd run typecheck",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:55:50.8481988+02:00",
+  "finishedAt": "2026-12-17T22:55:54.9361776+02:00",
+  "durationMs": 4088,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-typecheck-02.stdout.txt",
+  "stderrFile": "T007-typecheck-02.stderr.txt",
+  "stdoutSha256": "E6F2ACB5BECD0FE3F680561DD7C9A3ED05B0810CE6EEB86CAF06C7184D935ED7",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

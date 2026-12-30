@@ -10,11 +10,14 @@ export interface PilotSubmitResult {
   state: PilotSubmitState;
   message?: string;
   issues?: ValidationIssue[];
+  code?: string;
+  unsubscribeToken?: string;
 }
 
 interface IntakeSuccessResponse {
   ok: true;
   state: "submitted";
+  unsubscribeToken?: string;
 }
 
 interface IntakeFailureResponse {
@@ -87,7 +90,8 @@ function toIntakeResponse(value: unknown): IntakeResponse | null {
   if (value.ok === true && value.state === "submitted") {
     return {
       ok: true,
-      state: "submitted"
+      state: "submitted",
+      unsubscribeToken: typeof value.unsubscribeToken === "string" ? value.unsubscribeToken : undefined
     };
   }
 
@@ -154,7 +158,8 @@ export function usePilotSubmit() {
         return {
           accepted: true,
           state: "success",
-          issues: []
+          issues: [],
+          unsubscribeToken: responseBody.unsubscribeToken
         };
       }
 
@@ -167,7 +172,8 @@ export function usePilotSubmit() {
         accepted: true,
         state: "error",
         message,
-        issues
+        issues,
+        code: responseBody?.ok === false ? responseBody.code : undefined
       };
     } catch {
       setSubmitState("error");

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T007",
+  "checkType": "lint",
+  "attempt": 4,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "lint"
+  ],
+  "command": "npm.cmd run lint",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:55:45.9057401+02:00",
+  "finishedAt": "2026-12-17T22:55:49.7853647+02:00",
+  "durationMs": 3880,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T007-lint-04.stdout.txt",
+  "stderrFile": "T007-lint-04.stderr.txt",
+  "stdoutSha256": "7FEA5276FC5FDF4D47124A24677B53386EF0F0300F19EAFCAF2B95B6F2331E21",
+  "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+}

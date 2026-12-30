@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "feature": "004-marketing-evidence-intake",
+  "taskId": "T006",
+  "checkType": "integration",
+  "attempt": 1,
+  "executable": "npm.cmd",
+  "arguments": [
+    "run",
+    "test",
+    "--",
+    "tests/integration/prototype-readme-dispositions.spec.ts"
+  ],
+  "command": "npm.cmd run test -- tests/integration/prototype-readme-dispositions.spec.ts",
+  "workingDirectory": "R:\\ev\\marketing",
+  "startedAt": "2026-12-17T22:31:15.1164858+02:00",
+  "finishedAt": "2026-12-17T22:31:24.2889508+02:00",
+  "durationMs": 9172,
+  "exitCode": 0,
+  "result": "PASS",
+  "executionError": null,
+  "gitCommit": "844e76419b5d3c420ae6b5a1b1a66008aab85b2f",
+  "gitBranch": "feat/004-marketing-evidence-intake",
+  "workingTreeDirty": true,
+  "stdoutFile": "T006-integration-01.stdout.txt",
+  "stderrFile": "T006-integration-01.stderr.txt",
+  "stdoutSha256": "5AE87D8F04F2BF2AC444A055FD45587F057FBBCA965F3352A03DFE6534D01392",
+  "stderrSha256": "0F596599EB84CCA8EAADB00B39D16C1AB366632EB1C99C38E60AE1826BA88C05"
+}

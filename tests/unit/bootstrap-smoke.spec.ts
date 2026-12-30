@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
+import { HeroSection } from "@/components/sections";
+import { marketingCopy } from "@/lib/content/marketing";
 
 describe("bootstrap app shell smoke", () => {
   it("renders the marketing shell heading and supporting copy", () => {
-    render(HomePage());
+    render(HeroSection({}));
 
     expect(
       screen.getByRole("heading", {
@@ -14,11 +15,11 @@ describe("bootstrap app shell smoke", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/ouein creates a realistic cosmetic preview in seconds/i),
+      screen.getByText(marketingCopy("en").hero.body),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: /apply for the founding pilot/i }),
+      screen.getByRole("link", { name: marketingCopy("en").nav.apply }),
     ).toBeInTheDocument();
   });
 });

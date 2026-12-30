@@ -25,6 +25,8 @@ const RECORD_COLUMN_KEYS = [
   "notes"
 ] as const;
 
+const CSV_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "city", "state", "contactPhone", "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"];
+
 interface OpsExportValidationFailureResponse {
   ok: false;
   code: "VALIDATION_FAILED";
@@ -52,8 +54,14 @@ const seedPilotApplications = async (): Promise<void> => {
         contactRole: "Owner",
         email: "laila@beta.example",
         phone: "6-15",
-        city: "Alexandria",
-        country: "Egypt",
+        city: "Austin, TX",
+        practiceCity: "Austin",
+        state: "TX",
+        country: "US",
+        contactPhone: "+12025550123",
+        marketingConsent: true,
+        marketingConsentRecordedAt: new Date("2026-01-15T08:00:00.000Z"),
+        marketingUnsubscribedAt: new Date("2026-01-16T08:00:00.000Z"),
         status: "accepted",
         submittedAt: new Date("2026-01-15T08:00:00.000Z")
       },
@@ -277,10 +285,11 @@ describe("POST /api/ops/applications/export", () => {
       ])
     );
     expect(headerIndex).toBeGreaterThan(0);
+    expect(rows[headerIndex]).toEqual(CSV_COLUMN_KEYS);
 
     const dataRows = rows.slice(headerIndex + 1);
     const expectedRows = await buildExpectedRecordRows(filter);
-    expect(dataRows).toEqual(expectedRows);
+    expect(dataRows).toEqual(expectedRows.map((row) => [...row, "", "", "", "not_recorded", "", ""]));
 
     const events = await listExportEvents({}, prisma);
     expect(events).toHaveLength(1);
@@ -296,6 +305,22 @@ describe("POST /api/ops/applications/export", () => {
         noFiltersApplied: false
       }
     });
+  });
+
+  it("exports separate contact values as CSV text without changing legacy columns", async () => {
+    const authorization = await createAuthHeader({ sub: "ops-reader", roles: ["ops_reader"] });
+    const response = await POST(createRequest("?format=csv", authorization));
+    expect(response.status).toBe(200);
+    const rows = (await response.text()).split(/\r?\n/).map(parseCsvLine);
+    const legacy = rows.find((row) => row[3] === "Alpha Dental");
+    expect(legacy?.[7]).toBe("1-5");
+    expect(legacy?.[9]).toBe("Cairo");
+    expect(legacy?.slice(-6)).toEqual(["", "", "", "not_recorded", "", ""]);
+    const current = rows.find((row) => row[3] === "Beta Dental");
+    expect(current?.[7]).toBe("6-15");
+    expect(current?.[9]).toBe("Austin, TX");
+    expect(current?.[10]).toBe("US");
+    expect(current?.slice(-6)).toEqual(["Austin", "TX", "'+12025550123", "withdrawn", "2026-01-15T08:00:00.000Z", "2026-01-16T08:00:00.000Z"]);
   });
 
   it("returns metadata-complete XLSX export with retrieval parity and audit event", async () => {
@@ -338,6 +363,8 @@ describe("POST /api/ops/applications/export", () => {
       }
     }
     expect(headerRowIndex).toBeGreaterThan(0);
+    const phoneColumn = RECORD_COLUMN_KEYS.length + 1;
+    expect(worksheet.getRow(headerRowIndex).getCell(phoneColumn).value).toBe("contactPhone");
 
     const actualRows: string[][] = [];
     for (let rowIndex = headerRowIndex + 1; rowIndex <= worksheet.rowCount; rowIndex += 1) {
@@ -346,6 +373,14 @@ describe("POST /api/ops/applications/export", () => {
         continue;
       }
 
+      const phone = worksheet.getRow(rowIndex).getCell(phoneColumn);
+      if (rowValues[3] === "Beta Dental") {
+        expect(phone.value).toBe("+12025550123");
+        expect(phone.type).toBe(ExcelJS.ValueType.String);
+        expect(phone.numFmt).toBe("@");
+      } else {
+        expect(phone.value).toBeNull();
+      }
       actualRows.push(rowValues);
     }
 
