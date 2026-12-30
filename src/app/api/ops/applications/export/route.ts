@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { ExportFormat } from "@prisma/client";
 import { stringify } from "csv-stringify/sync";
 import ExcelJS from "exceljs";
-import type { PilotApplicationRecord, ValidationIssue } from "@/lib/domain/pilot-application";
+import { getMarketingConsentStatus, type PilotApplicationRecord, type ValidationIssue } from "@/lib/domain/pilot-application";
 import { requireOpsApiAccess } from "@/lib/auth";
 import { recordExportEvent } from "@/lib/persistence";
 import { buildReportGenerationMetadata, listReportingRowsForExport } from "@/lib/reporting";
@@ -50,13 +50,14 @@ const EXPORT_COLUMNS: readonly ExportColumn[] = [
   { key: "notes", label: "notes" }
 ];
 
-const CSV_CONTACT_COLUMNS = [
+const PHONE_COLUMN = { key: "contactPhone", label: "contactPhone" } as const satisfies ExportColumn;
+
+const CSV_LOCATION_COLUMNS = [
   { key: "city", label: "city" },
-  { key: "state", label: "state" },
-  { key: "contactPhone", label: "contactPhone" }
+  { key: "state", label: "state" }
 ] as const satisfies readonly ExportColumn[];
 
-const normalizeCellValue = (value: string | undefined): string => value ?? "";
+const normalizeCellValue = (value: string | boolean | undefined): string => value === undefined ? "" : String(value);
 
 const buildQueryPayload = (request: NextRequest): Record<string, string | string[]> => {
   const payload: Record<string, string | string[]> = {};
@@ -148,10 +149,17 @@ const buildCsvExport = (
     METADATA_HEADER_ROW,
     ...buildMetadataRows(metadata),
     [],
-    [...EXPORT_COLUMNS, ...CSV_CONTACT_COLUMNS].map((column) => column.label),
+    [
+      ...[...EXPORT_COLUMNS, ...CSV_LOCATION_COLUMNS, PHONE_COLUMN].map((column) => column.label),
+      "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"
+    ],
     ...applications.map((application) => [
       ...buildRecordRow(application),
-      ...CSV_CONTACT_COLUMNS.map(({ key }) => toCsvContactCell(application[key]))
+      ...CSV_LOCATION_COLUMNS.map(({ key }) => toCsvContactCell(application[key])),
+      application.contactPhone ? `'${application.contactPhone}` : "",
+      getMarketingConsentStatus(application),
+      normalizeCellValue(application.marketingConsentRecordedAt),
+      normalizeCellValue(application.marketingUnsubscribedAt)
     ])
   ];
 
@@ -171,10 +179,11 @@ const buildXlsxExport = async (
   }
 
   worksheet.addRow([]);
-  worksheet.addRow(EXPORT_COLUMNS.map((column) => column.label));
+  worksheet.addRow([...EXPORT_COLUMNS.map((column) => column.label), PHONE_COLUMN.label]);
+  worksheet.getColumn(EXPORT_COLUMNS.length + 1).numFmt = "@";
 
   for (const application of applications) {
-    worksheet.addRow(buildRecordRow(application));
+    worksheet.addRow([...buildRecordRow(application), application.contactPhone ?? null]);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();

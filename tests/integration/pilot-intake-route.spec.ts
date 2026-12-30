@@ -34,7 +34,9 @@ const buildValidPayload = (
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  country: "US",
   city: "Austin",
+  marketingConsent: false,
   state: "TX",
   role: "owner",
   ...overrides
@@ -160,7 +162,7 @@ describe("POST /api/pilot-applications", () => {
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "practice", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
-        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "country", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" })
       ])
     );

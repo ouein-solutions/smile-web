@@ -6,6 +6,9 @@ import { MAIN_NAV_SECTION_ANCHORS } from "@/lib/content/section-map";
 type MainNavProps = Readonly<{
   ariaLabel?: string;
   className?: string;
+  items?: readonly { id: string; href: string; label: string; emphasis?: boolean }[];
+  rtl?: boolean;
+  onNavigate?: () => void;
 }>;
 
 function getWrappedIndex(currentIndex: number, delta: number, total: number): number {
@@ -20,7 +23,7 @@ function focusLinkAt(refs: Array<HTMLAnchorElement | null>, index: number): void
   }
 }
 
-export default function MainNav({ ariaLabel = "Primary", className }: MainNavProps) {
+export default function MainNav({ ariaLabel = "Primary", className, items = MAIN_NAV_SECTION_ANCHORS, rtl = false, onNavigate }: MainNavProps) {
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, index: number): void => {
@@ -28,19 +31,18 @@ export default function MainNav({ ariaLabel = "Primary", className }: MainNavPro
       return;
     }
 
-    const totalLinks = MAIN_NAV_SECTION_ANCHORS.length;
+    const totalLinks = items.length;
     const lastIndex = totalLinks - 1;
 
     switch (event.key) {
       case "ArrowRight":
-      case "ArrowDown":
-        event.preventDefault();
-        focusLinkAt(linkRefs.current, getWrappedIndex(index, 1, totalLinks));
-        return;
       case "ArrowLeft":
+      case "ArrowDown":
       case "ArrowUp":
         event.preventDefault();
-        focusLinkAt(linkRefs.current, getWrappedIndex(index, -1, totalLinks));
+        focusLinkAt(linkRefs.current, getWrappedIndex(index,
+          event.key === "ArrowDown" || (event.key === "ArrowRight" && !rtl) || (event.key === "ArrowLeft" && rtl) ? 1 : -1,
+          totalLinks));
         return;
       case "Home":
         event.preventDefault();
@@ -64,7 +66,7 @@ export default function MainNav({ ariaLabel = "Primary", className }: MainNavPro
       aria-label={ariaLabel}
       className={`flex flex-wrap items-center gap-x-7 gap-y-1 text-[15px] ${className ?? ""}`}
     >
-      {MAIN_NAV_SECTION_ANCHORS.map((item, index) => {
+      {items.map((item, index) => {
         const baseClassName =
           "inline-flex min-h-11 items-center text-[#16232b] no-underline transition-colors hover:text-[#3f6455] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6455] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fafbf9]";
 
@@ -83,6 +85,7 @@ export default function MainNav({ ariaLabel = "Primary", className }: MainNavPro
             onKeyDown={(event) => {
               handleKeyDown(event, index);
             }}
+            onClick={onNavigate}
             className={itemClassName}
           >
             {item.label}

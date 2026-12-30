@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { PilotApplicationRecord } from "@/lib/domain/pilot-application";
+import { getMarketingConsentStatus, type PilotApplicationRecord } from "@/lib/domain/pilot-application";
 import { isApplicationStatus } from "@/lib/domain/application-status";
 
 type LoadState = "loading" | "ready" | "empty" | "error" | "unauthorized";
@@ -18,6 +18,13 @@ interface OpsApplicationsPageProps {
 const DEFAULT_ERROR_MESSAGE = "We could not load pilot applications. Please try again.";
 const UNAUTHORIZED_MESSAGE = "You are not authorized to view pilot applications.";
 const OPS_FILTER_QUERY_KEYS = ["from", "to", "status", "q"] as const;
+const COUNTRY_NAMES = new Intl.DisplayNames("en", { type: "region" });
+const CONSENT_LABELS = {
+  opted_in: "Opted in",
+  not_opted_in: "Not opted in",
+  withdrawn: "Withdrawn",
+  not_recorded: "Not recorded"
+} as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,7 +67,10 @@ function normalizeApplication(value: unknown): PilotApplicationRecord | null {
     state: typeof value.state === "string" ? value.state : undefined,
     contactPhone: typeof value.contactPhone === "string" ? value.contactPhone : undefined,
     country: typeof value.country === "string" ? value.country : undefined,
-    notes: typeof value.notes === "string" ? value.notes : undefined
+    notes: typeof value.notes === "string" ? value.notes : undefined,
+    marketingConsent: value.marketingConsent === true,
+    marketingConsentRecordedAt: typeof value.marketingConsentRecordedAt === "string" ? value.marketingConsentRecordedAt : undefined,
+    marketingUnsubscribedAt: typeof value.marketingUnsubscribedAt === "string" ? value.marketingUnsubscribedAt : undefined
   };
 }
 
@@ -102,11 +112,13 @@ function formatContactDetails(application: PilotApplicationRecord): string {
     details.push(`Phone: ${application.contactPhone}`);
   }
 
-  if (application.city && application.state) {
-    details.push(`City: ${application.city}`, `State: ${application.state}`);
-  } else if (application.location) {
-    details.push(`Location: ${application.location}`);
+  if (application.country) {
+    const country = /^[A-Z]{2}$/.test(application.country) ? COUNTRY_NAMES.of(application.country) : application.country;
+    details.push(`Country: ${country ?? application.country}`);
   }
+  if (application.city) details.push(`City: ${application.city}`);
+  else if (application.location) details.push(`Location: ${application.location}`);
+  if (application.state) details.push(`State / region: ${application.state}`);
 
   if (application.volume) {
     details.push(`Volume: ${application.volume}`);
@@ -194,6 +206,7 @@ export function OpsApplicationsPage({
           <td className="px-4 py-3 text-sm font-medium text-[#16232b]">{application.clinicName}</td>
           <td className="px-4 py-3 text-sm text-[#364349]">{formatContactDetails(application)}</td>
           <td className="px-4 py-3 text-sm text-[#16232b]">{application.status}</td>
+          <td className="px-4 py-3 text-sm text-[#16232b]">{CONSENT_LABELS[getMarketingConsentStatus(application)]}</td>
         </tr>
       )),
     [applications]
@@ -259,6 +272,9 @@ export function OpsApplicationsPage({
             </th>
             <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#364349]">
               Status
+            </th>
+            <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#364349]">
+              Marketing updates
             </th>
           </tr>
         </thead>

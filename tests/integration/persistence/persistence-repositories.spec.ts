@@ -44,7 +44,9 @@ describe("persistence repositories", () => {
         role: "owner",
         email: "owner@brightsmile.example",
         volume: "6-15",
+        country: "US",
         city: "Austin",
+        marketingConsent: false,
         state: "TX",
         phone: "+12025550123",
         notes: "Interested in pilot launch timing."
@@ -84,8 +86,12 @@ describe("persistence repositories", () => {
         ["legacy-004", "Synthetic Clinic", "Synthetic Contact", "owner", "legacy@clinic.example", "16-30", "Old location text,  preserved"]
       );
       await database.query(await readFile("prisma/migrations/20261217223000_add_pilot_contact_fields/migration.sql", "utf8"));
-      const { rows } = await database.query('SELECT "city", "phone", "practiceCity", "state", "contactPhone" FROM "PilotApplication" WHERE "id" = $1', ["legacy-004"]);
-      expect(rows).toEqual([{ city: "Old location text,  preserved", phone: "16-30", practiceCity: null, state: null, contactPhone: null }]);
+      await database.query(await readFile("prisma/migrations/20261229144925_add_pilot_marketing_consent/migration.sql", "utf8"));
+      const { rows } = await database.query('SELECT "city", "phone", "practiceCity", "state", "contactPhone", "marketingConsent", "marketingConsentRecordedAt", "marketingUnsubscribedAt" FROM "PilotApplication" WHERE "id" = $1', ["legacy-004"]);
+      expect(rows).toEqual([{
+        city: "Old location text,  preserved", phone: "16-30", practiceCity: null, state: null, contactPhone: null,
+        marketingConsent: false, marketingConsentRecordedAt: null, marketingUnsubscribedAt: null
+      }]);
     } finally {
       await database.end();
     }

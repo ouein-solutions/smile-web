@@ -1,24 +1,42 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplySection } from "@/components/sections/ApplySection";
-import { PATIENT_DATA_EXCLUSION_MESSAGE } from "@/lib/domain/pilot-application";
+import { marketingCopy } from "@/lib/content/marketing";
 
-async function fillRequiredFields(omit?: "city" | "state") {
-  fireEvent.change(screen.getByLabelText(/contact person name/i), { target: { value: "Dr. Sara Ahmed" } });
-  fireEvent.change(screen.getByLabelText(/clinic\/practice name/i), { target: { value: "Bright Smile Clinic" } });
-  fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: "owner@brightsmile.example" } });
-  const role = screen.getByRole("combobox", { name: /your role/i });
-  fireEvent.keyDown(role, { key: "ArrowDown" });
-  fireEvent.click(screen.getByRole("option", { name: "Dentist / practice owner" }));
-  await waitFor(() => expect(role).toHaveFocus());
+const { form: copy, nav } = marketingCopy("en");
 
-  if (omit !== "city") fireEvent.change(screen.getByLabelText(/^city$/i), { target: { value: "Austin" } });
-  if (omit !== "state") {
-    const state = screen.getByRole("combobox", { name: /^state$/i });
-    fireEvent.keyDown(state, { key: "ArrowDown" });
-    fireEvent.click(screen.getByRole("option", { name: "Texas" }));
-    await waitFor(() => expect(state).toHaveFocus());
+function control(name: keyof typeof copy.labels) {
+  return screen.getByLabelText(new RegExp(`^${copy.labels[name].split("?")[0]}`, "i"));
+}
+
+async function pickCountry(name: string) {
+  const country = control("country");
+  country.focus();
+  fireEvent.keyDown(country, { key: "ArrowDown" });
+  const search = await screen.findByRole("combobox", { name: copy.picker.searchCountry });
+  await waitFor(() => expect(search).toHaveFocus());
+  fireEvent.change(search, { target: { value: name } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  await waitFor(() => expect(country).toHaveFocus());
+  expect(country).toHaveTextContent(name);
+}
+
+async function fillRequiredFields(omit?: "city" | "country") {
+  const fields = { name: "Dr. Sara Ahmed", practice: "Bright Smile Clinic", email: "owner@brightsmile.example", city: "Toronto" } as const;
+  for (const [name, value] of Object.entries(fields)) {
+    if (name !== omit) fireEvent.change(control(name as keyof typeof fields), { target: { value } });
   }
+  const role = control("role");
+  role.focus();
+  fireEvent.keyDown(role, { key: "ArrowDown" });
+  fireEvent.keyDown(await screen.findByRole("option", { name: copy.roles.owner }), { key: "Enter" });
+  await waitFor(() => expect(role).toHaveFocus());
+  expect(role).toHaveTextContent(copy.roles.owner);
+  if (omit !== "country") await pickCountry("Canada");
+}
+
+function submit() {
+  fireEvent.submit(screen.getByRole("button", { name: nav.apply }).closest("form")!);
 }
 
 describe("pilot application form UI", () => {
@@ -29,135 +47,97 @@ describe("pilot application form UI", () => {
     vi.stubGlobal("fetch", fetchMock);
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it("renders required/optional guidance and patient-data exclusion messaging", () => {
+  it("requires country and city but not region, phone, or marketing consent", () => {
     render(<ApplySection />);
 
-    expect(screen.getByText(/required fields are marked with \*/i)).toBeInTheDocument();
-    expect(screen.getByText(/optional fields can be left blank\./i)).toBeInTheDocument();
-    expect(screen.getAllByText(new RegExp(PATIENT_DATA_EXCLUSION_MESSAGE, "i")).length).toBeGreaterThan(0);
+    for (const name of ["name", "practice", "email", "role", "country", "city"] as const) expect(control(name)).toBeRequired();
+    for (const name of ["state", "phone", "volume", "notes"] as const) expect(control(name)).not.toBeRequired();
+    expect(control("phone")).toHaveAttribute("type", "tel");
+    expect(control("phone")).toHaveAttribute("autocomplete", "tel");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(screen.getByRole("checkbox")).not.toBeRequired();
+    expect(screen.getByText(copy.patientNotice)).toBeVisible();
   });
 
-  it("marks canonical required and optional form fields correctly", () => {
-    const { container } = render(<ApplySection />);
-
-    expect(screen.getByLabelText(/contact person name/i)).toBeRequired();
-    expect(screen.getByLabelText(/clinic\/practice name/i)).toBeRequired();
-    expect(screen.getByLabelText(/work email/i)).toBeRequired();
-    expect(screen.getByLabelText(/^role/i)).toBeRequired();
-
-    expect(screen.getByLabelText(/^city$/i)).toBeRequired();
-    expect(screen.getByRole("combobox", { name: /^state$/i })).toBeRequired();
-    const phone = screen.getByLabelText(/phone number/i);
-    expect(phone).not.toBeRequired();
-    expect(phone).toHaveAttribute("type", "tel");
-    expect(phone).toHaveAttribute("autocomplete", "tel");
-    expect(screen.getByLabelText(/monthly consult volume/i)).not.toBeRequired();
-    expect(screen.getByLabelText(/notes/i)).not.toBeRequired();
-
-    const requiredIndicators = Array.from(container.querySelectorAll('label span[aria-hidden="true"]'));
-    expect(requiredIndicators.map((indicator) => indicator.closest("label")?.htmlFor)).toEqual([
-      "f-name", "f-role", "f-practice", "f-email", "f-city", "f-state"
-    ]);
-    requiredIndicators.forEach((indicator) => expect(indicator).toHaveClass("text-[#7c2430]", "before:content-['*']"));
-
-    const optionalIndicators = screen.getAllByText("(optional)");
-    expect(optionalIndicators.map((indicator) => indicator.closest("label")?.htmlFor)).toEqual([
-      "f-phone", "f-volume", "f-notes"
-    ]);
-    optionalIndicators.forEach((indicator) => expect(indicator).toHaveClass("font-normal", "text-[#4b5b62]"));
-  });
-
-  it.each(["city", "state"] as const)("blocks submission and focuses empty %s", async (field) => {
+  it.each(["city", "country"] as const)("blocks submission and focuses empty %s", async (field) => {
     render(<ApplySection />);
     await fillRequiredFields(field);
-    const control = field === "city" ? screen.getByLabelText(/^city$/i) : screen.getByRole("combobox", { name: /^state$/i });
-    fireEvent.submit(screen.getByRole("button", { name: /submit pilot application/i }).closest("form")!);
-
-    expect(control).toHaveFocus();
-    expect(control).toHaveAccessibleDescription(`Field "${field}" cannot be empty.`);
+    submit();
+    await waitFor(() => expect(control(field)).toHaveFocus());
+    expect(control(field)).toHaveAccessibleDescription(copy.required);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rejects invalid supplied phone and accepts a blank phone after correction", async () => {
+  it("focuses an invalid phone and submits without phone, region or opt-in after correction", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true, state: "submitted" }), { status: 201 }));
     render(<ApplySection />);
     await fillRequiredFields();
-    const phone = screen.getByLabelText(/phone number/i);
-    const form = screen.getByRole("button", { name: /submit pilot application/i }).closest("form")!;
+    const phone = control("phone");
     fireEvent.change(phone, { target: { value: "123" } });
-    fireEvent.submit(form);
-    expect(phone).toHaveFocus();
-    expect(phone).toHaveAccessibleDescription(/valid US phone number/);
+    submit();
+    await waitFor(() => expect(phone).toHaveFocus());
+    expect(phone).toHaveAccessibleDescription(/valid phone number/i);
     expect(fetchMock).not.toHaveBeenCalled();
 
     fireEvent.change(phone, { target: { value: "" } });
-    fireEvent.submit(form);
-    await screen.findByRole("status");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ city: "Austin", state: "TX" });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("phone");
+    submit();
+    expect(await screen.findByRole("status")).toHaveTextContent(copy.reply);
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload).toMatchObject({ country: "CA", city: "Toronto", marketingConsent: false });
+    expect(payload).not.toHaveProperty("phone");
+    expect(payload).not.toHaveProperty("state");
   });
 
-  it("shows inline + summary validation feedback and focuses the first invalid field", () => {
+  it("preserves a national number on residence changes and uses the new residence code when cleared", async () => {
     render(<ApplySection />);
-
-    const submitButton = screen.getByRole("button", { name: /submit pilot application/i });
-    const form = submitButton.closest("form");
-
-    expect(form).not.toBeNull();
-    fireEvent.submit(form!);
-
-    const summary = screen.getByRole("alert");
-    expect(summary).toHaveTextContent(/please correct the following/i);
-    expect(summary).toHaveTextContent(/contact person name:/i);
-    expect(summary).toHaveTextContent(/clinic\/practice name:/i);
-
-    expect(screen.getByText('Field "name" cannot be empty.')).toBeInTheDocument();
-    expect(screen.getByLabelText(/contact person name/i)).toHaveFocus();
+    expect(control("country")).toHaveTextContent(copy.selectCountry);
+    await pickCountry("Germany");
+    const phone = control("phone");
+    expect(phone).toHaveAttribute("inputmode", "tel");
+    expect(screen.getByRole("combobox", { name: /phone calling code: \+49/i })).toBeVisible();
+    fireEvent.change(phone, { target: { value: "030 123456" } });
+    await pickCountry("Spain");
+    expect(phone).toHaveValue("030 123456");
+    expect(screen.getByRole("combobox", { name: /phone calling code: \+49/i })).toBeVisible();
+    expect(phone).toHaveAccessibleDescription(new RegExp(copy.picker.retainedCode.slice(0, -1)));
+    fireEvent.change(phone, { target: { value: "" } });
+    expect(screen.getByRole("combobox", { name: /phone calling code: \+34/i })).toBeVisible();
   });
 
-  it("retains entered values and maps API issues to shared correction feedback", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          ok: false,
-          code: "VALIDATION_FAILED",
-          message: "Submission payload failed validation.",
-          issues: [
-            {
-              field: "email",
-              code: "INVALID_FIELD_VALUE",
-              message: 'Field "email" must be a valid email address.'
-            }
-          ]
-        }),
-        {
-          status: 422,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-      )
-    );
-
+  it("keeps a manually selected shared calling code and submits one E.164 number", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true, state: "submitted" }), { status: 201 }));
     render(<ApplySection />);
     await fillRequiredFields();
+    const callingCode = screen.getByRole("combobox", { name: /phone calling code: \+1$/i });
+    callingCode.focus();
+    fireEvent.click(callingCode);
+    const search = await screen.findByRole("combobox", { name: copy.picker.searchCallingCode });
+    await waitFor(() => expect(search).toHaveFocus());
+    fireEvent.change(search, { target: { value: "United States +1" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    await waitFor(() => expect(callingCode).toHaveFocus());
+    await pickCountry("Egypt");
+    expect(screen.getByRole("combobox", { name: /phone calling code: \+1$/i })).toBeVisible();
+    fireEvent.change(control("phone"), { target: { value: "(202) 555-0123" } });
+    submit();
+    expect(await screen.findByRole("status")).toHaveTextContent(copy.reply);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ country: "EG", phone: "+12025550123" });
+  });
 
-    const submitButton = screen.getByRole("button", { name: /submit pilot application/i });
-    const form = submitButton.closest("form");
-    expect(form).not.toBeNull();
-    fireEvent.submit(form!);
-
-    await screen.findByText('Field "email" must be a valid email address.');
-    const summary = await screen.findByRole("alert");
-
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText(/work email/i)).toHaveValue("owner@brightsmile.example");
-    expect(screen.getByRole("combobox", { name: /your role/i })).toHaveTextContent("Dentist / practice owner");
-    expect(screen.getByText('Field "email" must be a valid email address.')).toBeInTheDocument();
-    expect(summary).toHaveTextContent(/work email: field "email" must be a valid email address\./i);
+  it("retains entered values and translates API issues without exposing English error strings", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
+      ok: false, code: "VALIDATION_FAILED", message: "Submission payload failed validation.",
+      issues: [{ field: "email", code: "INVALID_FIELD_VALUE", message: "Untranslated backend message" }]
+    }), { status: 422 }));
+    render(<ApplySection />);
+    await fillRequiredFields();
+    submit();
+    await screen.findByText(copy.invalid.email);
+    expect(screen.getByRole("alert")).toHaveTextContent(`${copy.labels.email}: ${copy.invalid.email}`);
+    expect(screen.queryByText(/untranslated backend message/i)).not.toBeInTheDocument();
+    expect(control("email")).toHaveValue("owner@brightsmile.example");
+    expect(control("role")).toHaveTextContent(copy.roles.owner);
   });
 });

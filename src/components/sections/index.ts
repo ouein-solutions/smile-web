@@ -1,11 +1,11 @@
 export {
   ExampleSection,
+  FooterSection,
   HeaderSection,
   HeroSection,
   PilotSection,
   PrivacySection,
-  ValueGapSection,
-  WhySection,
+  TeamSection,
 } from "./public-sections";
 
 export { HowItWorksSection } from "./HowItWorksSection";

@@ -29,7 +29,9 @@ const buildValidPayload = (
   practice: "Bright Smile Clinic",
   role: "owner",
   email: "owner@brightsmile.example",
+  country: "US",
   city: "Austin",
+  marketingConsent: false,
   state: "TX",
   ...overrides
 });
@@ -90,7 +92,7 @@ describe("US2 intake failure/retry integration", () => {
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
-        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" })
+        expect.objectContaining({ field: "country", code: "MISSING_REQUIRED_FIELD" })
       ])
     );
   });

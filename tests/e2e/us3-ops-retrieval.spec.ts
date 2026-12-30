@@ -48,6 +48,7 @@ const seedPilotApplication = async (
   const response = await request.post("/api/pilot-applications", {
     data: {
       ...input,
+      country: "US",
       startedAt: now - 5_000,
       submittedAt: now
     }
@@ -108,7 +109,7 @@ test.describe("US3 ops retrieval flow", () => {
     await expect(alphaRow).toBeVisible();
     await expect(
       alphaRow.getByText(
-        `Mina Fares (manager) • ops-alpha-${uniqueSuffix}@clinic.example • Phone: +12025550123 • City: Austin • State: TX • Volume: 1-5`
+        `Mina Fares (manager) • ops-alpha-${uniqueSuffix}@clinic.example • Phone: +12025550123 • Country: United States • City: Austin • State / region: TX • Volume: 1-5`
       )
     ).toBeVisible();
     await expect(alphaRow.getByText("submitted")).toBeVisible();

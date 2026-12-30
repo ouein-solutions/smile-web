@@ -32,6 +32,7 @@ interface IntakeSuccessResponse {
   state: "submitted";
   submissionId: string;
   submittedAt: string;
+  unsubscribeToken?: string;
 }
 
 interface IntakeAcceptedResponse {
@@ -218,9 +219,10 @@ const createSuccessResponse = (
       ok: true,
       state: "submitted",
       submissionId: submission.id,
-      submittedAt: submission.submittedAt
+      submittedAt: submission.submittedAt,
+      unsubscribeToken: submission.unsubscribeToken
     },
-    { status: 201 }
+    { status: 201, headers: { "Cache-Control": "no-store" } }
   );
 
 type JsonBodyParseResult =

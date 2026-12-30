@@ -1,7 +1,8 @@
 param(
-    [ValidateSet("start", "stop", "reset")]
+    [ValidateSet("start", "stop", "reset", "serve")]
     [string]$Action = "start",
     [string]$StateFile = "",
+    [int]$Port = 3000,
     [switch]$Json
 )
 
@@ -115,7 +116,7 @@ function Start-DisposablePostgresContainer {
         "-e", "POSTGRES_DB=$($Config.dbName)",
         "-e", "POSTGRES_USER=$($Config.dbUser)",
         "-e", "POSTGRES_PASSWORD=$($Config.dbPassword)",
-        "-p", "$($Config.port):5432",
+        "-p", "127.0.0.1:$($Config.port):5432",
         "postgres:16-alpine"
     )
 
@@ -193,6 +194,25 @@ try {
         "reset" {
             $null = Stop-ContainerFromState
             Write-Result -Payload (Start-Container)
+        }
+        "serve" {
+            $database = Start-Container
+            try {
+                $env:APP_ENV = "test"
+                $env:DATABASE_URL = $database.databaseUrl
+                $env:DIRECT_URL = $database.databaseUrl
+                $env:TEST_DATABASE_URL = $database.databaseUrl
+                if (-not $env:MARKETING_UNSUBSCRIBE_SECRET) {
+                    $env:MARKETING_UNSUBSCRIBE_SECRET = & node -p "require('node:crypto').randomBytes(32).toString('hex')"
+                }
+                & node node_modules/prisma/build/index.js migrate deploy
+                if ($LASTEXITCODE -ne 0) { throw "Could not apply migrations to the disposable test database." }
+                & node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port $Port
+                exit $LASTEXITCODE
+            }
+            finally {
+                $null = Stop-ContainerFromState
+            }
         }
     }
 }

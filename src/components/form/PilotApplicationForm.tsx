@@ -1,730 +1,305 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FocusEvent,
-  type FormEvent,
-  type HTMLInputTypeAttribute
-} from "react";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { PATIENT_DATA_EXCLUSION_MESSAGE, type ValidationIssue } from "@/lib/domain/pilot-application";
-import { PROTOTYPE_COPY } from "@/lib/content/prototype-copy";
-import {
-  PILOT_APPLICATION_PHONE_MAX_LENGTH,
-  PILOT_APPLICATION_ROLE_OPTIONS,
-  PILOT_APPLICATION_VOLUME_OPTIONS,
-  type PilotApplicationContractInput,
-  type PilotApplicationRole,
-  type PilotApplicationVolume
-} from "@/lib/validation/pilot-application-contract";
-import { mapIssueToFeedback, summarizeIssueFeedback } from "@/lib/validation/issue-taxonomy";
+import { ArrowRight, Check, ChevronDown, Globe2, LockKeyhole } from "lucide-react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from "react";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, type SelectOption } from "@/components/ui/select";
+import { localeDirection, localePath, type Locale } from "@/lib/content/locale";
+import type { MarketingCopy } from "@/lib/content/marketing/en";
+import { applicationCallingCode, normalizePhoneDigits, parseApplicationPhone, PILOT_APPLICATION_PHONE_MAX_LENGTH } from "@/lib/domain/application-phone";
+import type { ValidationIssue } from "@/lib/domain/pilot-application";
 import { validatePilotApplicationPayload } from "@/lib/validation/pilot-application-schema";
-import { US_STATE_LABELS } from "@/lib/validation/us-state-options";
 import { usePilotSubmit } from "./usePilotSubmit";
 
-type PilotFormValues = {
-  name: string;
-  practice: string;
-  email: string;
-  city: string;
-  state: string;
-  phone: string;
-  role: PilotApplicationRole | "";
-  volume: PilotApplicationVolume | "";
-  notes: string;
-  website: string;
+const EMPTY_FIELDS = {
+  name: "", role: "", practice: "", email: "", country: "", city: "", state: "", phone: "", volume: "", notes: "", website: ""
 };
-
-type FieldName = keyof PilotFormValues;
-type FieldElement = HTMLElement;
+type TextField = keyof typeof EMPTY_FIELDS;
+type FieldName = TextField | "marketingConsent";
 type FieldErrors = Partial<Record<FieldName, string>>;
+const REQUIRED = new Set<TextField>(["name", "role", "practice", "email", "country", "city"]);
+const ADDITIONAL = new Set<FieldName>(["volume", "notes"]);
+const AUTOCOMPLETE = { name: "name", practice: "organization", email: "email", city: "address-level2", state: "address-level1" } as const;
+const MAX_LENGTH = { name: 120, practice: 160, email: 254, city: 120, state: 120 } as const;
+const RESIDENCE_CODE = "residence";
+const EMPTY_CHOICE = "not-specified";
 
-type TextFieldName = "name" | "practice" | "email" | "city" | "phone";
-type TextFieldConfig = Readonly<{
-  id: string;
-  name: TextFieldName;
-  label: string;
-  required?: boolean;
-  type?: HTMLInputTypeAttribute;
-  autoComplete?: string;
-  maxLength?: number;
-  placeholder?: string;
-  legacyLabel?: string;
-}>;
-
-const APPLY_COPY = PROTOTYPE_COPY.apply;
-const DEFAULT_SUMMARY_MESSAGE = "Please review the highlighted fields and retry.";
-
-const EMPTY_FORM_VALUES: PilotFormValues = {
-  name: "",
-  practice: "",
-  email: "",
-  city: "",
-  state: "",
-  phone: "",
-  role: "",
-  volume: "",
-  notes: "",
-  website: ""
+type FormProps = {
+  locale: Locale;
+  copy: MarketingCopy["form"];
+  nav: Pick<MarketingCopy["nav"], "apply" | "policy">;
+  countries: readonly SelectOption[];
+  callingCodes: readonly SelectOption[];
+  volumes: readonly SelectOption[];
 };
 
-const TEXT_FIELDS: readonly TextFieldConfig[] = [
-  {
-    id: "f-name",
-    name: "name",
-    label: "Your name",
-    required: true,
-    autoComplete: "name",
-    maxLength: 120,
-    legacyLabel: "Contact person name"
-  },
-  {
-    id: "f-practice",
-    name: "practice",
-    label: "Practice name",
-    required: true,
-    autoComplete: "organization",
-    maxLength: 160,
-    legacyLabel: "Clinic/practice name"
-  },
-  {
-    id: "f-email",
-    name: "email",
-    label: "Work email",
-    required: true,
-    type: "email",
-    autoComplete: "email",
-    maxLength: 254
-  },
-  {
-    id: "f-city",
-    name: "city",
-    label: "City",
-    required: true,
-    autoComplete: "address-level2",
-    maxLength: 120,
-    placeholder: "e.g. Austin"
-  },
-  {
-    id: "f-phone",
-    name: "phone",
-    label: "Phone number",
-    type: "tel",
-    autoComplete: "tel",
-    maxLength: PILOT_APPLICATION_PHONE_MAX_LENGTH
-  }
-];
-
-const ROLE_LABELS: Readonly<Record<PilotApplicationRole, string>> = {
-  owner: "Dentist / practice owner",
-  associate: "Associate dentist",
-  manager: "Office or practice manager",
-  other: "Other"
-};
-
-const VOLUME_LABELS: Readonly<Record<PilotApplicationVolume, string>> = {
-  "1-5": "1–5",
-  "6-15": "6–15",
-  "16-30": "16–30",
-  "30+": "More than 30"
-};
-
-const isPilotFieldName = (name: string): name is FieldName =>
-  Object.prototype.hasOwnProperty.call(EMPTY_FORM_VALUES, name);
-
-const toOptionalValue = (value: string): string | undefined => {
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-};
-
-const buildSummaryMessages = (issues: readonly ValidationIssue[], fallbackMessage?: string): string[] => {
-  const summaries = summarizeIssueFeedback(issues.map((issue) => mapIssueToFeedback(issue)));
-
-  if (fallbackMessage) {
-    const trimmedFallback = fallbackMessage.trim();
-    if (trimmedFallback.length > 0 && !summaries.includes(trimmedFallback)) {
-      summaries.push(trimmedFallback);
-    }
-  }
-
-  if (summaries.length === 0) {
-    summaries.push(DEFAULT_SUMMARY_MESSAGE);
-  }
-
-  return summaries;
-};
-
-const mapFieldErrors = (issues: readonly ValidationIssue[]): FieldErrors => {
-  const nextErrors: FieldErrors = {};
-
-  for (const issue of issues) {
-    const feedback = mapIssueToFeedback(issue);
-    if (!feedback.field || !feedback.inlineMessage || nextErrors[feedback.field]) {
-      continue;
-    }
-
-    nextErrors[feedback.field] = feedback.inlineMessage;
-  }
-
-  return nextErrors;
-};
-
-function FieldIndicator({ required }: Readonly<{ required?: boolean }>) {
-  return (
-    <>
-      {" "}
-      {required ? (
-        <span aria-hidden="true" className="text-[#7c2430] before:content-['*']" />
-      ) : (
-        <span className="font-normal text-[#4b5b62]">(optional)</span>
-      )}
-    </>
-  );
-}
-
-function InputField({
-  field,
-  value,
-  error,
-  onChange,
-  onBlur,
-  inputRef
-}: Readonly<{
-  field: TextFieldConfig;
-  value: string;
-  error?: string;
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  onBlur: (event: FocusEvent<HTMLInputElement>) => void;
-  inputRef: (element: HTMLInputElement | null) => void;
-}>) {
-  const errorId = `${field.id}-error`;
-  const hasError = Boolean(error);
-
-  return (
-    <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
-      <label htmlFor={field.id} className="text-sm font-medium text-[#16232b]">
-        {field.label}
-        <FieldIndicator required={field.required} />
-        {field.legacyLabel ? <span className="sr-only">{` (${field.legacyLabel})`}</span> : null}
-      </label>
-      <Input
-        id={field.id}
-        name={field.name}
-        type={field.type ?? "text"}
-        autoComplete={field.autoComplete}
-        required={field.required}
-        maxLength={field.maxLength}
-        placeholder={field.placeholder}
-        aria-invalid={hasError || undefined}
-        aria-describedby={hasError ? errorId : undefined}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        ref={inputRef}
-      />
-      {hasError ? (
-        <p id={errorId} className="text-sm font-medium text-[#7c2430]">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-export function PilotApplicationForm() {
-  const [formValues, setFormValues] = useState<PilotFormValues>(EMPTY_FORM_VALUES);
+export function PilotApplicationForm({ locale, copy, nav, countries, callingCodes, volumes }: FormProps) {
+  const [values, setValues] = useState(EMPTY_FIELDS);
+  const [manualPhoneCountry, setManualPhoneCountry] = useState<string>();
+  const [enteredPhoneCountry, setEnteredPhoneCountry] = useState<string>();
+  const [consent, setConsent] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [summaryMessages, setSummaryMessages] = useState<string[]>([]);
-  const startedAtRef = useRef<number>(Date.now());
-  const summaryRef = useRef<HTMLDivElement | null>(null);
-  const sentTitleRef = useRef<HTMLHeadingElement | null>(null);
-  const submitButtonRef = useRef<HTMLButtonElement | null>(null);
-  const fieldRefs = useRef<Partial<Record<FieldName, FieldElement | null>>>({});
-  const { submitState, submitError, submitApplication, resetSubmitState } = usePilotSubmit();
+  const [summary, setSummary] = useState<string[]>([]);
+  const [failure, setFailure] = useState<string>();
+  const [unsubscribeToken, setUnsubscribeToken] = useState<string>();
+  const startedAt = useRef(Date.now());
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const refs = useRef<Partial<Record<FieldName, HTMLElement | null>>>({});
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const { submitState, submitApplication, resetSubmitState } = usePilotSubmit();
+  const pending = submitState === "submitting";
+  const dir = localeDirection(locale);
+  const defaultPhoneCountry = applicationCallingCode(values.country) ? values.country : undefined;
+  const phoneCountry = manualPhoneCountry ?? enteredPhoneCountry ?? defaultPhoneCountry;
+  const callingCode = applicationCallingCode(phoneCountry);
+  const hasInternationalNumber = normalizePhoneDigits(values.phone).trimStart().startsWith("+");
+  const usesRetainedCode = !manualPhoneCountry && !hasInternationalNumber && enteredPhoneCountry && enteredPhoneCountry !== defaultPhoneCountry;
 
-  const isSent = submitState === "success";
-  const showServerError = submitState === "error" && summaryMessages.length === 0;
-
-  const buildPayload = (): PilotApplicationContractInput => ({
-    name: formValues.name,
-    practice: formValues.practice,
-    email: formValues.email,
-    role: formValues.role as PilotApplicationRole,
-    city: formValues.city,
-    state: formValues.state,
-    phone: toOptionalValue(formValues.phone),
-    volume: formValues.volume === "" ? undefined : (formValues.volume as PilotApplicationVolume),
-    notes: toOptionalValue(formValues.notes),
-    website: formValues.website
-  });
-
-  const clearFieldError = (fieldName: FieldName) => {
-    setFieldErrors((current) => {
-      if (!current[fieldName]) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[fieldName];
-      return next;
-    });
-  };
-
-  const focusFeedbackTarget = (fieldName: FieldName | null) => {
-    if (fieldName) {
-      fieldRefs.current[fieldName]?.focus();
-      return;
-    }
-
-    setTimeout(() => {
-      summaryRef.current?.focus();
-    }, 0);
-  };
-
-  const applyValidationIssues = (issues: ValidationIssue[], fallbackMessage?: string) => {
-    const mappedFieldErrors = mapFieldErrors(issues);
-    const firstInvalidField = Object.keys(mappedFieldErrors)[0] as FieldName | undefined;
-
-    setFieldErrors(mappedFieldErrors);
-    setSummaryMessages(buildSummaryMessages(issues, fallbackMessage));
-    focusFeedbackTarget(firstInvalidField ?? null);
-  };
-
-  const validateBlurredField = (fieldName: FieldName, event: FocusEvent<HTMLElement>) => {
-    if (submitButtonRef.current && event.relatedTarget === submitButtonRef.current) {
-      return;
-    }
-
-    const validationResult = validatePilotApplicationPayload(buildPayload());
-    if (validationResult.ok) {
-      clearFieldError(fieldName);
-      return;
-    }
-
-    const nextFieldError = mapFieldErrors(validationResult.issues)[fieldName];
-    setFieldErrors((current) => {
-      if (!nextFieldError && !current[fieldName]) {
-        return current;
-      }
-
-      const next = { ...current };
-      if (!nextFieldError) {
-        delete next[fieldName];
+  function getFeedback(issues: readonly ValidationIssue[]) {
+    const errors: FieldErrors = {};
+    const messages = new Set<string>();
+    for (const issue of issues) {
+      if (issue.code === "PATIENT_DATA_FORBIDDEN") {
+        messages.add(copy.patientForbidden);
+      } else if (Object.hasOwn(copy.labels, issue.field) && issue.field !== "website") {
+        const field = issue.field as FieldName;
+        const blank = field !== "marketingConsent" && REQUIRED.has(field) && !values[field].trim();
+        const message = blank || issue.code === "MISSING_REQUIRED_FIELD" ? copy.required : copy.invalid[field];
+        errors[field] ??= message;
+        messages.add(`${copy.labels[field]}: ${message}`);
       } else {
-        next[fieldName] = nextFieldError;
+        messages.add(copy.invalidPayload);
       }
-
-      return next;
-    });
-  };
-
-  const registerFieldRef = (fieldName: FieldName) => (element: FieldElement | null) => {
-    fieldRefs.current[fieldName] = element;
-  };
-
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = event.currentTarget;
-    if (!isPilotFieldName(name)) {
-      return;
     }
+    return { errors, messages: [...messages] };
+  }
 
-    setFormValues((current) => ({
-      ...current,
-      [name]: value
-    }));
-    clearFieldError(name);
-  };
+  function showValidation(issues: readonly ValidationIssue[]) {
+    const { errors, messages } = getFeedback(issues);
+    setFieldErrors(errors);
+    setSummary(messages);
+    const first = Object.keys(errors)[0] as FieldName | undefined;
+    requestAnimationFrame(() => {
+      if (first && refs.current[first]) {
+        if (ADDITIONAL.has(first) && detailsRef.current) detailsRef.current.open = true;
+        refs.current[first]?.focus();
+      } else {
+        summaryRef.current?.focus();
+      }
+    });
+  }
 
-  const handleReset = () => {
-    resetSubmitState();
-    setFormValues(EMPTY_FORM_VALUES);
-    setFieldErrors({});
-    setSummaryMessages([]);
-    startedAtRef.current = Date.now();
-    setTimeout(() => {
-      fieldRefs.current.name?.focus();
-    }, 0);
-  };
+  function changeField(name: TextField, value: string) {
+    setValues((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+  }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  function changeCountry(country: string) {
+    if (!phoneCountry && values.phone.trim() && !hasInternationalNumber && applicationCallingCode(country)) {
+      setEnteredPhoneCountry(country);
+    }
+    changeField("country", country);
+    setFieldErrors((current) => ({ ...current, phone: undefined }));
+  }
+
+  function changePhone(value: string) {
+    if (!value.trim() || normalizePhoneDigits(value).trimStart().startsWith("+")) {
+      setEnteredPhoneCountry(undefined);
+    } else if (!manualPhoneCountry && !enteredPhoneCountry && defaultPhoneCountry) {
+      setEnteredPhoneCountry(defaultPhoneCountry);
+    }
+    changeField("phone", value);
+  }
+
+  function changeCallingCode(country: string) {
+    if (hasInternationalNumber) {
+      const current = parseApplicationPhone(values.phone);
+      if (current.ok) changeField("phone", current.number?.nationalNumber ?? "");
+    }
+    setManualPhoneCountry(country === RESIDENCE_CODE ? undefined : country);
+    setEnteredPhoneCountry(undefined);
+    setFieldErrors((current) => ({ ...current, phone: undefined }));
+  }
+
+  function blurField(name: TextField, event: FocusEvent<HTMLElement>) {
+    if (event.relatedTarget === submitButton.current || pending || event.currentTarget.getAttribute("aria-expanded") === "true") return;
+    const result = validatePilotApplicationPayload({ ...values, marketingConsent: consent }, phoneCountry);
+    const error = getFeedback(result.issues.filter((issue) => issue.field === name)).errors[name];
+    setFieldErrors((current) => ({ ...current, [name]: error }));
+  }
+
+  function blurPhone(event: FocusEvent<HTMLInputElement>) {
+    if (event.relatedTarget === submitButton.current || event.relatedTarget?.id === "f-phone-code" || pending) return;
+    const result = parseApplicationPhone(values.phone, phoneCountry);
+    if (hasInternationalNumber && result.ok && result.number) {
+      const region = manualPhoneCountry ?? result.number.country ?? phoneCountry;
+      const national = result.number.formatNational();
+      const check = region ? parseApplicationPhone(national, region) : undefined;
+      if (check?.ok && check.number?.number === result.number.number) {
+        setEnteredPhoneCountry(region);
+        changeField("phone", national);
+      }
+    }
+    setFieldErrors((current) => ({ ...current, phone: result.ok ? undefined : copy.invalid.phone }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const payload = buildPayload();
-    const validationResult = validatePilotApplicationPayload(payload);
-
-    if (!validationResult.ok) {
-      applyValidationIssues(validationResult.issues);
+    if (pending) return;
+    const result = validatePilotApplicationPayload({ ...values, marketingConsent: consent }, phoneCountry);
+    setFailure(undefined);
+    if (!result.ok || !result.data) {
+      showValidation(result.issues);
       return;
     }
 
     setFieldErrors({});
-    setSummaryMessages([]);
-
-    const result = await submitApplication({
-      ...payload,
-      startedAt: startedAtRef.current,
-      submittedAt: Date.now()
-    });
-
-    if (result.state === "success") {
-      startedAtRef.current = Date.now();
-      setFormValues(EMPTY_FORM_VALUES);
-      return;
+    setSummary([]);
+    const response = await submitApplication({ ...result.data, startedAt: startedAt.current, submittedAt: Date.now() });
+    if (response.state === "success") {
+      setUnsubscribeToken(response.unsubscribeToken);
+    } else if (response.state === "error") {
+      if (response.issues?.length) showValidation(response.issues);
+      else setFailure(response.code === "DUPLICATE_SUBMISSION" ? copy.duplicate : response.code?.startsWith("RATE_LIMIT_") ? copy.rateLimited : copy.retry);
     }
+  }
 
-    if (result.state === "error") {
-      const issues = result.issues ?? [];
-      if (issues.length > 0) {
-        applyValidationIssues(issues, result.message ?? submitError ?? DEFAULT_SUMMARY_MESSAGE);
-      }
-    }
-  };
+  function reset() {
+    setValues(EMPTY_FIELDS);
+    setManualPhoneCountry(undefined);
+    setEnteredPhoneCountry(undefined);
+    setConsent(false);
+    setUnsubscribeToken(undefined);
+    startedAt.current = Date.now();
+    resetSubmitState();
+    requestAnimationFrame(() => refs.current.name?.focus());
+  }
 
   useEffect(() => {
-    if (isSent) {
-      sentTitleRef.current?.focus();
-    }
-  }, [isSent]);
+    if (submitState === "success") successRef.current?.focus();
+  }, [submitState]);
+
+  function fieldProps(name: TextField) {
+    return {
+      id: `f-${name}`, name, value: values[name], required: REQUIRED.has(name), disabled: pending,
+      "aria-invalid": Boolean(fieldErrors[name]) || undefined,
+      "aria-describedby": [fieldErrors[name] && `f-${name}-error`, name === "phone" && "f-phone-hint", name === "phone" && usesRetainedCode && "f-phone-retained"].filter(Boolean).join(" ") || undefined,
+      onBlur: (event: FocusEvent<HTMLElement>) => blurField(name, event),
+      onChange: (event: { currentTarget: { value: string } }) => changeField(name, event.currentTarget.value),
+      ref: (element: HTMLElement | null) => { refs.current[name] = element; }
+    };
+  }
+
+  function field(name: TextField, control: ReactNode) {
+    return (
+      <div className="ou-field" key={name}>
+        <label htmlFor={`f-${name}`}>
+          {copy.labels[name]} {REQUIRED.has(name) ? <span className="ou-required" aria-hidden="true">*</span> : <span className="ou-muted">{copy.optional}</span>}
+        </label>
+        {control}
+        {name === "phone" && <p className="ou-field-hint" id="f-phone-hint">{copy.phoneHint}</p>}
+        {name === "phone" && usesRetainedCode && <p className="ou-field-hint" id="f-phone-retained">{copy.picker.retainedCode}</p>}
+        {fieldErrors[name] && <p className="ou-field-error" id={`f-${name}-error`}>{fieldErrors[name]}</p>}
+      </div>
+    );
+  }
+
+  function textField(name: keyof typeof MAX_LENGTH) {
+    return field(name, <input {...fieldProps(name)} type={name === "email" ? "email" : "text"}
+      dir={name === "email" ? "ltr" : undefined} autoComplete={AUTOCOMPLETE[name]} maxLength={MAX_LENGTH[name]} />);
+  }
+
+  function selectField(name: "role" | "volume", options: readonly SelectOption[]) {
+    const props = fieldProps(name);
+    return field(name, <Select name={name} dir={dir} required={props.required} disabled={pending} value={values[name]}
+      onValueChange={(value) => changeField(name, value === EMPTY_CHOICE ? "" : value)}>
+      <SelectTrigger id={props.id} aria-label={copy.labels[name]} aria-invalid={props["aria-invalid"]}
+        aria-describedby={props["aria-describedby"]} onBlur={props.onBlur} ref={props.ref}>
+        <SelectValue placeholder={copy.selectOne} />
+      </SelectTrigger>
+      <SelectContent>
+        {!props.required && <SelectItem value={EMPTY_CHOICE}>{copy.picker.notSpecified}</SelectItem>}
+        {options.map((option) => <SelectItem key={option.value} value={option.value} disabled={option.disabled}>{option.label}</SelectItem>)}
+      </SelectContent>
+    </Select>);
+  }
+
+  function countryField() {
+    const props = fieldProps("country");
+    return field("country", <SearchableSelect id={props.id} label={copy.labels.country} value={props.value} options={countries} onValueChange={changeCountry}
+      placeholder={copy.selectCountry} searchLabel={copy.picker.searchCountry} emptyLabel={copy.picker.empty} dir={dir}
+      required disabled={pending} invalid={props["aria-invalid"]} describedBy={props["aria-describedby"]} triggerRef={props.ref} onBlur={props.onBlur} />);
+  }
+
+  function phoneField() {
+    const props = fieldProps("phone");
+    const displayCode = callingCode && !hasInternationalNumber ? `+${callingCode}` : undefined;
+    return field("phone", <div className="ou-phone-control" dir="ltr" data-invalid={props["aria-invalid"]}>
+      <SearchableSelect id="f-phone-code" label={displayCode ? `${copy.picker.callingCode}: ${displayCode}` : copy.picker.callingCode} dir={dir}
+        value={phoneCountry ?? RESIDENCE_CODE} onValueChange={changeCallingCode} disabled={pending}
+        options={[{ value: RESIDENCE_CODE, label: copy.picker.residenceCode }, ...callingCodes]}
+        searchLabel={copy.picker.searchCallingCode} emptyLabel={copy.picker.empty} placeholder={copy.picker.callingCode} className="ou-phone-code"
+        triggerContent={displayCode ?? <Globe2 size={18} aria-hidden="true" />} />
+      <input {...props} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" maxLength={PILOT_APPLICATION_PHONE_MAX_LENGTH}
+        onChange={(event) => changePhone(event.currentTarget.value)} onBlur={blurPhone} />
+    </div>);
+  }
+
+  if (submitState === "success") {
+    return <div id="apply-success" className="ou-form-success" role="status">
+      <span className="ou-success-icon"><Check size={26} aria-hidden="true" /></span>
+      <h3 ref={successRef} tabIndex={-1}>{copy.sent}</h3>
+      <p>{copy.reply}</p>
+      {unsubscribeToken && <a className="ou-text-link" href={`${localePath(locale, "/unsubscribe")}#token=${encodeURIComponent(unsubscribeToken)}`}>{copy.unsubscribe}</a>}
+      <button type="button" className="ou-button ou-button-outline" onClick={reset}>{copy.reset}</button>
+    </div>;
+  }
 
   return (
-    <form
-      id="pilot-form"
-      action="/api/pilot-applications"
-      method="post"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <div id="apply-form-wrap" hidden={isSent} className={isSent ? undefined : "flex flex-col gap-5"}>
-        <div className="sr-only" aria-hidden="true">
-          <p>Required fields are marked with *.</p>
-          <p>Optional fields can be left blank.</p>
-        </div>
-
-        {summaryMessages.length > 0 ? (
-          <div
-            ref={summaryRef}
-            role="alert"
-            aria-live="assertive"
-            aria-atomic="true"
-            tabIndex={-1}
-            className="rounded-[4px] border border-[#b79a78] bg-white px-[14px] py-3 text-sm text-[#16232b]"
-          >
-            <p className="font-semibold">Please correct the following:</p>
-            <ul className="mt-2 list-disc pl-5">
-              {summaryMessages.map((message) => (
-                <li key={message}>{message}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap gap-x-4 gap-y-5">
-          <InputField
-            field={TEXT_FIELDS[0]}
-            value={formValues.name}
-            error={fieldErrors.name}
-            onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateBlurredField("name", event)}
-            inputRef={registerFieldRef("name")}
-          />
-
-          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
-            <label htmlFor="f-role" className="text-sm font-medium text-[#16232b]">
-              <span className="sr-only">Role</span>
-              Your role
-              <FieldIndicator required />
-            </label>
-            <Select
-              name="role"
-              required
-              value={formValues.role}
-              onValueChange={(value) => {
-                setFormValues((current) => ({
-                  ...current,
-                  role: value as PilotApplicationRole
-                }));
-                clearFieldError("role");
-              }}
-            >
-              <SelectTrigger
-                id="f-role"
-                aria-invalid={Boolean(fieldErrors.role) || undefined}
-                aria-describedby={fieldErrors.role ? "f-role-error" : undefined}
-                onBlur={(event) => validateBlurredField("role", event)}
-                ref={registerFieldRef("role") as (element: HTMLButtonElement | null) => void}
-              >
-                <SelectValue placeholder="Select one" />
-              </SelectTrigger>
-              <SelectContent>
-                {PILOT_APPLICATION_ROLE_OPTIONS.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {ROLE_LABELS[role]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.role ? (
-              <p id="f-role-error" className="text-sm font-medium text-[#7c2430]">
-                {fieldErrors.role}
-              </p>
-            ) : null}
-          </div>
-
-          <InputField
-            field={TEXT_FIELDS[1]}
-            value={formValues.practice}
-            error={fieldErrors.practice}
-            onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateBlurredField("practice", event)}
-            inputRef={registerFieldRef("practice")}
-          />
-
-          <InputField
-            field={TEXT_FIELDS[2]}
-            value={formValues.email}
-            error={fieldErrors.email}
-            onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateBlurredField("email", event)}
-            inputRef={registerFieldRef("email")}
-          />
-
-          <InputField
-            field={TEXT_FIELDS[3]}
-            value={formValues.city}
-            error={fieldErrors.city}
-            onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateBlurredField("city", event)}
-            inputRef={registerFieldRef("city")}
-          />
-
-          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
-            <label htmlFor="f-state" className="text-sm font-medium text-[#16232b]">
-              State
-              <FieldIndicator required />
-            </label>
-            <Select
-              name="state"
-              autoComplete="address-level1"
-              required
-              value={formValues.state}
-              onValueChange={(state) => {
-                setFormValues((current) => ({ ...current, state }));
-                clearFieldError("state");
-              }}
-            >
-              <SelectTrigger
-                id="f-state"
-                aria-invalid={Boolean(fieldErrors.state) || undefined}
-                aria-describedby={fieldErrors.state ? "f-state-error" : undefined}
-                onBlur={(event) => validateBlurredField("state", event)}
-                ref={registerFieldRef("state") as (element: HTMLButtonElement | null) => void}
-              >
-                <SelectValue placeholder="Select a state" />
-              </SelectTrigger>
-              <SelectContent className="flex max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] flex-col">
-                {Object.entries(US_STATE_LABELS).map(([code, label]) => (
-                  <SelectItem key={code} value={code}>{label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.state ? (
-              <p id="f-state-error" className="text-sm font-medium text-[#7c2430]">{fieldErrors.state}</p>
-            ) : null}
-          </div>
-
-          <InputField
-            field={TEXT_FIELDS[4]}
-            value={formValues.phone}
-            error={fieldErrors.phone}
-            onChange={(event) => handleInputChange(event)}
-            onBlur={(event) => validateBlurredField("phone", event)}
-            inputRef={registerFieldRef("phone")}
-          />
-
-          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[6px]">
-            <label htmlFor="f-volume" className="text-sm font-medium text-[#16232b]">
-              Cosmetic consults per month
-              <FieldIndicator />
-              <span className="sr-only"> (Monthly consult volume)</span>
-            </label>
-            <Select
-              name="volume"
-              value={formValues.volume}
-              onValueChange={(value) => {
-                setFormValues((current) => ({
-                  ...current,
-                  volume: value as PilotApplicationVolume
-                }));
-                clearFieldError("volume");
-              }}
-            >
-              <SelectTrigger
-                id="f-volume"
-                aria-invalid={Boolean(fieldErrors.volume) || undefined}
-                aria-describedby={fieldErrors.volume ? "f-volume-error" : undefined}
-                onBlur={(event) => validateBlurredField("volume", event)}
-                ref={registerFieldRef("volume") as (element: HTMLButtonElement | null) => void}
-              >
-                <SelectValue placeholder="Select a range" />
-              </SelectTrigger>
-              <SelectContent>
-                {PILOT_APPLICATION_VOLUME_OPTIONS.map((volume) => (
-                  <SelectItem key={volume} value={volume}>
-                    {VOLUME_LABELS[volume]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.volume ? (
-              <p id="f-volume-error" className="text-sm font-medium text-[#7c2430]">
-                {fieldErrors.volume}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-[6px]">
-          <label htmlFor="f-notes" className="text-sm font-medium text-[#16232b]">
-            What would make chairside simulation useful for you?
-            <FieldIndicator />
-            <span className="sr-only"> (Notes)</span>
-          </label>
-          <Textarea
-            id="f-notes"
-            name="notes"
-            rows={4}
-            maxLength={2000}
-            aria-invalid={Boolean(fieldErrors.notes) || undefined}
-            aria-describedby={fieldErrors.notes ? "f-notes-error" : undefined}
-            value={formValues.notes}
-            onChange={handleInputChange}
-            onBlur={(event) => validateBlurredField("notes", event)}
-            ref={registerFieldRef("notes")}
-          />
-          {fieldErrors.notes ? (
-            <p id="f-notes-error" className="text-sm font-medium text-[#7c2430]">
-              {fieldErrors.notes}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex items-start gap-[10px] rounded-[4px] bg-[#f1f3ef] px-[14px] py-3 text-sm text-[#4b5b62]">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#4B5B62"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="mt-[2px] flex-none"
-          >
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span>
-            Patient-data exclusion: {PATIENT_DATA_EXCLUSION_MESSAGE}
-            <span className="sr-only">{` ${APPLY_COPY.patientDataNotice}`}</span>
-          </span>
-        </div>
-
-        <div aria-hidden="true" className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
-          <label htmlFor="website">Leave this field empty</label>
-          <input
-            id="website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={formValues.website}
-            onChange={handleInputChange}
-            onBlur={(event) => validateBlurredField("website", event)}
-            ref={registerFieldRef("website")}
-          />
-        </div>
-
-        <p
-          id="apply-error"
-          role="alert"
-          hidden={!showServerError}
-          className="m-0 rounded-[4px] border border-[#b79a78] bg-white px-[14px] py-3 text-sm text-[#16232b]"
-        >
-          {submitError ?? APPLY_COPY.errorMessage}
-          <span className="sr-only"> Please retry.</span>
-        </p>
-
-        <button
-          id="apply-submit"
-          type="submit"
-          ref={submitButtonRef}
-          disabled={submitState === "submitting"}
-          aria-busy={submitState === "submitting"}
-          className="inline-flex min-h-[52px] items-center gap-[10px] self-start rounded-full border-0 bg-[#3f6455] px-7 text-base font-semibold text-white transition-colors duration-200 hover:text-[#e3eee8] disabled:opacity-70"
-        >
-          {submitState === "submitting" ? "Submitting..." : "Apply for the pilot"}
-          <span className="sr-only"> Submit pilot application</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="M13 6l6 6-6 6" />
-          </svg>
-        </button>
+    <form id="pilot-form" className="ou-form" action="/api/pilot-applications" method="post" onSubmit={submit} noValidate>
+      {summary.length > 0 && <div ref={summaryRef} role="alert" tabIndex={-1} className="ou-form-error">
+        <strong>{copy.summary}</strong><ul>{summary.map((message) => <li key={message}>{message}</li>)}</ul>
+      </div>}
+      <div className="ou-form-grid">
+        {textField("name")}
+        {selectField("role", Object.entries(copy.roles).map(([value, label]) => ({ value, label })))}
+        {textField("practice")}
+        {textField("email")}
+        {countryField()}
+        {textField("city")}
+        {textField("state")}
+        {phoneField()}
       </div>
-
-      <div id="apply-sent" hidden={!isSent}>
-        <div role="status" className="flex flex-col items-start gap-4 py-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-[4px] bg-[#cfe0d9]">
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#3F6455"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </div>
-          <h3
-            id="apply-sent-title"
-            tabIndex={-1}
-            ref={sentTitleRef}
-            className="m-0 font-['Space_Grotesk',system-ui,sans-serif] text-[28px] font-semibold leading-[1.15]"
-          >
-            {APPLY_COPY.successTitle}
-            <span className="sr-only"> Submitted successfully.</span>
-          </h3>
-          <p className="m-0 max-w-[460px] text-[17px] text-[#4b5b62]">{APPLY_COPY.successBody}</p>
-          <button
-            id="apply-reset"
-            type="button"
-            onClick={handleReset}
-            className="min-h-12 rounded-full border border-[#16232b] bg-transparent px-[22px] text-[15px] font-semibold text-[#16232b]"
-          >
-            {APPLY_COPY.successResetButton}
-          </button>
+      <details className="ou-more" ref={detailsRef}>
+        <summary>{copy.more} <span className="ou-muted">{copy.optional}</span><ChevronDown size={18} aria-hidden="true" /></summary>
+        <div className="ou-form-grid">
+          {selectField("volume", volumes)}
+          {field("notes", <textarea {...fieldProps("notes")} rows={4} maxLength={2000} />)}
         </div>
+      </details>
+      <p className="ou-patient-note"><LockKeyhole size={18} aria-hidden="true" />{copy.patientNotice}</p>
+      <div className="ou-honeypot" aria-hidden="true">
+        <label htmlFor="f-website">{copy.labels.website}</label>
+        <input {...fieldProps("website")} type="text" tabIndex={-1} autoComplete="off" />
       </div>
+      <div>
+        <label className="ou-consent">
+          <input type="checkbox" name="marketingConsent" checked={consent}
+            ref={(element) => { refs.current.marketingConsent = element; }}
+            aria-invalid={Boolean(fieldErrors.marketingConsent) || undefined}
+            aria-describedby={fieldErrors.marketingConsent ? "f-consent-error" : undefined}
+            onChange={(event) => { setConsent(event.currentTarget.checked); setFieldErrors((current) => ({ ...current, marketingConsent: undefined })); }} />
+          <span>{copy.labels.marketingConsent} <span className="ou-muted">{copy.optional}</span></span>
+        </label>
+        {fieldErrors.marketingConsent && <p id="f-consent-error" className="ou-field-error">{fieldErrors.marketingConsent}</p>}
+      </div>
+      {failure && <p id="apply-error" className="ou-form-error" role="alert">{failure}</p>}
+      <button id="apply-submit" className="ou-button ou-button-primary" type="submit" ref={submitButton} disabled={pending} aria-busy={pending}>
+        {pending ? copy.submitting : nav.apply}{pending ? <span className="ou-spinner" aria-hidden="true" /> : <ArrowRight className="ou-directional" size={17} aria-hidden="true" />}
+      </button>
+      <p className="ou-field-hint">{copy.policyLead} <a className="ou-text-link" href={localePath(locale, "/privacy")}>{nav.policy}</a>. {copy.contact}</p>
     </form>
   );
 }
-
-export default PilotApplicationForm;

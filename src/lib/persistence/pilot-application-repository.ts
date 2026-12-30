@@ -4,6 +4,11 @@ import type {
   PilotApplicationRecord
 } from "@/lib/domain/pilot-application";
 import { prisma } from "@/lib/persistence/prisma-client";
+import {
+  getUnsubscribeSigningKey,
+  newMarketingUnsubscribeId,
+  signMarketingUnsubscribeToken
+} from "@/lib/persistence/marketing-unsubscribe-token";
 import type { PilotApplicationContractInput } from "@/lib/validation/pilot-application-contract";
 
 const DAY_START_SUFFIX = "T00:00:00.000Z";
@@ -28,7 +33,10 @@ export const toPilotApplicationRecord = (
   state: row.state ?? undefined,
   contactPhone: row.contactPhone ?? undefined,
   country: row.country ?? undefined,
-  notes: row.notes ?? undefined
+  notes: row.notes ?? undefined,
+  marketingConsent: row.marketingConsent,
+  marketingConsentRecordedAt: row.marketingConsentRecordedAt?.toISOString(),
+  marketingUnsubscribedAt: row.marketingUnsubscribedAt?.toISOString()
 });
 
 const buildWhereInput = (filter: NormalizedOpsFilter): Prisma.PilotApplicationWhereInput => {
@@ -69,7 +77,9 @@ const buildWhereInput = (filter: NormalizedOpsFilter): Prisma.PilotApplicationWh
 export async function createPilotApplication(
   input: PilotApplicationContractInput,
   repository: PilotApplicationRepository = prisma
-): Promise<PilotApplicationRecord> {
+): Promise<PilotApplicationRecord & { unsubscribeToken?: string }> {
+  const unsubscribeId = input.marketingConsent ? newMarketingUnsubscribeId() : undefined;
+  const recordedAt = new Date();
   const row = await repository.pilotApplication.create({
     data: {
       clinicName: input.practice,
@@ -78,16 +88,36 @@ export async function createPilotApplication(
       email: input.email,
       phone: input.volume ?? "",
       website: input.website,
-      city: `${input.city}, ${input.state}`,
+      city: input.state ? `${input.city}, ${input.state}` : input.city,
       practiceCity: input.city,
       state: input.state,
-      contactPhone: input.phone,
-      country: null,
-      notes: input.notes
+      contactPhone: input.phone ?? null,
+      country: input.country,
+      notes: input.notes,
+      marketingConsent: input.marketingConsent,
+      marketingConsentRecordedAt: recordedAt,
+      marketingUnsubscribeId: unsubscribeId
     }
   });
 
-  return toPilotApplicationRecord(row);
+  const key = getUnsubscribeSigningKey();
+  return {
+    ...toPilotApplicationRecord(row),
+    unsubscribeToken: unsubscribeId && key ? signMarketingUnsubscribeToken(unsubscribeId, key) : undefined
+  };
+}
+
+export async function withdrawMarketingConsent(unsubscribeId: string): Promise<void> {
+  const application = await prisma.pilotApplication.findUnique({
+    where: { marketingUnsubscribeId: unsubscribeId },
+    select: { email: true, marketingConsent: true }
+  });
+  if (!application?.marketingConsent) return;
+
+  await prisma.pilotApplication.updateMany({
+    where: { email: { equals: application.email, mode: "insensitive" }, marketingConsent: true, marketingUnsubscribedAt: null },
+    data: { marketingUnsubscribedAt: new Date() }
+  });
 }
 
 export async function getPilotApplicationById(

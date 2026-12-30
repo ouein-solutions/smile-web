@@ -6,6 +6,8 @@ import {
 } from "@/lib/domain/pilot-application";
 import {
   PILOT_APPLICATION_CANONICAL_V2_KEYS,
+  createPilotApplicationContract,
+  isPilotApplicationPayloadShape,
   pilotApplicationContractSchema,
   type PilotApplicationContractInput
 } from "@/lib/validation/pilot-application-contract";
@@ -14,7 +16,7 @@ import { type ZodIssue } from "zod";
 const ALLOWED_FIELDS = new Set<string>(PILOT_APPLICATION_CANONICAL_V2_KEYS);
 const PROHIBITED_PATIENT_FIELD_SET = new Set<string>(PROHIBITED_PATIENT_FIELDS);
 
-function mapZodIssue(issue: ZodIssue): ValidationIssue[] {
+function mapZodIssue(issue: ZodIssue, payload: unknown): ValidationIssue[] {
   if (issue.code === "unrecognized_keys") {
     return issue.keys.map((key) => {
       if (PROHIBITED_PATIENT_FIELD_SET.has(key)) {
@@ -45,11 +47,8 @@ function mapZodIssue(issue: ZodIssue): ValidationIssue[] {
     ];
   }
 
-  const issueWithReceived = issue as ZodIssue & { received?: string };
   const isMissingRequiredValue =
-    issueWithReceived.received === "undefined" ||
-    /received undefined/i.test(issue.message) ||
-    /is required\.$/i.test(issue.message);
+    issue.code === "invalid_type" && isPilotApplicationPayloadShape(payload) && payload[field] === undefined;
 
   if (isMissingRequiredValue && ALLOWED_FIELDS.has(field)) {
     return [
@@ -80,10 +79,11 @@ function mapZodIssue(issue: ZodIssue): ValidationIssue[] {
   ];
 }
 
-export function validatePilotApplicationPayload(payload: unknown): ValidationResult<PilotApplicationContractInput> {
-  const result = pilotApplicationContractSchema.safeParse(payload);
+export function validatePilotApplicationPayload(payload: unknown, phoneCountry?: string): ValidationResult<PilotApplicationContractInput> {
+  const schema = phoneCountry ? createPilotApplicationContract(phoneCountry) : pilotApplicationContractSchema;
+  const result = schema.safeParse(payload);
   if (!result.success) {
-    const issues = result.error.issues.flatMap((issue) => mapZodIssue(issue));
+    const issues = result.error.issues.flatMap((issue) => mapZodIssue(issue, payload));
     return {
       ok: false,
       issues

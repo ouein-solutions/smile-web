@@ -16,6 +16,7 @@ const prototypeServerScript = [
     ",'127.0.0.1')"
 ].join(";");
 const prototypeServerCommand = `node -e "${prototypeServerScript.replace(/"/g, '\\"')}"`;
+const databaseShell = process.platform === "win32" ? "powershell" : "pwsh";
 
 process.env.AUTH_SECRET = authSecret;
 process.env.NEXTAUTH_SECRET = process.env.NEXTAUTH_SECRET ?? authSecret;
@@ -24,6 +25,8 @@ process.env.PARITY_PROTOTYPE_BASE_URL = prototypeBaseUrl;
 const projects = [
   {
     name: "chromium",
+    testIgnore: /us1-prototype-parity\.spec\.ts/,
+    outputDir: ".tmp/marketing-preview/playwright",
     use: {
       ...devices["Desktop Chrome"]
     }
@@ -64,7 +67,6 @@ for (const requiredProject of REQUIRED_PARITY_PROJECTS) {
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  globalSetup: "./scripts/test-db/playwright.global-setup.ts",
   globalTeardown: "./scripts/test-db/playwright.global-teardown.ts",
   timeout: 30_000,
   expect: {
@@ -81,14 +83,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `npm run dev -- --hostname 127.0.0.1 --port ${port}`,
+      command: `${databaseShell} -ExecutionPolicy Bypass -File scripts/test-db/disposable-db.ps1 serve -StateFile .tmp/playwright-test-db-state.json -Port ${port}`,
       url: `http://127.0.0.1:${port}`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
       env: {
         ...process.env,
         AUTH_SECRET: authSecret,
-        NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? authSecret
+        NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? authSecret,
+        MARKETING_UNSUBSCRIBE_SECRET: process.env.MARKETING_UNSUBSCRIBE_SECRET ?? "local-playwright-test-only-marketing-unsubscribe-key"
       }
     },
     {

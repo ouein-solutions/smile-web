@@ -49,6 +49,15 @@ export interface PilotApplicationRecord extends PilotApplicationInput {
   id: string;
   submittedAt: string;
   status: ApplicationStatus;
+  marketingConsent: boolean;
+  marketingConsentRecordedAt?: string;
+  marketingUnsubscribedAt?: string;
+}
+
+export function getMarketingConsentStatus(record: PilotApplicationRecord) {
+  if (record.marketingUnsubscribedAt) return "withdrawn";
+  if (record.marketingConsent) return "opted_in";
+  return record.marketingConsentRecordedAt ? "not_opted_in" : "not_recorded";
 }
 
 export interface OpsFilterInput {

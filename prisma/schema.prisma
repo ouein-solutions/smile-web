@@ -35,6 +35,10 @@ model PilotApplication {
   contactPhone String?
   country     String?
   notes       String?
+  marketingConsent           Boolean   @default(false)
+  marketingConsentRecordedAt DateTime?
+  marketingUnsubscribeId     String?   @unique
+  marketingUnsubscribedAt     DateTime?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 

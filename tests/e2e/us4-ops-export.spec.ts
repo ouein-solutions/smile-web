@@ -21,13 +21,14 @@ const RECORD_COLUMN_KEYS = [
   "notes"
 ] as const;
 
-const CSV_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "city", "state", "contactPhone"] as const;
+const CSV_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "city", "state", "contactPhone", "marketingConsentStatus", "marketingConsentRecordedAt", "marketingUnsubscribedAt"] as const;
+const XLSX_COLUMN_KEYS = [...RECORD_COLUMN_KEYS, "contactPhone"] as const;
 
 type ExportFormat = "csv" | "xlsx";
 
 interface OpsRetrievalSuccessResponse {
   ok: true;
-  applications: Array<Record<(typeof CSV_COLUMN_KEYS)[number], string | undefined>>;
+  applications: Array<Partial<Record<(typeof CSV_COLUMN_KEYS)[number], string>> & { marketingConsent?: boolean }>;
 }
 
 interface ParsedExportFile {
@@ -88,6 +89,7 @@ const seedPilotApplication = async (
   const response = await request.post("/api/pilot-applications", {
     data: {
       ...input,
+      country: "US",
       startedAt: now - 5_000,
       submittedAt: now
     }
@@ -132,7 +134,7 @@ const parseCsvLine = (line: string): string[] => {
 };
 
 const readWorksheetRows = (worksheet: ExcelJS.Worksheet, rowIndex: number): string[] =>
-  RECORD_COLUMN_KEYS.map((_, columnIndex) => {
+  XLSX_COLUMN_KEYS.map((_, columnIndex) => {
     const value = worksheet.getRow(rowIndex).getCell(columnIndex + 1).value;
     return value === null || value === undefined ? "" : String(value);
   });
@@ -179,6 +181,8 @@ const parseXlsxExport = async (response: BrowserResponse): Promise<{ metadata: M
     }
   }
   expect(headerRowIndex).toBeGreaterThan(0);
+  const phoneColumn = XLSX_COLUMN_KEYS.length;
+  expect(worksheet.getRow(headerRowIndex).getCell(phoneColumn).value).toBe("contactPhone");
 
   const metadata = new Map<string, string>();
   for (let rowIndex = 2; rowIndex < headerRowIndex; rowIndex += 1) {
@@ -198,6 +202,11 @@ const parseXlsxExport = async (response: BrowserResponse): Promise<{ metadata: M
       continue;
     }
 
+    const phone = worksheet.getRow(rowIndex).getCell(phoneColumn);
+    if (phone.value !== null) {
+      expect(phone.type).toBe(ExcelJS.ValueType.String);
+      expect(phone.numFmt).toBe("@");
+    }
     dataRows.push(row);
   }
 
@@ -230,9 +239,14 @@ const toExpectedRows = (
   applications: OpsRetrievalSuccessResponse["applications"], format: ExportFormat = "xlsx"
 ): string[][] =>
   applications.map((application) =>
-    (format === "csv" ? CSV_COLUMN_KEYS : RECORD_COLUMN_KEYS).map((key) =>
-      key === "contactPhone" && application[key] ? `'${application[key]}` : application[key] ?? ""
-    )
+    (format === "csv" ? CSV_COLUMN_KEYS : XLSX_COLUMN_KEYS).map((key) => {
+      if (key === "marketingConsentStatus") {
+        if (application.marketingUnsubscribedAt) return "withdrawn";
+        if (application.marketingConsent) return "opted_in";
+        return application.marketingConsentRecordedAt ? "not_opted_in" : "not_recorded";
+      }
+      return format === "csv" && key === "contactPhone" && application[key] ? `'${application[key]}` : application[key] ?? "";
+    })
   );
 
 const EMAIL_COLUMN_INDEX = RECORD_COLUMN_KEYS.indexOf("email");

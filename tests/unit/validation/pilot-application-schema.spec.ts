@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PATIENT_DATA_EXCLUSION_MESSAGE } from "@/lib/domain/pilot-application";
+import { applicationCallingCode } from "@/lib/domain/application-phone";
 import { validatePilotApplicationPayload } from "@/lib/validation/pilot-application-schema";
 
 const buildValidPayload = (overrides: Record<string, unknown> = {}) => ({
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  country: "US",
   city: "Austin",
   state: "TX",
   role: "owner",
@@ -41,12 +43,14 @@ describe("validatePilotApplicationPayload", () => {
       name: "Dr. Sara Ahmed",
       practice: "Bright Smile Clinic",
       email: "Owner@brightsmile.example",
+      country: "US",
       city: "San Antonio",
       state: "TX",
       phone: "+12025550123",
       role: "owner",
       volume: "6-15",
       notes: "Interested in pilot launch timing.\nPlease follow up next week.",
+      marketingConsent: false,
       website: undefined
     });
   });
@@ -56,8 +60,8 @@ describe("validatePilotApplicationPayload", () => {
       buildValidPayload({
         name: undefined,
         practice: undefined,
+        country: undefined,
         city: undefined,
-        state: undefined,
         role: undefined
       })
     );
@@ -67,8 +71,8 @@ describe("validatePilotApplicationPayload", () => {
       expect.arrayContaining([
         expect.objectContaining({ field: "name", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "practice", code: "MISSING_REQUIRED_FIELD" }),
+        expect.objectContaining({ field: "country", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "city", code: "MISSING_REQUIRED_FIELD" }),
-        expect.objectContaining({ field: "state", code: "MISSING_REQUIRED_FIELD" }),
         expect.objectContaining({ field: "role", code: "MISSING_REQUIRED_FIELD" })
       ])
     );
@@ -160,19 +164,23 @@ describe("validatePilotApplicationPayload", () => {
     }
   });
 
-  it("accepts US state and territory codes only", () => {
+  it("accepts international country codes and optional state or region names", () => {
     for (const state of ["tx", " DC ", "GU", "PR", "VI", "AS", "MP"]) {
       expect(validatePilotApplicationPayload(buildValidPayload({ state })).data?.state).toBe(state.trim().toUpperCase());
     }
-    for (const state of ["", "ON", "Texas", "template"]) {
-      expect(validatePilotApplicationPayload(buildValidPayload({ state })).issues).toContainEqual(
-        expect.objectContaining({ field: "state", code: "INVALID_FIELD_VALUE" })
-      );
-    }
+    expect(validatePilotApplicationPayload(buildValidPayload({ country: " ca ", state: " British   Columbia " })).data)
+      .toMatchObject({ country: "CA", state: "British Columbia" });
+    expect(validatePilotApplicationPayload(buildValidPayload({ country: "DE", state: " " })).data?.state).toBeUndefined();
+    expect(validatePilotApplicationPayload(buildValidPayload({ country: " ZZ " })).issues).toContainEqual(
+      expect.objectContaining({ field: "country", code: "INVALID_FIELD_VALUE" })
+    );
+    expect(validatePilotApplicationPayload(buildValidPayload({ state: "<Bavaria>" })).issues).toContainEqual(
+      expect.objectContaining({ field: "state", code: "INVALID_FIELD_VALUE" })
+    );
   });
 
   it("omits blank phone and normalizes domestic and +1 phone formats", () => {
-    for (const phone of [undefined, "", "  "]) {
+    for (const phone of [undefined, null, "", "  ", "+20", "+\u0669\u0666\u0666", " +1 "]) {
       const result = validatePilotApplicationPayload(buildValidPayload({ phone }));
       expect(result.ok).toBe(true);
       expect(result.data?.phone).toBeUndefined();
@@ -182,12 +190,41 @@ describe("validatePilotApplicationPayload", () => {
     }
   });
 
-  it("rejects malformed, extended, and non-US numbers, including other +1 regions", () => {
-    for (const phone of ["123", "+1 (416) 555-0123", "+44 7400 123456", "202-555-0123 x1", "<2025550123>", "0".repeat(33)]) {
+  it("normalizes international numbers and uses the selected country for national numbers", () => {
+    expect(validatePilotApplicationPayload(buildValidPayload({ phone: "+1 (416) 555-0123" })).data?.phone).toBe("+14165550123");
+    expect(validatePilotApplicationPayload(buildValidPayload({ phone: "+44 7400 123456" })).data?.phone).toBe("+447400123456");
+    expect(validatePilotApplicationPayload(buildValidPayload({ country: "GB", phone: "07400 123456" })).data?.phone).toBe("+447400123456");
+    expect(validatePilotApplicationPayload(buildValidPayload({ country: "EG", phone: "\u0660\u0661\u0660\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667" })).data?.phone)
+      .toBe("+201001234567");
+  });
+
+  it("keeps the dialing region independent of residence and handles shared codes and trunk prefixes", () => {
+    const result = validatePilotApplicationPayload(buildValidPayload({ phone: "(020) 7946-0018", country: "DE" }), "GB");
+    expect(result.data).toMatchObject({ country: "DE", phone: "+442079460018" });
+    expect(validatePilotApplicationPayload(buildValidPayload({ phone: "416-555-0123", country: "EG" }), "CA").data?.phone)
+      .toBe("+14165550123");
+    expect(validatePilotApplicationPayload(buildValidPayload({ phone: "02 1234 5678", country: "IT" })).data?.phone)
+      .toBe("+390212345678");
+    for (const [region, code] of Object.entries({ EG: "20", SA: "966", AE: "971", DE: "49", ES: "34", GB: "44", US: "1", CA: "1", PN: "64" })) {
+      expect(applicationCallingCode(region)).toBe(code);
+    }
+    expect(applicationCallingCode("AQ")).toBeUndefined();
+  });
+
+  it("rejects malformed or extended numbers", () => {
+    for (const phone of ["123", "202-555-0123 x1", "<2025550123>", "0".repeat(33)]) {
       expect(validatePilotApplicationPayload(buildValidPayload({ phone })).issues).toContainEqual(
-        expect.objectContaining({ field: "phone", code: "INVALID_FIELD_VALUE", message: expect.stringMatching(/valid US phone number/) })
+        expect.objectContaining({ field: "phone", code: "INVALID_FIELD_VALUE", message: expect.stringMatching(/valid phone number/) })
       );
     }
+  });
+
+  it("defaults marketing consent to false and only accepts a boolean when supplied", () => {
+    expect(validatePilotApplicationPayload(buildValidPayload()).data?.marketingConsent).toBe(false);
+    expect(validatePilotApplicationPayload(buildValidPayload({ marketingConsent: true })).data?.marketingConsent).toBe(true);
+    expect(validatePilotApplicationPayload(buildValidPayload({ marketingConsent: "true" })).issues).toContainEqual(
+      expect.objectContaining({ field: "marketingConsent", code: "INVALID_FIELD_TYPE" })
+    );
   });
 
   it("enforces role enum values with trim normalization", () => {

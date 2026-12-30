@@ -33,7 +33,9 @@ const buildValidPayload = (
   name: "Dr. Sara Ahmed",
   practice: "Bright Smile Clinic",
   email: "owner@brightsmile.example",
+  country: "US",
   city: "Austin",
+  marketingConsent: false,
   state: "TX",
   role: "owner",
   ...overrides
@@ -174,9 +176,9 @@ describe("US2 canonical boundary and normalization integration", () => {
     { field: "city", payload: { city: " " } },
     { field: "city", payload: { city: "C" } },
     { field: "city", payload: { city: "C".repeat(121) } },
-    { field: "state", payload: { state: " " } },
-    { field: "state", payload: { state: "ON" } },
-    { field: "phone", payload: { phone: "+1 416 555 0123" } },
+    { field: "country", payload: { country: "ZZ" } },
+    { field: "state", payload: { state: "A".repeat(121) } },
+    { field: "phone", payload: { phone: "+1 416 555" } },
     { field: "role", payload: { role: "lead-owner" } },
     { field: "volume", payload: { volume: "100+" } },
     { field: "notes", payload: { notes: "N".repeat(2001) } }

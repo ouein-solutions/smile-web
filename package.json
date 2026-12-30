@@ -15,18 +15,20 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
     "test:e2e:parity-gate": "playwright test --project=parity-desktop --project=parity-mobile tests/e2e/us1-prototype-parity.spec.ts",
     "test:readiness:prototype": "node -e \"const required='ACCEPT VISUAL 001-ouein-marketing-website';const actual=process.env.VISUAL_ACCEPTANCE_PHRASE||'';if(actual!==required){console.error('Prototype readiness gate blocked: set VISUAL_ACCEPTANCE_PHRASE to exact phrase: '+required);process.exit(1);}\" && npm run test -- tests/integration/prototype-readme-dispositions.spec.ts && npm run test:e2e:parity-gate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@radix-ui/react-popover": "1.5.1",
     "@radix-ui/react-select": "^2.4.1",
     "@vercel/analytics": "2.0.1",
     "csv-stringify": "^6.5.2",
     "exceljs": "^4.4.0",
     "libphonenumber-js": "1.13.19",
+    "lucide-react": "1.96.0",
     "next": "^15.0.0",
     "next-auth": "^5.0.0-beta.32",
     "pg": "^8.13.0",
@@ -35,13 +37,16 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-  "effect": "3.22.5",
-  "exceljs": {
-    "unzipper": "0.12.5"
-  },
-  "next": {
-    "postcss": "8.5.33"
-  }
+    "effect": "3.22.5",
+    "prisma": {
+      "mysql2": "3.25.0"
+    },
+    "exceljs": {
+      "unzipper": "0.12.5"
+    },
+    "next": {
+      "postcss": "8.5.33"
+    }
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",

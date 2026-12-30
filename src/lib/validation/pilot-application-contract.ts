@@ -1,23 +1,25 @@
-import parsePhoneNumber from "libphonenumber-js/max";
 import { z } from "zod";
+import { parseApplicationPhone } from "@/lib/domain/application-phone";
+import { isApplicationCountry } from "@/lib/domain/countries";
 import { US_STATE_LABELS } from "@/lib/validation/us-state-options";
 
 export const PILOT_APPLICATION_CANONICAL_V2_KEYS = [
   "name",
   "practice",
   "email",
+  "country",
   "city",
   "state",
   "phone",
   "role",
   "volume",
   "notes",
+  "marketingConsent",
   "website"
 ] as const;
 
 export const PILOT_APPLICATION_ROLE_OPTIONS = ["owner", "associate", "manager", "other"] as const;
 export const PILOT_APPLICATION_VOLUME_OPTIONS = ["1-5", "6-15", "16-30", "30+"] as const;
-export const PILOT_APPLICATION_PHONE_MAX_LENGTH = 32;
 
 export type PilotApplicationRole = (typeof PILOT_APPLICATION_ROLE_OPTIONS)[number];
 export type PilotApplicationVolume = (typeof PILOT_APPLICATION_VOLUME_OPTIONS)[number];
@@ -26,12 +28,14 @@ export interface PilotApplicationContractInput {
   name: string;
   practice: string;
   email: string;
+  country: string;
   city: string;
-  state: string;
+  state?: string;
   phone?: string;
   role: PilotApplicationRole;
   volume?: PilotApplicationVolume;
   notes?: string;
+  marketingConsent: boolean;
   website?: string;
 }
 
@@ -42,10 +46,8 @@ const CONTROL_CHARACTER_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F
 const MARKUP_DELIMITER_PATTERN = /[<>]/;
 const NAME_PATTERN = /^[\p{L}\p{M} .'-]+$/u;
 const PRACTICE_PATTERN = /^[\p{L}\p{M}\p{N} &.'/()\-]+$/u;
-const LOCATION_PATTERN = /^[\p{L}\p{M}\p{N} ,.'/#\-]+$/u;
+const LOCATION_PATTERN = /^[\p{L}\p{M}\p{N} ,.'\u2019/#()\u00b7\-]+$/u;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^\+?[0-9(). -]+$/;
-const US_PHONE_REGIONS = new Set(["US", "AS", "GU", "MP", "PR", "VI"]);
 
 const collapseInternalSpaces = (value: string): string => value.replace(/[^\S\r\n]+/g, " ").trim();
 
@@ -219,25 +221,14 @@ const cityFieldSchema = requiredStringField("city")
   })
   .transform(collapseInternalSpaces);
 
-const stateFieldSchema = requiredStringField("state")
+const countryFieldSchema = requiredStringField("country")
   .transform((value) => value.toUpperCase())
-  .refine((value) => Object.hasOwn(US_STATE_LABELS, value), "Select a valid US state or territory.");
+  .refine(isApplicationCountry, "Select a valid country or territory.");
 
-const phoneFieldSchema = optionalStringField("phone").transform((value, ctx) => {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  const phone = value.length <= PILOT_APPLICATION_PHONE_MAX_LENGTH && PHONE_PATTERN.test(value)
-    ? parsePhoneNumber(value, { defaultCountry: "US", extract: false })
-    : undefined;
-  if (!phone?.country || !US_PHONE_REGIONS.has(phone.country) || phone.ext || !phone.isValid()) {
-    ctx.addIssue({ code: "custom", message: "Enter a valid US phone number, such as (202) 555-0123." });
-    return z.NEVER;
-  }
-
-  return phone.number;
-});
+const stateFieldSchema = optionalStringField("state")
+  .refine((value) => value === undefined || (value.length <= 120 && LOCATION_PATTERN.test(value)),
+    'Field "state" must be a region name of 120 characters or fewer.')
+  .transform((value) => value === undefined ? undefined : collapseInternalSpaces(value));
 
 const notesFieldSchema = optionalStringField("notes").superRefine((value, ctx) => {
   if (value === undefined) {
@@ -300,17 +291,36 @@ const volumeFieldSchema = optionalStringField("volume")
   })
   .transform((value) => value as PilotApplicationVolume | undefined);
 
-export const pilotApplicationContractSchema: z.ZodType<PilotApplicationContractInput> = z
+const applicationFields = z
   .object({
     name: nameFieldSchema,
     practice: practiceFieldSchema,
     email: emailFieldSchema,
+    country: countryFieldSchema,
     city: cityFieldSchema,
     state: stateFieldSchema,
-    phone: phoneFieldSchema,
+    phone: z.string().nullish(),
     role: roleFieldSchema,
     volume: volumeFieldSchema,
     notes: notesFieldSchema,
+    marketingConsent: z.boolean().default(false),
     website: websiteFieldSchema
   })
   .strict();
+
+export const createPilotApplicationContract = (phoneCountry?: string): z.ZodType<PilotApplicationContractInput> =>
+  applicationFields.transform((application, ctx) => {
+    const { country, state, phone } = application;
+    const regionCode = state?.toUpperCase();
+    const normalizedState = country === "US" && regionCode && Object.hasOwn(US_STATE_LABELS, regionCode)
+      ? regionCode : state;
+    const parsedPhone = parseApplicationPhone(phone, phoneCountry ?? country);
+    if (!parsedPhone.ok) {
+      ctx.addIssue({ code: "custom", path: ["phone"], message: "Enter a valid phone number, including its country code if international." });
+      return z.NEVER;
+    }
+
+    return { ...application, state: normalizedState, phone: parsedPhone.number?.number };
+  });
+
+export const pilotApplicationContractSchema = createPilotApplicationContract();
