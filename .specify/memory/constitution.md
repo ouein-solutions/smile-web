@@ -192,4 +192,27 @@ This constitution is binding for every contributor: human or AI. It supersedes l
 
 Versioning follows semantic versioning: MAJOR for backward-incompatible governance or principle removals or redefinitions, MINOR for new principles or materially expanded guidance, and PATCH for clarifications, wording fixes, and other non-semantic refinements. Compliance is verified in review and through the project quality gates. Any deliberate change in principle, workflow, or security posture must be reflected in the constitution and in the version history.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-11-02
+### Retrospective Documentation Exception
+
+Principle I ("documentation governs implementation") may be waived for a single,
+named feature only when ALL of the following are met:
+
+1. The human maintainer records the exception in `specs/NNN-*/EXCEPTION.md`,
+   stating the reason, scope, commits covered, risks, and follow-up actions.
+2. `spec.md`, `plan.md`, and `tasks.md` accurately describe the implementation
+   as it exists and are clearly marked "Retrospective".
+3. Approval follows the normal workflow and passes `validate-approval.ps1`.
+4. All CI checks, hooks, and guards still run and pass. Nothing is bypassed.
+5. Agents may draft these documents but must never approve or invoke the
+   exception on their own.
+6. Each use of this exception is listed in the version history.
+
+This exception is not a substitute for specification-first delivery and must
+not be used for routine work.
+
+**Version**: 1.3.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2027-01-01
+
+### Version History
+
+- 1.3.0 — Added Retrospective Documentation Exception. First use: Feature 014
+  (marketing design refresh), approved by Fadi Michel.
